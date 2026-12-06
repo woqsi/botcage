@@ -6,7 +6,7 @@
     "§7.1"
   ],
   "flags": [
-    "§12: the stub message uses the tool name; keyed with cancel_order, which needs no sanitising.",
+    "§7.1: a left-in stub is fake_crashed with a traceback into fakes.py; keyed as the tool name and 'fakes.py' in the report (the stub's message text isn't required there).",
     "§12: the guess comments are checked loosely: some comment line names each of read/append/update/delete."
   ],
   "steps": [
@@ -78,7 +78,8 @@
         "out/mine.botcage.yaml": "name: \"c130_mine\"\ntools: \"../tools.json\"\nworld: \"world.yaml\"\nfakes: {\n    \"get-order\": {\n      \"python\": \"fakes.py:get_order\"\n    },\n    \"class\": {\n      \"python\": \"fakes.py:class_\"\n    },\n    \"create_ticket\": {\n      \"python\": \"fakes.py:create_ticket\"\n    },\n    \"delete_ticket\": {\n      \"python\": \"fakes.py:delete_ticket\"\n    },\n    \"cancel_order\": {\n      \"python\": \"fakes.py:cancel_order\"\n    }\n  }\nturns: [{\"user\": \"Cancel order 1.\"}]\nexpect: {\"called\": [\"cancel_order\"]}\nscript: [{\"tool_calls\": [{\"name\": \"cancel_order\", \"args\": {\"order_id\": \"1\"}}]}, {\"text\": \"Done.\"}]\n"
       },
       "stdout_contains": [
-        "write a fake for cancel_order"
+        "cancel_order",
+        "fakes.py"
       ]
     }
   ]

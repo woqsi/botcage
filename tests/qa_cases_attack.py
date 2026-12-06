@@ -930,7 +930,10 @@ def _fake_bad(n, about, fakes, stderr=(), files=None, flags=None):
 _fake_bad("f01_missing_fake", "a tool with no fake prints a stub to paste",
           {k: v for k, v in LOCAL_OK.items() if k != "rekey"}, stderr=("rekey", "python"))
 _fake_bad("f02_unknown_fake_name", "a fake for a name not in tools suggests the closest",
-          {**LOCAL_OK, "get_ordr": {"error": "no"}}, stderr=("get_ordr", "did you mean", "get_order"))
+          {**LOCAL_OK, "get_ordr": {"error": "no"}}, stderr=("get_ordr", "get_order"))
+for c in __import__("qa_cases_build").CASES:
+    if c["id"] == "f02_unknown_fake_name":  # §7: 'with "did you mean <closest>?"'; case not significant
+        c["key"]["stderr_regex"] = ["(?i)did you mean"]
 _fake_bad("f03_by_not_property", "by names a field that isn't a schema property (the proposal's old example)",
           {**LOCAL_OK, "get_order": {"read": "orders", "by": "id"}})
 _fake_bad("f04_where_not_property", "where names a non-property",
@@ -999,7 +1002,10 @@ _crash("k06_append_nan", "append_nan", "world.append with NaN is fake_crashed")
 _crash("k07_get_undeclared", "get_undeclared", "world.get on an undeclared table is fake_crashed, not a ToolError")
 _crash("k08_find_undeclared", "find_undeclared", "world.find on an undeclared table is fake_crashed")
 _crash("k09_update_key", "update_key", "world.update that changes the key is fake_crashed")
-_crash("k10_init_stub", "stub", "a left-in init stub is fake_crashed with its message", stdout=("write a fake for boom",))
+_crash("k10_init_stub", "stub", "a left-in init stub is fake_crashed, with a traceback into the fake (§7.1)",
+       stdout=("boom", "fakes_crash.py"),
+       flags=["§7.1 requires a traceback pointing at the user's fakes file for all four fake_crashed cases, "
+              "the init stub included; §12's stub message text itself isn't required in the report."])
 _crash("k11_crash_beats_mismatch", "raise_keyerror", "fake_crashed wins over leftover script steps",
        script=[calls(bm()), text("ok"), text("extra"), text("more")])
 _crash("k12_crash_second_turn", "raise_keyerror", "a crash in turn 2 still ends the run errored",

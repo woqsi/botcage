@@ -175,9 +175,11 @@ class StubServer:
                                           "raw": raw, "body": body})
                     resp = stub.responses.pop(0) if stub.responses else {
                         "status": 500, "body": {"error": {"message": "stub queue empty"}}}
+                if "status" not in resp:  # a bare response body (oa_msg / an_msg): HTTP 200
+                    resp = {"status": 200, "body": resp}
                 payload = resp.get("body", {})
                 data = payload.encode() if isinstance(payload, str) else json.dumps(payload).encode()
-                self.send_response(resp.get("status", 200))
+                self.send_response(resp["status"])
                 hdrs = {"content-type": "application/json", **resp.get("headers", {})}
                 for k, v in hdrs.items():
                     self.send_header(k, v)

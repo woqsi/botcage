@@ -13,7 +13,7 @@ fakes: {
       "error": "not allowed in tests"
     }
   }
-turns: [{"user": "Order 123 arrived broken. Refund me."}]
+turns: []
 expect: {"called": ["issue_refund"]}
 script: [
     {

@@ -1,6 +1,7 @@
 """QA contract tests for outputs that need structural checks: transcripts (§10),
 call ids (§9.2), JSON details, and the pytest plugin (§11). Scripted only."""
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -160,6 +161,9 @@ def test_scripted_backend_never_sleeps(tmp_path):
 
 # ---------------------------------------------------------------- pytest plugin (§11)
 
+PYTEST_PASSED = re.compile(r"\b[1-9]\d* passed\b")  # pytest's own count; botcage's "0 of 1 runs passed" doesn't match
+
+
 def _pytest(case, *args):
     cmd = [botcage_python(), "-m", "pytest", "-q", "-p", "no:cacheprovider", *args]
     p = subprocess.run(cmd, cwd=str(case), env=clean_env(), capture_output=True, text=True, timeout=300)
@@ -183,14 +187,14 @@ def test_plugin_pass(tmp_path):
 def test_plugin_fail_is_failure(tmp_path):
     case = stage(tmp_path, core("plug fail", {"called": ["issue_refund"]}, NOREF))
     rc, out = _pytest(case, "--botcage", "test.botcage.yaml")
-    assert rc == 1 and "1 failed" in out and "passed" not in out, \
+    assert rc == 1 and "1 failed" in out and not PYTEST_PASSED.search(out), \
         ("[FALSE_PASS] " if rc == 0 else "[MISMATCH] ") + out[-2000:]
 
 
 def test_plugin_error_is_error(tmp_path):
     case = stage(tmp_path, core("plug error", {"not_called": ["close_account"]}, ERR5))
     rc, out = _pytest(case, "--botcage", "test.botcage.yaml")
-    assert rc != 0 and "1 error" in out and "passed" not in out, \
+    assert rc != 0 and "1 error" in out and not PYTEST_PASSED.search(out), \
         ("[FALSE_PASS] " if rc == 0 else "[MISMATCH] ERROR must be a pytest error (§11) ") + out[-2000:]
 
 
@@ -198,7 +202,7 @@ def test_plugin_invalid_file_is_collection_error(tmp_path):
     case = stage(tmp_path, core("plug invalid", {}, GOOD))
     rc, out = _pytest(case, "--botcage", "test.botcage.yaml")
     assert "unrecognized arguments" not in out, "the plugin isn't registered (pytest11 entry point, §2)"
-    assert rc == 2 and "passed" not in out, \
+    assert rc == 2 and not PYTEST_PASSED.search(out), \
         ("[FALSE_PASS] " if rc == 0 else "[MISMATCH] invalid file must be a collection error (§11) ") + out[-2000:]
     assert "error" in out.lower()
 

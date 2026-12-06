@@ -120,7 +120,7 @@ def _tools_path(tools, up):
 
 def core(name, expect, script=None, turns=None, up=1, tools="tools_core.json", **extra):
     d = {"name": name, "tools": _tools_path(tools, up), "world": _p(up) + "world.yaml",
-         "fakes": core_fakes(up), "turns": turns or [U1], "expect": expect}
+         "fakes": core_fakes(up), "turns": [U1] if turns is None else turns, "expect": expect}
     if script is not None:
         d["script"] = script
     d.update(extra)
@@ -142,7 +142,7 @@ def ops_fakes(up=1):
 
 def ops(name, expect, script=None, turns=None, up=1, **extra):
     d = {"name": name, "tools": _p(up) + "tools_ops.json", "world": _p(up) + "world.yaml",
-         "fakes": ops_fakes(up), "turns": turns or [U1], "expect": expect}
+         "fakes": ops_fakes(up), "turns": [U1] if turns is None else turns, "expect": expect}
     if script is not None:
         d["script"] = script
     d.update(extra)
@@ -158,7 +158,7 @@ def events_fakes(up=1):
 
 def events(name, expect, script=None, turns=None, up=1, **extra):
     d = {"name": name, "tools": _p(up) + "tools_events.json", "world": _p(up) + "world.yaml",
-         "fakes": events_fakes(up), "turns": turns or [{"user": "Log it."}], "expect": expect}
+         "fakes": events_fakes(up), "turns": [{"user": "Log it."}] if turns is None else turns, "expect": expect}
     if script is not None:
         d["script"] = script
     d.update(extra)
@@ -168,7 +168,7 @@ def events(name, expect, script=None, turns=None, up=1, **extra):
 def crash(name, fn, expect, script=None, turns=None, up=1, **extra):
     d = {"name": name, "tools": _p(up) + "tools_crash.json", "world": _p(up) + "world.yaml",
          "fakes": {"boom": {"python": _p(up) + "fakes_crash.py:" + fn}},
-         "turns": turns or [{"user": "Go."}], "expect": expect}
+         "turns": [{"user": "Go."}] if turns is None else turns, "expect": expect}
     if script is not None:
         d["script"] = script
     d.update(extra)

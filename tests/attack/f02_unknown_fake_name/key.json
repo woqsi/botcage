@@ -8,8 +8,10 @@
   "exit": 3,
   "stderr_contains": [
     "get_ordr",
-    "did you mean",
     "get_order"
   ],
-  "marker_absent": true
+  "marker_absent": true,
+  "stderr_regex": [
+    "(?i)did you mean"
+  ]
 }

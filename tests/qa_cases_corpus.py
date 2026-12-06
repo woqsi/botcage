@@ -796,8 +796,9 @@ case(S, n, "init writes the three files; check fails until a check is added; a s
          K(3, argv=["check", "out/example.botcage.yaml"], header=False,
            stderr_contains=["expect has no checks; add at least one"]),
          K(2, [T("c130_mine", "ERROR", [R("errored", "fake_crashed")])], argv=["run", "out/mine.botcage.yaml"],
-           write_files={"out/mine.botcage.yaml": MINE}, stdout_contains=["write a fake for cancel_order"])]},
-     flags=["§12: the stub message uses the tool name; keyed with cancel_order, which needs no sanitising.",
+           write_files={"out/mine.botcage.yaml": MINE}, stdout_contains=["cancel_order", "fakes.py"])]},
+     flags=["§7.1: a left-in stub is fake_crashed with a traceback into fakes.py; keyed as the tool name and "
+            "'fakes.py' in the report (the stub's message text isn't required there).",
             "§12: the guess comments are checked loosely: some comment line names each of read/append/update/delete."])
 
 n = "c131_init_no_overwrite"
