@@ -1,0 +1,41 @@
+# MIT License. Copyright (c) 2026 Woq. See LICENSE.
+name: botcage
+description: Test your chatbot's prompt and tool schemas against fake tools that remember. Fails the step when a test fails.
+author: Woq
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  args:
+    description: >
+      Arguments for botcage, e.g. "run tests/ --model-backend scripted --junit botcage.xml".
+      Split like a shell would (quotes work); never evaluated by a shell. Don't build it from untrusted input.
+      API keys never go here: set OPENAI_API_KEY or ANTHROPIC_API_KEY under `env:` on the step.
+    required: true
+  python-version:
+    description: Python version to run botcage on.
+    default: "3.12"
+outputs:
+  exit-code:
+    description: botcage's exit code (0 all passed, 1 a test failed, 2 a test had an error, 3 bad input).
+    value: ${{ steps.run.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install botcage (the version this action is pinned to)
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --quiet "$GITHUB_ACTION_PATH"
+    - name: Run botcage
+      id: run
+      shell: bash
+      env:
+        BOTCAGE_ARGS: ${{ inputs.args }}
+      run: |
+        set +e
+        python -c 'import os, shlex, sys; from botcage.cli import main; sys.exit(main(shlex.split(os.environ["BOTCAGE_ARGS"])))'
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit $code

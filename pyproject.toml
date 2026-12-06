@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "botcage"
+dynamic = ["version"]
+description = "A batting cage for tool-calling chatbots: test your prompt and tool schemas against fake tools that remember, and fail CI on what changed."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Woq", email = "hello@woq.si" }]
+requires-python = ">=3.10"
+dependencies = ["ruamel.yaml>=0.18,<0.20"]
+keywords = ["llm", "agents", "tool-calling", "function-calling", "chatbot", "testing", "ci", "evals"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Framework :: Pytest",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+botcage = "botcage.cli:main"
+
+[project.entry-points.pytest11]
+botcage = "botcage.pytest_plugin"
+
+[project.urls]
+Homepage = "https://github.com/woqsi/botcage"
+Source = "https://github.com/woqsi/botcage"
+Issues = "https://github.com/woqsi/botcage/issues"
+Changelog = "https://github.com/woqsi/botcage/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/botcage/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "action.yml", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 135
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["UP006", "UP007", "UP035", "B905"]
