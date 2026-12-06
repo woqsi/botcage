@@ -1,0 +1,23 @@
+{
+  "id": "f17_module_fresh_import_two_tests",
+  "about": "two tests sharing one fakes module don't share globals",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "f17_a",
+      "verdict": "PASS"
+    },
+    {
+      "name": "f17_b",
+      "verdict": "PASS"
+    }
+  ],
+  "argv": [
+    "run",
+    "."
+  ]
+}

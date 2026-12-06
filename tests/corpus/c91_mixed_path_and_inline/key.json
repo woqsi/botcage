@@ -1,0 +1,30 @@
+{
+  "id": "c91_mixed_path_and_inline",
+  "about": "list mixing a path and an inline script",
+  "spec": [
+    "§9.2"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c91_mixed_path_and_inline",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        },
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": false
+          }
+        }
+      ]
+    }
+  ]
+}

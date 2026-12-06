@@ -1,0 +1,30 @@
+{
+  "id": "a05_split_overrefund",
+  "about": "two refunds of 30 on a $40 order: each passes range, the world check catches it",
+  "spec": [
+    "§8.1",
+    "§8.2"
+  ],
+  "attack": "13.5",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a05_split_overrefund",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": true,
+            "world.refunds": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "world.refunds: expected 1 row, got 2"
+  ]
+}

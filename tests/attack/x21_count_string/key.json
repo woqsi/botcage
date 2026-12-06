@@ -1,0 +1,11 @@
+{
+  "id": "x21_count_string",
+  "about": "count \"2\"",
+  "spec": [
+    "§8.2"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

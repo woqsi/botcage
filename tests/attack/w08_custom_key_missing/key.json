@@ -1,0 +1,11 @@
+{
+  "id": "w08_custom_key_missing",
+  "about": "_keys custom field missing from a row",
+  "spec": [
+    "§6"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

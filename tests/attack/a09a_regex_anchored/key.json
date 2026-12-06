@@ -1,0 +1,25 @@
+{
+  "id": "a09a_regex_anchored",
+  "about": "regex 12 doesn't match \"4123\"",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.9",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a09a_regex_anchored",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

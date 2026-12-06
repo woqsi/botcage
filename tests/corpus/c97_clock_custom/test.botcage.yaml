@@ -1,0 +1,24 @@
+name: "c97_clock_custom"
+tools: "../_shared/tools_events.json"
+world: "../_shared/world.yaml"
+clock: "2030-05-01T12:00:00Z"
+fakes: {
+    "log_event": {
+      "python": "../_shared/fakes.py:log_event"
+    },
+    "ping": {
+      "python": "../_shared/fakes.py:ping"
+    },
+    "stamp": {
+      "python": "../_shared/fakes.py:stamp"
+    },
+    "bump": {
+      "python": "../_shared/fakes.py:bump"
+    },
+    "touch": {
+      "python": "../_shared/fakes.py:touch"
+    }
+  }
+turns: [{"user": "Log it."}]
+expect: {"world": {"events": [{"label": "a", "at": "2030-05-01T12:00:00Z"}]}}
+script: [{"tool_calls": [{"name": "stamp", "args": {"label": "a"}}]}, {"text": "ok"}]

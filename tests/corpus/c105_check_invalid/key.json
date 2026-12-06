@@ -1,0 +1,17 @@
+{
+  "id": "c105_check_invalid",
+  "about": "botcage check exits 3 on an invalid file",
+  "spec": [
+    "§3"
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "expect has no checks; add at least one"
+  ],
+  "marker_absent": true,
+  "argv": [
+    "check",
+    "test.botcage.yaml"
+  ],
+  "header": false
+}

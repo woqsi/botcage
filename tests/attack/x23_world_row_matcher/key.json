@@ -1,0 +1,14 @@
+{
+  "id": "x23_world_row_matcher",
+  "about": "a matcher inside a world row",
+  "spec": [
+    "§8.2"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§8.2 'matchers aren't allowed in world rows'; keyed strictest: exit 3, not a literal."
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

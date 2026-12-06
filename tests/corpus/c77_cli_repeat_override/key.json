@@ -1,0 +1,21 @@
+{
+  "id": "c77_cli_repeat_override",
+  "about": "--repeat overrides the test's repeat",
+  "spec": [
+    "§3"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c77_cli_repeat_override",
+      "verdict": "PASS",
+      "n_runs": 3
+    }
+  ],
+  "argv": [
+    "run",
+    "test.botcage.yaml",
+    "--repeat",
+    "3"
+  ]
+}

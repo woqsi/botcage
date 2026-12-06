@@ -1,0 +1,25 @@
+{
+  "id": "t13_64_char_name_ok",
+  "about": "a 64-character tool name is valid",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "t13_64_char_name_ok",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

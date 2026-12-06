@@ -1,0 +1,24 @@
+{
+  "id": "k03_nan_return",
+  "about": "a NaN return value is fake_crashed (allow_nan=False)",
+  "spec": [
+    "§7.1",
+    "§6.1"
+  ],
+  "attack": "extra",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "k03_nan_return",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "fake_crashed"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": []
+}

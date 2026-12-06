@@ -1,0 +1,14 @@
+{
+  "id": "a16g_append_undeclared_table",
+  "about": "an append fake on an undeclared table",
+  "spec": [
+    "§6",
+    "§7"
+  ],
+  "attack": "13.16",
+  "exit": 3,
+  "stderr_contains": [
+    "tikets"
+  ],
+  "marker_absent": true
+}

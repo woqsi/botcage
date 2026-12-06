@@ -1,0 +1,26 @@
+{
+  "id": "a08e_world_type_drift",
+  "about": "world total \"40\" (string) doesn't equal 40",
+  "spec": [
+    "§6",
+    "§8.2"
+  ],
+  "attack": "13.8",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a08e_world_type_drift",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

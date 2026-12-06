@@ -1,0 +1,25 @@
+{
+  "id": "c07b_range_types",
+  "about": "range never matches a bool or a numeric string",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c07b_range_types",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false,
+            "args[1]": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "k08_find_undeclared",
+  "about": "world.find on an undeclared table is fake_crashed",
+  "spec": [
+    "§7.1",
+    "§6.1"
+  ],
+  "attack": "extra",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "k08_find_undeclared",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "fake_crashed"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": []
+}

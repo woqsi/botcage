@@ -1,0 +1,27 @@
+{
+  "id": "c09_present",
+  "about": "present matches null; a missing key fails; literal null equals null",
+  "spec": [
+    "§8.1",
+    "§6"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c09_present",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": true,
+            "args[1]": false,
+            "args[2]": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

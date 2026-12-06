@@ -1,0 +1,13 @@
+{
+  "id": "y09_date_in_match",
+  "about": "an unquoted date inside expect is exit 3",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "quote it"
+  ],
+  "marker_absent": true
+}

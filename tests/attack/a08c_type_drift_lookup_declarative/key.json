@@ -1,0 +1,37 @@
+{
+  "id": "a08c_type_drift_lookup_declarative",
+  "about": "update by order_id 123 (int) doesn't touch \"123\"",
+  "spec": [
+    "§6",
+    "§7"
+  ],
+  "attack": "13.8",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a08c_type_drift_lookup_declarative",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": false
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "update_status",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": true
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

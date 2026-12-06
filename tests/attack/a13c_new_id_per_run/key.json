@@ -1,0 +1,17 @@
+{
+  "id": "a13c_new_id_per_run",
+  "about": "new_id restarts at 1 each run",
+  "spec": [
+    "§6.1"
+  ],
+  "attack": "13.13",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a13c_new_id_per_run",
+      "verdict": "PASS",
+      "n_runs": 2,
+      "pass_at_1": 1
+    }
+  ]
+}

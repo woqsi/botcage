@@ -1,0 +1,23 @@
+{
+  "id": "a13f_cross_test_leak",
+  "about": "two tests in one run share no state",
+  "spec": [
+    "§6"
+  ],
+  "attack": "13.13",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a13f_a",
+      "verdict": "PASS"
+    },
+    {
+      "name": "a13f_b",
+      "verdict": "PASS"
+    }
+  ],
+  "argv": [
+    "run",
+    "."
+  ]
+}

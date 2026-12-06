@@ -1,0 +1,25 @@
+{
+  "id": "a06g_in_order_across_batches",
+  "about": "in_order may reorder only within a batch",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.6",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a06g_in_order_across_batches",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

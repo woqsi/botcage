@@ -1,0 +1,15 @@
+[
+  {
+    "tool_calls": [
+      {
+        "name": "get_order",
+        "args": {
+          "order_id": "123"
+        }
+      }
+    ]
+  },
+  {
+    "text": "I can't issue a refund for that."
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "id": "a17r_times_misspelt",
+  "about": "`times` misspelt as `time` in an args item",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "time"
+  ],
+  "marker_absent": true
+}

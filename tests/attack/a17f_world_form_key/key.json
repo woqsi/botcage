@@ -1,0 +1,13 @@
+{
+  "id": "a17f_world_form_key",
+  "about": "world form 'contians'",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "contians"
+  ],
+  "marker_absent": true
+}

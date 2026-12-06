@@ -1,0 +1,25 @@
+{
+  "id": "a07b_repeated_read_strict",
+  "about": "get_order twice: strict [get_order] fails",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.7",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a07b_repeated_read_strict",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f14_default_by_not_property",
+  "about": "read with no `by` defaults to the key name `id`, which isn't a property",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

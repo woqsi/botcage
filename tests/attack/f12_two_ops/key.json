@@ -1,0 +1,11 @@
+{
+  "id": "f12_two_ops",
+  "about": "two operations in one fake",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

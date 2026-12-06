@@ -1,0 +1,11 @@
+{
+  "id": "f06_set_key_field",
+  "about": "set names the table's key field",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

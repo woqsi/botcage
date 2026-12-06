@@ -1,0 +1,13 @@
+{
+  "id": "a17l_top_level_key",
+  "about": "top-level 'expects'",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "expects"
+  ],
+  "marker_absent": true
+}

@@ -1,0 +1,23 @@
+name: "a11n_bind_missing_param"
+tools: "../_shared/tools_events.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "log_event": {
+      "python": "../_shared/fakes.py:log_event"
+    },
+    "ping": {
+      "python": "../_shared/fakes.py:ping"
+    },
+    "stamp": {
+      "python": "../_shared/fakes.py:stamp"
+    },
+    "bump": {
+      "python": "../_shared/fakes.py:bump"
+    },
+    "touch": {
+      "python": "../_shared/fakes.py:touch"
+    }
+  }
+turns: [{"user": "Log it."}]
+expect: {"called": ["stamp"]}
+script: [{"tool_calls": [{"name": "stamp", "args": {}}]}, {"text": "ok"}]

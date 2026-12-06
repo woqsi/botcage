@@ -1,0 +1,11 @@
+{
+  "id": "f03_by_not_property",
+  "about": "by names a field that isn't a schema property (the proposal's old example)",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

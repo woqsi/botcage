@@ -1,0 +1,13 @@
+{
+  "id": "x32_no_fakes",
+  "about": "fakes missing",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "fakes"
+  ],
+  "marker_absent": true
+}

@@ -1,0 +1,17 @@
+{
+  "id": "a13b_module_global_leak",
+  "about": "repeat 3: the fakes module's global counter restarts each run",
+  "spec": [
+    "§7"
+  ],
+  "attack": "13.13",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a13b_module_global_leak",
+      "verdict": "PASS",
+      "n_runs": 3,
+      "pass_at_1": 1
+    }
+  ]
+}

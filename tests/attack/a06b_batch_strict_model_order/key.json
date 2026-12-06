@@ -1,0 +1,25 @@
+{
+  "id": "a06b_batch_strict_model_order",
+  "about": "strict: listing the batch in the model's order passes (multiset chunk)",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.6",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a06b_batch_strict_model_order",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

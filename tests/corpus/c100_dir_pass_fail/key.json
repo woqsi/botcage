@@ -1,0 +1,23 @@
+{
+  "id": "c100_dir_pass_fail",
+  "about": "a directory run with a PASS and a FAIL exits 1",
+  "spec": [
+    "§3"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c100_x",
+      "verdict": "PASS"
+    },
+    {
+      "name": "c100_b",
+      "verdict": "FAIL"
+    }
+  ],
+  "argv": [
+    "run",
+    "."
+  ],
+  "test_order": true
+}

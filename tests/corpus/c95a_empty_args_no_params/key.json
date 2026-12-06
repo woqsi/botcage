@@ -1,0 +1,36 @@
+{
+  "id": "c95a_empty_args_no_params",
+  "about": "\"\" arguments parse as {} (tool with no parameters)",
+  "spec": [
+    "§7.3",
+    "§5"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c95a_empty_args_no_params",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:ping": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "ping",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

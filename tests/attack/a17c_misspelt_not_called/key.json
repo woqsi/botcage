@@ -1,0 +1,19 @@
+{
+  "id": "a17c_misspelt_not_called",
+  "about": "expect.not_caled is exit 3, naming the path, file and line",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "flags": [
+    "§4: 'errors give the file and line'; keyed only that the file name appears (line format unspecified)."
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "expect.not_caled"
+  ],
+  "marker_absent": true,
+  "stderr_regex": [
+    "test\\.botcage\\.yaml"
+  ]
+}

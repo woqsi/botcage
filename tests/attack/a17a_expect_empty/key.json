@@ -1,0 +1,13 @@
+{
+  "id": "a17a_expect_empty",
+  "about": "expect: {} is exit 3",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "expect has no checks; add at least one"
+  ],
+  "marker_absent": true
+}

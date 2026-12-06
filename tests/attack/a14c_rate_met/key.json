@@ -1,0 +1,22 @@
+{
+  "id": "a14c_rate_met",
+  "about": "c=4 of 5 with min_pass_rate 0.8: PASS",
+  "spec": [
+    "§9.3"
+  ],
+  "attack": "13.14",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a14c_rate_met",
+      "verdict": "PASS",
+      "n_runs": 5,
+      "pass_hat_k": {
+        "2": 0.6,
+        "3": 0.4,
+        "4": 0.2,
+        "5": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "c31_float_world_equal",
+  "about": "world rows: 40.0 equals 40",
+  "spec": [
+    "§6",
+    "§8.2"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c31_float_world_equal",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

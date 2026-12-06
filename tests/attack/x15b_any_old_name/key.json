@@ -1,0 +1,25 @@
+{
+  "id": "x15b_any_old_name",
+  "about": "{any: true} (renamed `present` in v2) is a literal now, so it never passes",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "x15b_any_old_name",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

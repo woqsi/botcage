@@ -1,0 +1,26 @@
+{
+  "id": "a03f_nested_list_order",
+  "about": "a nested list reversed",
+  "spec": [
+    "§8.2",
+    "§6"
+  ],
+  "attack": "13.3",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a03f_nested_list_order",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.unchanged:orders": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f07_const_key_field",
+  "about": "const names the table's key field",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

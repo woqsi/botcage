@@ -1,0 +1,11 @@
+name: y08_set_tag
+tools: "../_shared/tools_core.json"
+fakes:
+  get_order: {read: orders, by: order_id}
+  issue_refund: {python: "../_shared/fakes.py:issue_refund"}
+  close_account: {error: "not allowed in tests"}
+turns:
+  - user: "Refund order 123."
+world: {orders: [], refunds: []}
+expect: {args: [{tool: get_order, match: {order_id: !!set {a: null}}}]}
+script: [{"text": "Hi."}]

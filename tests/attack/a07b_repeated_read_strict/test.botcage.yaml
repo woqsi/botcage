@@ -1,0 +1,42 @@
+name: "a07b_repeated_read_strict"
+tools: "../_shared/tools_core.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "issue_refund": {
+      "python": "../_shared/fakes.py:issue_refund"
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"calls_in_order": ["get_order"], "calls_order": "strict"}
+script: [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ]

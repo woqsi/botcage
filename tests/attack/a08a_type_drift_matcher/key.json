@@ -1,0 +1,26 @@
+{
+  "id": "a08a_type_drift_matcher",
+  "about": "123 (int) doesn't match \"123\"",
+  "spec": [
+    "§8.1",
+    "§6"
+  ],
+  "attack": "13.8",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a08a_type_drift_matcher",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

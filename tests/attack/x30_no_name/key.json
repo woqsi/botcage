@@ -1,0 +1,13 @@
+{
+  "id": "x30_no_name",
+  "about": "name missing",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "name"
+  ],
+  "marker_absent": true
+}

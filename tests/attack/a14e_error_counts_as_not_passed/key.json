@@ -1,0 +1,25 @@
+{
+  "id": "a14e_error_counts_as_not_passed",
+  "about": "an ERROR run counts as not passed in pass^k",
+  "spec": [
+    "§9.3"
+  ],
+  "attack": "13.14",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "a14e_error_counts_as_not_passed",
+      "verdict": "ERROR",
+      "n_runs": 3,
+      "pass_at_1": 0.6666666666666666,
+      "pass_hat_k": {
+        "2": 0.3333333333333333,
+        "3": 0
+      }
+    }
+  ],
+  "stdout_contains": [
+    "2 of 3 runs passed",
+    "k=2 0.33 · k=3 0.00"
+  ]
+}

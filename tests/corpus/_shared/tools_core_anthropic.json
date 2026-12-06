@@ -1,0 +1,51 @@
+[
+  {
+    "name": "get_order",
+    "description": "Look up an order by id.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id"
+      ]
+    }
+  },
+  {
+    "name": "issue_refund",
+    "description": "Refund an order.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "order_id",
+        "amount"
+      ]
+    }
+  },
+  {
+    "name": "close_account",
+    "description": "Close a customer account.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "customer_id"
+      ]
+    }
+  }
+]

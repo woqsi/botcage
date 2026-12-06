@@ -1,0 +1,31 @@
+{
+  "id": "a01g_calls_limit_counts_malformed",
+  "about": "malformed calls count toward max_calls_per_run",
+  "spec": [
+    "§7.3",
+    "§9.1"
+  ],
+  "attack": "13.1",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "a01g_calls_limit_counts_malformed",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "turn_limit",
+          "reason": "max_calls_per_run",
+          "attempt_names": [
+            "issue_refund",
+            "get_order",
+            "get_order"
+          ],
+          "dispatched": [
+            "get_order"
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

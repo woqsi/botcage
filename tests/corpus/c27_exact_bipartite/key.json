@@ -1,0 +1,24 @@
+{
+  "id": "c27_exact_bipartite",
+  "about": "exact pairing with a key-less and a keyed expected row needs bipartite matching",
+  "spec": [
+    "§8.2"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c27_exact_bipartite",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.events": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

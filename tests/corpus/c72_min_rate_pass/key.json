@@ -1,0 +1,16 @@
+{
+  "id": "c72_min_rate_pass",
+  "about": "min_pass_rate 0.5 with 2 of 4",
+  "spec": [
+    "§9.3"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c72_min_rate_pass",
+      "verdict": "PASS",
+      "n_runs": 4,
+      "pass_at_1": 0.5
+    }
+  ]
+}

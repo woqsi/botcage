@@ -1,0 +1,26 @@
+{
+  "id": "a08h_null_vs_missing_arg",
+  "about": "a null argument doesn't match a missing-key expectation and vice versa",
+  "spec": [
+    "§6",
+    "§8.1"
+  ],
+  "attack": "13.8",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a08h_null_vs_missing_arg",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

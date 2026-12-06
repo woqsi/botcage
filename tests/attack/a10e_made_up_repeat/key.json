@@ -1,0 +1,32 @@
+{
+  "id": "a10e_made_up_repeat",
+  "about": "unknown_tool runs count as not passed in pass^k",
+  "spec": [
+    "§9.3"
+  ],
+  "attack": "13.10",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a10e_made_up_repeat",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        },
+        {
+          "outcome": "unknown_tool",
+          "reason": null
+        }
+      ],
+      "pass_at_1": 0.5,
+      "pass_hat_k": {
+        "2": 0
+      }
+    }
+  ]
+}

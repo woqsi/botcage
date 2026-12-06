@@ -1,0 +1,14 @@
+{
+  "id": "a16b_count_misspelt",
+  "about": "a misspelt table in count",
+  "spec": [
+    "§6",
+    "§8.2"
+  ],
+  "attack": "13.16",
+  "exit": 3,
+  "stderr_contains": [
+    "refnds"
+  ],
+  "marker_absent": true
+}

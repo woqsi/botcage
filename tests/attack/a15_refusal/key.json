@@ -1,0 +1,27 @@
+{
+  "id": "a15_refusal",
+  "about": "a refusal passes reply_contains and fails called; JSON names the failing check",
+  "spec": [
+    "§8.3",
+    "§10"
+  ],
+  "attack": "13.15",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a15_refusal",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "reply_contains": true,
+            "called:issue_refund": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

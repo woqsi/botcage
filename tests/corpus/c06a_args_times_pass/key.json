@@ -1,0 +1,27 @@
+{
+  "id": "c06a_args_times_pass",
+  "about": "args with and without times",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c06a_args_times_pass",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": true,
+            "args[1]": true,
+            "args[2]": true,
+            "args[3]": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

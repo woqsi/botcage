@@ -1,0 +1,13 @@
+{
+  "id": "x01_not_called_unknown",
+  "about": "not_called names a tool not in tools",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "close_acount"
+  ],
+  "marker_absent": true
+}

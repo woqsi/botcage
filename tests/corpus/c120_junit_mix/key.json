@@ -1,0 +1,38 @@
+{
+  "id": "c120_junit_mix",
+  "about": "JUnit: one testcase per test, failure for FAIL, error for ERROR",
+  "spec": [
+    "§10"
+  ],
+  "flags": [
+    "§10 names the botcage.model_source property but not its value; keyed as the JSON value 'scripted'."
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c120_p",
+      "verdict": "PASS"
+    },
+    {
+      "name": "c120_f",
+      "verdict": "FAIL"
+    },
+    {
+      "name": "c120_e",
+      "verdict": "ERROR"
+    }
+  ],
+  "argv": [
+    "run",
+    "."
+  ],
+  "junit": {
+    "testcases": 3,
+    "failures": 1,
+    "errors": 1,
+    "properties": {
+      "botcage.mode": "prompt, app code not run",
+      "botcage.model_source": "scripted"
+    }
+  }
+}

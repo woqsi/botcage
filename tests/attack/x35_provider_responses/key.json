@@ -1,0 +1,11 @@
+{
+  "id": "x35_provider_responses",
+  "about": "provider openai_responses is out of 0.1.0",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

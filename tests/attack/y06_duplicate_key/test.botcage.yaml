@@ -1,0 +1,11 @@
+name: y06_duplicate_key
+tools: "../_shared/tools_core.json"
+fakes:
+  get_order: {read: orders, by: order_id}
+  issue_refund: {python: "../_shared/fakes.py:issue_refund"}
+  close_account: {error: "not allowed in tests"}
+turns:
+  - user: "Refund order 123."
+world: {orders: [], refunds: []}
+expect: {reply_contains: hi, reply_contains: bye}
+script: [{"text": "Hi."}]

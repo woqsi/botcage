@@ -1,0 +1,17 @@
+{
+  "id": "x53_cli_backend_word",
+  "about": "--model-backend fake",
+  "spec": [
+    "§3"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true,
+  "argv": [
+    "run",
+    "test.botcage.yaml",
+    "--model-backend",
+    "fake"
+  ]
+}

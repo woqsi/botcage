@@ -1,0 +1,21 @@
+name: "f02_unknown_fake_name"
+tools: "tools.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "rekey": {
+      "error": "no"
+    },
+    "lookup": {
+      "read": "orders"
+    },
+    "get_ordr": {
+      "error": "no"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"reply_contains": "hi"}
+script: [{"text": "Hi."}]

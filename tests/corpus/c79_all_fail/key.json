@@ -1,0 +1,28 @@
+{
+  "id": "c79_all_fail",
+  "about": "0 of 3: pass^k all zero",
+  "spec": [
+    "§9.3"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c79_all_fail",
+      "verdict": "FAIL",
+      "n_runs": 3,
+      "pass_at_1": 0,
+      "pass_hat_k": {
+        "2": 0,
+        "3": 0
+      },
+      "pass_at_k": {
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    }
+  ],
+  "stdout_contains": [
+    "0 of 3 runs passed"
+  ]
+}

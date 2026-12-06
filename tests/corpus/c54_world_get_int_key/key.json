@@ -1,0 +1,35 @@
+{
+  "id": "c54_world_get_int_key",
+  "about": "Python world.get(orders, 123) doesn't find '123': a ToolError",
+  "spec": [
+    "§6"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c54_world_get_int_key",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:boom": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "boom",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": true
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

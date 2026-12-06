@@ -1,0 +1,25 @@
+{
+  "id": "a01f_rounds_reset_per_turn",
+  "about": "the round limit is per turn",
+  "spec": [
+    "§9.1"
+  ],
+  "attack": "13.1",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a01f_rounds_reset_per_turn",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

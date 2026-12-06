@@ -1,0 +1,25 @@
+{
+  "id": "a09b_regex_on_int",
+  "about": "regex never matches a number",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.9",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a09b_regex_on_int",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

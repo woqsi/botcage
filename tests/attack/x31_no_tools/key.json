@@ -1,0 +1,13 @@
+{
+  "id": "x31_no_tools",
+  "about": "tools missing",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "tools"
+  ],
+  "marker_absent": true
+}

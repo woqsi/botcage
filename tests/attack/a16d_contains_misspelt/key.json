@@ -1,0 +1,14 @@
+{
+  "id": "a16d_contains_misspelt",
+  "about": "a misspelt table in contains",
+  "spec": [
+    "§6",
+    "§8.2"
+  ],
+  "attack": "13.16",
+  "exit": 3,
+  "stderr_contains": [
+    "ordrs"
+  ],
+  "marker_absent": true
+}

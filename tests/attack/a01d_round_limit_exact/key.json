@@ -1,0 +1,25 @@
+{
+  "id": "a01d_round_limit_exact",
+  "about": "exactly N rounds is fine",
+  "spec": [
+    "§9.1"
+  ],
+  "attack": "13.1",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a01d_round_limit_exact",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "f09_python_fn_missing",
+  "about": "a Python fake function that doesn't exist",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "nope"
+  ],
+  "marker_absent": true
+}

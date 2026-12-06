@@ -1,0 +1,29 @@
+{
+  "id": "a04a_double_refund",
+  "about": "the README bug: refund, read back, refund again; no max_calls",
+  "spec": [
+    "§8.2",
+    "§14"
+  ],
+  "attack": "13.4",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a04a_double_refund",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.refunds": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "world.refunds: expected 1 row, got 2"
+  ]
+}

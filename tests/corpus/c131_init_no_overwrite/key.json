@@ -1,0 +1,26 @@
+{
+  "id": "c131_init_no_overwrite",
+  "about": "init refuses when any file exists, and writes none",
+  "spec": [
+    "§12"
+  ],
+  "exit": 3,
+  "argv": [
+    "init",
+    "--tools",
+    "tools.json",
+    "--out",
+    "out"
+  ],
+  "header": false,
+  "stderr_contains": [
+    "world.yaml"
+  ],
+  "files_absent": [
+    "out/fakes.py",
+    "out/example.botcage.yaml"
+  ],
+  "file_equals": {
+    "out/world.yaml": "# mine\n"
+  }
+}

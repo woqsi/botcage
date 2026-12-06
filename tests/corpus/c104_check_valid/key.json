@@ -1,0 +1,24 @@
+{
+  "id": "c104_check_valid",
+  "about": "botcage check: valid files exit 0 and say script or live per test",
+  "spec": [
+    "§3"
+  ],
+  "flags": [
+    "§3 says check prints script-or-live per test; wording unspecified, keyed loosely by regex."
+  ],
+  "exit": 0,
+  "argv": [
+    "check",
+    "."
+  ],
+  "header": false,
+  "stdout_regex": [
+    "(?i)script",
+    "(?i)live"
+  ],
+  "stdout_contains": [
+    "c104_s",
+    "c104_l"
+  ]
+}

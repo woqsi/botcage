@@ -1,0 +1,16 @@
+{
+  "id": "x38_params_tools",
+  "about": "params may not set tools",
+  "spec": [
+    "§9.1"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§9.1 reserved params keys: keyed exit 3 even for scripted runs (validated before running)."
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "tools"
+  ],
+  "marker_absent": true
+}

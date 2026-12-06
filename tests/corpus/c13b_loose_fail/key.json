@@ -1,0 +1,29 @@
+{
+  "id": "c13b_loose_fail",
+  "about": "loose: spaces, underscores, '+', leading zeros and bools are not numeric",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c13b_loose_fail",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false,
+            "args[1]": false,
+            "args[2]": false,
+            "args[3]": false,
+            "args[4]": false,
+            "args[5]": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

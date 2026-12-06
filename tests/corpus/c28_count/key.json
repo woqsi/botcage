@@ -1,0 +1,32 @@
+{
+  "id": "c28_count",
+  "about": "count form",
+  "spec": [
+    "§8.2"
+  ],
+  "flags": [
+    "§8.2 says the count line is printed whenever row counts differ; keyed for the count form too."
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c28_count",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.tickets": true,
+            "world.orders": true,
+            "world.customers": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "world.customers: expected 1 row, got 2"
+  ]
+}

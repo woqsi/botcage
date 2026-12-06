@@ -1,0 +1,22 @@
+{
+  "id": "a01h_limit_checked_before_name",
+  "about": "attempt M+1 with an unknown name is turn_limit, not unknown_tool (§7.4 order)",
+  "spec": [
+    "§7.4"
+  ],
+  "attack": "13.1",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "a01h_limit_checked_before_name",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "turn_limit",
+          "reason": "max_calls_per_run"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "t05_anthropic_server_tool",
+  "about": "an Anthropic server tool",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

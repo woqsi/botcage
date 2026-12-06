@@ -1,0 +1,21 @@
+{
+  "id": "c87_script_mismatch",
+  "about": "steps left over after a completed run: errored/script_mismatch",
+  "spec": [
+    "§9.2"
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c87_script_mismatch",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "script_mismatch"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

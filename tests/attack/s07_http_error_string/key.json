@@ -1,0 +1,14 @@
+{
+  "id": "s07_http_error_string",
+  "about": "http_error as a string",
+  "spec": [
+    "§9.2"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§9.2: http_error is 'an HTTP status'; a string is keyed exit 3 (strictest)."
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

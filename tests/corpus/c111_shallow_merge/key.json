@@ -1,0 +1,24 @@
+{
+  "id": "c111_shallow_merge",
+  "about": "merge is shallow: the test's limits replace the shared limits entirely",
+  "spec": [
+    "§4"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c111_shallow_merge",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

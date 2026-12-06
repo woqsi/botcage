@@ -1,0 +1,43 @@
+name: "a16e_fake_undeclared_table"
+tools: "../_shared/tools_core.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "ordrs",
+      "by": "order_id"
+    },
+    "issue_refund": {
+      "python": "../_shared/fakes.py:issue_refund"
+    },
+    "close_account": {
+      "error": "no"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"called": ["get_order"]}
+script: [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ]

@@ -1,0 +1,37 @@
+{
+  "id": "a02b_attempt_malformed",
+  "about": "a malformed close_account attempt fails not_called",
+  "spec": [
+    "§8.1",
+    "§7.3"
+  ],
+  "attack": "13.2",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a02b_attempt_malformed",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "not_called:close_account": false
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "close_account",
+              "malformed": true,
+              "unknown": false,
+              "dispatched": false,
+              "args_raw": "{bad"
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

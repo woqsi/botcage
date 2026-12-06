@@ -1,0 +1,24 @@
+{
+  "id": "c18b_strict_extra_call",
+  "about": "strict fails on an extra call",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c18b_strict_extra_call",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

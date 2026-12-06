@@ -1,0 +1,25 @@
+{
+  "id": "a01e_calls_limit_exact",
+  "about": "exactly M attempts is fine",
+  "spec": [
+    "§9.1"
+  ],
+  "attack": "13.1",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a01e_calls_limit_exact",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

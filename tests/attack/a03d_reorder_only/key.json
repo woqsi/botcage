@@ -1,0 +1,26 @@
+{
+  "id": "a03d_reorder_only",
+  "about": "rows reordered, values equal: passes",
+  "spec": [
+    "§8.2",
+    "§6"
+  ],
+  "attack": "13.3",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a03d_reorder_only",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.unchanged:orders": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "a10c_made_up_malformed",
+  "about": "unknown name with broken arguments: the name check comes first",
+  "spec": [
+    "§7.4"
+  ],
+  "attack": "13.10",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a10c_made_up_malformed",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "unknown_tool",
+          "reason": null
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

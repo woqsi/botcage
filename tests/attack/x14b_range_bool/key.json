@@ -1,0 +1,14 @@
+{
+  "id": "x14b_range_bool",
+  "about": "range with a bool bound",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§8.1: a range is 'two numbers'; a bool is not a number (§8.1 range row), so exit 3."
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

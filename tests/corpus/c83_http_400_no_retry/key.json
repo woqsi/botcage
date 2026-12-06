@@ -1,0 +1,21 @@
+{
+  "id": "c83_http_400_no_retry",
+  "about": "a 400 is not retried",
+  "spec": [
+    "§9.1"
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c83_http_400_no_retry",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

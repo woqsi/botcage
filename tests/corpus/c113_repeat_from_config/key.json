@@ -1,0 +1,15 @@
+{
+  "id": "c113_repeat_from_config",
+  "about": "repeat comes from botcage.yaml",
+  "spec": [
+    "§4"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c113_repeat_from_config",
+      "verdict": "PASS",
+      "n_runs": 2
+    }
+  ]
+}

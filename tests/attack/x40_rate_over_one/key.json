@@ -1,0 +1,12 @@
+{
+  "id": "x40_rate_over_one",
+  "about": "min_pass_rate 1.5",
+  "spec": [
+    "§4",
+    "§9.3"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

@@ -1,0 +1,26 @@
+{
+  "id": "a03g_int_to_string",
+  "about": "40 -> \"40\" fails unchanged",
+  "spec": [
+    "§8.2",
+    "§6"
+  ],
+  "attack": "13.3",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a03g_int_to_string",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.unchanged:orders": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "w11_world_not_mapping",
+  "about": "world as a list",
+  "spec": [
+    "§6"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

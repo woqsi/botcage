@@ -1,0 +1,13 @@
+{
+  "id": "t03_duplicate_names",
+  "about": "two tools named get_order",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "get_order"
+  ],
+  "marker_absent": true
+}

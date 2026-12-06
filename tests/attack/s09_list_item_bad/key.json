@@ -1,0 +1,11 @@
+{
+  "id": "s09_list_item_bad",
+  "about": "a per-repeat script list with one bad file",
+  "spec": [
+    "§9.2"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

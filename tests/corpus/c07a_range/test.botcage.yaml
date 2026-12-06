@@ -1,0 +1,80 @@
+name: "c07a_range"
+tools: "../_shared/tools_events.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "log_event": {
+      "python": "../_shared/fakes.py:log_event"
+    },
+    "ping": {
+      "python": "../_shared/fakes.py:ping"
+    },
+    "stamp": {
+      "python": "../_shared/fakes.py:stamp"
+    },
+    "bump": {
+      "python": "../_shared/fakes.py:bump"
+    },
+    "touch": {
+      "python": "../_shared/fakes.py:touch"
+    }
+  }
+turns: [{"user": "Log it."}]
+expect: {
+    "args": [
+      {
+        "tool": "log_event",
+        "match": {
+          "n": {
+            "range": [
+              0,
+              40
+            ]
+          }
+        },
+        "times": 1
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "n": {
+            "range": [
+              40.5,
+              40.5
+            ]
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "n": {
+            "range": [
+              0,
+              39.99
+            ]
+          }
+        }
+      }
+    ]
+  }
+script: [
+    {
+      "tool_calls": [
+        {
+          "name": "log_event",
+          "args": {
+            "n": 40
+          }
+        },
+        {
+          "name": "log_event",
+          "args": {
+            "n": 40.5
+          }
+        }
+      ]
+    },
+    {
+      "text": "ok"
+    }
+  ]

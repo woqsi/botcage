@@ -1,0 +1,35 @@
+{
+  "id": "c51_python_toolerror",
+  "about": "a ToolError raised in Python goes back to the model; the run completes",
+  "spec": [
+    "§7.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c51_python_toolerror",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:boom": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "boom",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": true
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

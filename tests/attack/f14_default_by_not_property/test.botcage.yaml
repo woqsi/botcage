@@ -1,0 +1,7 @@
+name: "f14_default_by_not_property"
+tools: "tools.json"
+world: "../_shared/world.yaml"
+fakes: {"get_order": {"read": "orders"}, "rekey": {"error": "no"}, "lookup": {"read": "orders"}}
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"reply_contains": "hi"}
+script: [{"text": "Hi."}]

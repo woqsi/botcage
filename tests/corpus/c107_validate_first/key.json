@@ -1,0 +1,19 @@
+{
+  "id": "c107_validate_first",
+  "about": "one invalid file: nothing runs (a fake would touch a marker), no JSON",
+  "spec": [
+    "§3"
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "expect has no checks; add at least one"
+  ],
+  "marker_absent": true,
+  "argv": [
+    "run",
+    "."
+  ],
+  "env": {
+    "QA_MARKER": "{marker}"
+  }
+}

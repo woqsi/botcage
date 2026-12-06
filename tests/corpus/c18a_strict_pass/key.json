@@ -1,0 +1,24 @@
+{
+  "id": "c18a_strict_pass",
+  "about": "strict, one call per batch",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c18a_strict_pass",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "a11a_malformed_never_matches",
+  "about": "a malformed call is recorded with its raw string and never matches",
+  "spec": [
+    "§7.3",
+    "§8.1"
+  ],
+  "attack": "13.11",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a11a_malformed_never_matches",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": false,
+            "args[0]": false
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "issue_refund",
+              "malformed": true,
+              "unknown": false,
+              "dispatched": false,
+              "args_raw": "{\"order_id\": \"123\", \"amount\": 40"
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

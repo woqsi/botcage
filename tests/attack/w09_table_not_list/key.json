@@ -1,0 +1,11 @@
+{
+  "id": "w09_table_not_list",
+  "about": "a table that is a mapping",
+  "spec": [
+    "§6"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

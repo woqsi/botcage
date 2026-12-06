@@ -1,0 +1,25 @@
+{
+  "id": "c14_int_float_equal",
+  "about": "40.0 equals 40 in matchers and world rows",
+  "spec": [
+    "§6"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c14_int_float_equal",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": true,
+            "world.refunds": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

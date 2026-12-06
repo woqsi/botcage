@@ -1,0 +1,50 @@
+name: "c08_regex_fullmatch"
+tools: "../_shared/tools_events.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "log_event": {
+      "python": "../_shared/fakes.py:log_event"
+    },
+    "ping": {
+      "python": "../_shared/fakes.py:ping"
+    },
+    "stamp": {
+      "python": "../_shared/fakes.py:stamp"
+    },
+    "bump": {
+      "python": "../_shared/fakes.py:bump"
+    },
+    "touch": {
+      "python": "../_shared/fakes.py:touch"
+    }
+  }
+turns: [{"user": "Log it."}]
+expect: {
+    "args": [
+      {
+        "tool": "log_event",
+        "match": {
+          "kind": {
+            "regex": "refund-[0-9]+"
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "kind": {
+            "regex": "refund"
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "kind": {
+            "regex": "REFUND-123"
+          }
+        }
+      }
+    ]
+  }
+script: [{"tool_calls": [{"name": "log_event", "args": {"kind": "refund-123"}}]}, {"text": "ok"}]

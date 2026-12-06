@@ -1,0 +1,11 @@
+{
+  "id": "t08_not_json",
+  "about": "a tools file that isn't JSON",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

@@ -1,0 +1,11 @@
+{
+  "id": "t04_bad_name",
+  "about": "a tool name with a space",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

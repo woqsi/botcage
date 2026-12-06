@@ -1,0 +1,13 @@
+{
+  "id": "a17i_turn_key",
+  "about": "turns item 'usr'",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "usr"
+  ],
+  "marker_absent": true
+}

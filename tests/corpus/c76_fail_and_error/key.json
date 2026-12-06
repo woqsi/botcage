@@ -1,0 +1,27 @@
+{
+  "id": "c76_fail_and_error",
+  "about": "1 FAIL + 1 ERROR: ERROR",
+  "spec": [
+    "§9.3"
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c76_fail_and_error",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": false
+          }
+        },
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ]
+    }
+  ]
+}

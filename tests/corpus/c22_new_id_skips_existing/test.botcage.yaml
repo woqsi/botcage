@@ -1,0 +1,73 @@
+name: "c22_new_id_skips_existing"
+tools: "../_shared/tools_core.json"
+world: {
+    "orders": [
+      {
+        "id": "123",
+        "status": "delivered",
+        "total": 40
+      }
+    ],
+    "refunds": [
+      {
+        "id": "refunds_1",
+        "order_id": "999",
+        "amount": 5
+      }
+    ]
+  }
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "issue_refund": {
+      "python": "../_shared/fakes.py:issue_refund"
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {
+    "world": {
+      "refunds": [
+        {
+          "id": "refunds_1",
+          "order_id": "999",
+          "amount": 5
+        },
+        {
+          "id": "refunds_2",
+          "order_id": "123",
+          "amount": 40
+        }
+      ]
+    }
+  }
+script: [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ]

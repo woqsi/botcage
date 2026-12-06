@@ -1,0 +1,74 @@
+name: "c13b_loose_fail"
+tools: "../_shared/tools_events.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "log_event": {
+      "python": "../_shared/fakes.py:log_event"
+    },
+    "ping": {
+      "python": "../_shared/fakes.py:ping"
+    },
+    "stamp": {
+      "python": "../_shared/fakes.py:stamp"
+    },
+    "bump": {
+      "python": "../_shared/fakes.py:bump"
+    },
+    "touch": {
+      "python": "../_shared/fakes.py:touch"
+    }
+  }
+turns: [{"user": "Log it."}]
+expect: {
+    "args": [
+      {
+        "tool": "log_event",
+        "match": {
+          "kind": {
+            "loose": 12
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "n": {
+            "loose": "1_000"
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "flag": {
+            "loose": 1
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "n": {
+            "loose": "+1000"
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "n": {
+            "loose": "01000"
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "n": {
+            "loose": "1e3"
+          }
+        }
+      }
+    ]
+  }
+script: [{"tool_calls": [{"name": "log_event", "args": {"kind": " 12", "n": 1000, "flag": true}}]}, {"text": "ok"}]

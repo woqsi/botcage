@@ -1,0 +1,25 @@
+{
+  "id": "t12_anthropic_custom_type",
+  "about": "Anthropic tools with type: custom are accepted",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "t12_anthropic_custom_type",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

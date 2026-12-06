@@ -1,0 +1,66 @@
+[
+  {
+    "name": "log_event",
+    "description": "Log an event.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "n": {
+          "type": "number"
+        },
+        "flag": {
+          "type": "boolean"
+        },
+        "meta": {
+          "type": "object"
+        },
+        "tags": {
+          "type": "array"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "ping",
+    "description": "Ping.",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "stamp",
+    "description": "Stamp an event with the clock.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "bump",
+    "description": "Bump a counter.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "touch",
+    "description": "Touch the QA marker file.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  }
+]

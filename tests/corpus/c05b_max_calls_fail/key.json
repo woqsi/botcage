@@ -1,0 +1,24 @@
+{
+  "id": "c05b_max_calls_fail",
+  "about": "max_calls 1 with two refunds",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c05b_max_calls_fail",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "max_calls:issue_refund": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

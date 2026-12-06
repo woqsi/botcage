@@ -1,0 +1,13 @@
+{
+  "id": "a17k_fake_key",
+  "about": "fake key 'wher'",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "wher"
+  ],
+  "marker_absent": true
+}

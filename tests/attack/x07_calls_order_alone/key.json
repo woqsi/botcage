@@ -1,0 +1,11 @@
+{
+  "id": "x07_calls_order_alone",
+  "about": "calls_order without calls_in_order",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

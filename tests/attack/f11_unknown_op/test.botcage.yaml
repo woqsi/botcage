@@ -1,0 +1,7 @@
+name: "f11_unknown_op"
+tools: "tools.json"
+world: "../_shared/world.yaml"
+fakes: {"get_order": {"read": "orders", "by": "order_id"}, "rekey": {"reed": "orders"}, "lookup": {"read": "orders"}}
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"reply_contains": "hi"}
+script: [{"text": "Hi."}]

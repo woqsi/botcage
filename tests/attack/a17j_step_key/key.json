@@ -1,0 +1,13 @@
+{
+  "id": "a17j_step_key",
+  "about": "script step 'txt'",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "txt"
+  ],
+  "marker_absent": true
+}

@@ -1,0 +1,27 @@
+{
+  "id": "c23c_count_line_zero",
+  "about": "count line: 'expected 0 rows, got 1'",
+  "spec": [
+    "§8.2"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c23c_count_line_zero",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.refunds": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "world.refunds: expected 0 rows, got 1"
+  ]
+}

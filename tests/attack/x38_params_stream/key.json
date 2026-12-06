@@ -1,0 +1,16 @@
+{
+  "id": "x38_params_stream",
+  "about": "params may not set stream",
+  "spec": [
+    "§9.1"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§9.1 reserved params keys: keyed exit 3 even for scripted runs (validated before running)."
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "stream"
+  ],
+  "marker_absent": true
+}

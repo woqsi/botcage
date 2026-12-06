@@ -1,0 +1,23 @@
+{
+  "id": "k13_crash_not_called_passes_never",
+  "about": "a crash never lets not_called pass",
+  "spec": [
+    "§7.1",
+    "§8"
+  ],
+  "attack": "extra",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "k13_crash_not_called_passes_never",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "fake_crashed"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

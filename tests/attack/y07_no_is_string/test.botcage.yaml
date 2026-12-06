@@ -1,0 +1,11 @@
+name: y07_no_is_string
+tools: "../_shared/tools_core.json"
+fakes:
+  get_order: {read: orders, by: order_id}
+  issue_refund: {python: "../_shared/fakes.py:issue_refund"}
+  close_account: {error: "not allowed in tests"}
+turns:
+  - user: "Refund order 123."
+world: {orders: [{id: "1", a: no, b: yes, c: on, d: off}], refunds: []}
+expect: {world: {orders: [{id: "1", a: "no", b: "yes", c: "on", d: "off"}]}}
+script: [{"text": "Hi."}]

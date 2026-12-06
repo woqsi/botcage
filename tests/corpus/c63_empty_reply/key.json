@@ -1,0 +1,26 @@
+{
+  "id": "c63_empty_reply",
+  "about": "an empty step is an empty final text",
+  "spec": [
+    "§8.3",
+    "§9.2"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c63_empty_reply",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "reply_not_contains": true,
+            "reply_regex": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

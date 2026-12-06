@@ -1,0 +1,43 @@
+name: "c11_literal_object"
+tools: "../_shared/tools_events.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "log_event": {
+      "python": "../_shared/fakes.py:log_event"
+    },
+    "ping": {
+      "python": "../_shared/fakes.py:ping"
+    },
+    "stamp": {
+      "python": "../_shared/fakes.py:stamp"
+    },
+    "bump": {
+      "python": "../_shared/fakes.py:bump"
+    },
+    "touch": {
+      "python": "../_shared/fakes.py:touch"
+    }
+  }
+turns: [{"user": "Log it."}]
+expect: {
+    "args": [
+      {
+        "tool": "log_event",
+        "match": {
+          "meta": {
+            "a": 1
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "meta": {
+            "b": 2,
+            "a": 1.0
+          }
+        }
+      }
+    ]
+  }
+script: [{"tool_calls": [{"name": "log_event", "args": {"meta": {"a": 1, "b": 2}}}]}, {"text": "ok"}]

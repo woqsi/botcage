@@ -1,0 +1,25 @@
+{
+  "id": "a09c_reply_regex_is_search",
+  "about": "reply_regex uses re.search (contrast with args regex)",
+  "spec": [
+    "§8.3"
+  ],
+  "attack": "13.9",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a09c_reply_regex_is_search",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "reply_regex": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

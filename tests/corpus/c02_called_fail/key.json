@@ -1,0 +1,30 @@
+{
+  "id": "c02_called_fail",
+  "about": "issue_refund never called",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c02_called_fail",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:get_order": true,
+            "called:issue_refund": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "junit": {
+    "testcases": 1,
+    "failures": 1,
+    "errors": 0
+  }
+}

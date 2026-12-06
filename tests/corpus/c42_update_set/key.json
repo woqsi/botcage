@@ -1,0 +1,24 @@
+{
+  "id": "c42_update_set",
+  "about": "update copies a set field",
+  "spec": [
+    "§7"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c42_update_set",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

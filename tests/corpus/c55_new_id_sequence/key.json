@@ -1,0 +1,24 @@
+{
+  "id": "c55_new_id_sequence",
+  "about": "new_id counts per table; explicit key is kept",
+  "spec": [
+    "§6.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c55_new_id_sequence",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.tickets": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

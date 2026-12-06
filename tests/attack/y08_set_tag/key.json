@@ -1,0 +1,11 @@
+{
+  "id": "y08_set_tag",
+  "about": "a !!set is not a JSON type",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

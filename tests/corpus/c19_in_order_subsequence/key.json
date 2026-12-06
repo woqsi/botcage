@@ -1,0 +1,24 @@
+{
+  "id": "c19_in_order_subsequence",
+  "about": "in_order is a subsequence; a tool-error call in between is fine",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c19_in_order_subsequence",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

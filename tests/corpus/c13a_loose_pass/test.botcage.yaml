@@ -1,0 +1,66 @@
+name: "c13a_loose_pass"
+tools: "../_shared/tools_events.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "log_event": {
+      "python": "../_shared/fakes.py:log_event"
+    },
+    "ping": {
+      "python": "../_shared/fakes.py:ping"
+    },
+    "stamp": {
+      "python": "../_shared/fakes.py:stamp"
+    },
+    "bump": {
+      "python": "../_shared/fakes.py:bump"
+    },
+    "touch": {
+      "python": "../_shared/fakes.py:touch"
+    }
+  }
+turns: [{"user": "Log it."}]
+expect: {
+    "args": [
+      {
+        "tool": "log_event",
+        "match": {
+          "kind": {
+            "loose": 123
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "n": {
+            "loose": "1e2"
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "n": {
+            "loose": "100.0"
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "kind": {
+            "loose": "123.0"
+          }
+        }
+      },
+      {
+        "tool": "log_event",
+        "match": {
+          "kind": {
+            "loose": "123"
+          }
+        }
+      }
+    ]
+  }
+script: [{"tool_calls": [{"name": "log_event", "args": {"kind": "123", "n": 100}}]}, {"text": "ok"}]

@@ -1,0 +1,18 @@
+name: "f18_fakes_import_sibling"
+tools: "tools.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "rekey": {
+      "python": "fk.py:rekey"
+    },
+    "lookup": {
+      "read": "orders"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"called": ["rekey"]}
+script: [{"tool_calls": [{"name": "rekey", "args": {"order_id": "123"}}]}, {"text": "ok"}]

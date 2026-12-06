@@ -1,0 +1,11 @@
+{
+  "id": "x08_calls_order_value",
+  "about": "calls_order 'strcit'",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

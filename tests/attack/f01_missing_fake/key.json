@@ -1,0 +1,14 @@
+{
+  "id": "f01_missing_fake",
+  "about": "a tool with no fake prints a stub to paste",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "rekey",
+    "python"
+  ],
+  "marker_absent": true
+}

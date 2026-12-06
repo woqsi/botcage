@@ -1,0 +1,11 @@
+{
+  "id": "x20_count_negative",
+  "about": "count -1",
+  "spec": [
+    "§8.2"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

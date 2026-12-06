@@ -1,0 +1,17 @@
+{
+  "id": "a18b_only_config_and_yaml",
+  "about": "botcage.yaml and other YAML files are not tests",
+  "spec": [
+    "§3"
+  ],
+  "attack": "13.18",
+  "exit": 3,
+  "stderr_contains": [
+    "no tests found in"
+  ],
+  "marker_absent": true,
+  "argv": [
+    "run",
+    "."
+  ]
+}

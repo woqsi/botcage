@@ -1,0 +1,14 @@
+{
+  "id": "x24_args_no_match",
+  "about": "args item without match",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "flags": [
+    "SPEC doesn't say match is required; strictest reading: an args item without match is exit 3."
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

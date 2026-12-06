@@ -1,0 +1,11 @@
+{
+  "id": "x43_limit_zero",
+  "about": "max_tool_rounds_per_turn 0",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

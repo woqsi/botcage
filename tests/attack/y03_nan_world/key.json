@@ -1,0 +1,11 @@
+{
+  "id": "y03_nan_world",
+  "about": "NaN in the world is exit 3",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

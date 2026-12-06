@@ -1,0 +1,25 @@
+{
+  "id": "c97_clock_custom",
+  "about": "clock sets world.now",
+  "spec": [
+    "§4",
+    "§6.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c97_clock_custom",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.events": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

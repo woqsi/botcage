@@ -1,0 +1,30 @@
+{
+  "id": "c116_no_pricing_hint",
+  "about": "without pricing the report shows the hint",
+  "spec": [
+    "§9.4"
+  ],
+  "flags": [
+    "§9.4: keyed for scripted runs too (tokens are 0, the hint still shows)."
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c116_no_pricing_hint",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "add pricing to botcage.yaml to see cost"
+  ]
+}

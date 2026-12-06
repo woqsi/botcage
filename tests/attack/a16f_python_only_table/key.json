@@ -1,0 +1,14 @@
+{
+  "id": "a16f_python_only_table",
+  "about": "a table only a Python fake creates can't be checked",
+  "spec": [
+    "§6",
+    "§8.2"
+  ],
+  "attack": "13.16",
+  "exit": 3,
+  "stderr_contains": [
+    "audit"
+  ],
+  "marker_absent": true
+}

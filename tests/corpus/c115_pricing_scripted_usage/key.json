@@ -1,0 +1,30 @@
+{
+  "id": "c115_pricing_scripted_usage",
+  "about": "scripted usage with pricing gives a cost",
+  "spec": [
+    "§9.2",
+    "§9.4"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c115_pricing_scripted_usage",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "reply_contains": true
+          },
+          "usage": {
+            "input_tokens": 500000,
+            "output_tokens": 100000
+          }
+        }
+      ],
+      "model_source": "scripted",
+      "cost_usd": 2.0
+    }
+  ]
+}

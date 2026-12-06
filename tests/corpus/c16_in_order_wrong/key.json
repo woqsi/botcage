@@ -1,0 +1,24 @@
+{
+  "id": "c16_in_order_wrong",
+  "about": "in_order fails across separate rounds in the wrong order",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c16_in_order_wrong",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

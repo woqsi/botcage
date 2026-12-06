@@ -1,0 +1,24 @@
+{
+  "id": "c05a_max_calls_pass",
+  "about": "max_calls 1 with one refund",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c05a_max_calls_pass",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "max_calls:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

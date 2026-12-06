@@ -1,0 +1,14 @@
+{
+  "id": "f15_python_no_colon",
+  "about": "a python fake without :function",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§7 shows 'fakes.py:fn'; a missing ':fn' is keyed exit 3 (strictest)."
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

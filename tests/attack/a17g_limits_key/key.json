@@ -1,0 +1,13 @@
+{
+  "id": "a17g_limits_key",
+  "about": "limits.max_calls",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "max_calls"
+  ],
+  "marker_absent": true
+}

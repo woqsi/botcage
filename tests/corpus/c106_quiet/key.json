@@ -1,0 +1,24 @@
+{
+  "id": "c106_quiet",
+  "about": "--quiet prints the header and one line per test",
+  "spec": [
+    "§3",
+    "§10"
+  ],
+  "flags": [
+    "§3 says --quiet prints only the header and one summary line per test; keyed as exactly 2 non-empty stdout lines, so the closing 'No model was called' line is not printed."
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c106_quiet",
+      "verdict": "PASS"
+    }
+  ],
+  "argv": [
+    "run",
+    "test.botcage.yaml",
+    "--quiet"
+  ],
+  "stdout_lines": 2
+}

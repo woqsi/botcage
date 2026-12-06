@@ -1,0 +1,24 @@
+{
+  "id": "c61_reply_last_turn_only",
+  "about": "reply checks see only the last turn's final text",
+  "spec": [
+    "§8.3"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c61_reply_last_turn_only",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "reply_contains": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

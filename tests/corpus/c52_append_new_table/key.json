@@ -1,0 +1,24 @@
+{
+  "id": "c52_append_new_table",
+  "about": "Python fakes may append to an undeclared table",
+  "spec": [
+    "§6"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c52_append_new_table",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:boom": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

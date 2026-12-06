@@ -1,0 +1,37 @@
+{
+  "id": "a11h_anthropic_bad_raw",
+  "about": "Anthropic: args_raw that doesn't parse is a string input",
+  "spec": [
+    "§7.3",
+    "§8.1"
+  ],
+  "attack": "13.11",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a11h_anthropic_bad_raw",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": false,
+            "world.refunds": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "issue_refund",
+              "malformed": true,
+              "unknown": false,
+              "dispatched": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

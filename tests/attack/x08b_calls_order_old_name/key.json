@@ -1,0 +1,11 @@
+{
+  "id": "x08b_calls_order_old_name",
+  "about": "calls_order 'any' (renamed any_order in v2)",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

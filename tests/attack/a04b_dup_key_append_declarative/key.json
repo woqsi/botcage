@@ -1,0 +1,46 @@
+{
+  "id": "a04b_dup_key_append_declarative",
+  "about": "append with an existing key is a ToolError and never overwrites",
+  "spec": [
+    "§6.1",
+    "§7"
+  ],
+  "attack": "13.4",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a04b_dup_key_append_declarative",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.tickets": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "create_ticket",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            },
+            {
+              "index": 2,
+              "batch": 2,
+              "name": "create_ticket",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": true
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

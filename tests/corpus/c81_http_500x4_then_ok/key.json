@@ -1,0 +1,24 @@
+{
+  "id": "c81_http_500x4_then_ok",
+  "about": "four 500s then success: 5 attempts in all",
+  "spec": [
+    "§9.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c81_http_500x4_then_ok",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "reply_contains": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

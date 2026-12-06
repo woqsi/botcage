@@ -1,0 +1,13 @@
+{
+  "id": "y02_unquoted_clock",
+  "about": "an unquoted clock is exit 3 ('quote it')",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "quote it"
+  ],
+  "marker_absent": true
+}

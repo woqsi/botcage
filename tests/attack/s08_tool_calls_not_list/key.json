@@ -1,0 +1,11 @@
+{
+  "id": "s08_tool_calls_not_list",
+  "about": "tool_calls as an object",
+  "spec": [
+    "§9.2"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

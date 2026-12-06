@@ -1,0 +1,27 @@
+{
+  "id": "a01b_round_limit",
+  "about": "round N+1 ends the run turn_limit; its calls are not dispatched; leftover steps don't matter",
+  "spec": [
+    "§9.1",
+    "§7.4"
+  ],
+  "attack": "13.1",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "a01b_round_limit",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "turn_limit",
+          "reason": "max_tool_rounds_per_turn",
+          "dispatched": [
+            "get_order",
+            "get_order"
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}
