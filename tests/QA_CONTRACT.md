@@ -8,8 +8,8 @@ The gate: **0 FALSE_PASS and 0 FALSE_FAIL.** Every MISMATCH is also a contract m
 
 | Path | What it is |
 |---|---|
-| `corpus/<case>/` | 119 cases of normal behaviour, section by section. Each has a scripted test plus `key.json`. |
-| `attack/<case>/` | 265 cases: SPEC §13 cases 1–18 (115 cases), plus 150 extra attacks from QA's review. The extras cover validation, YAML typing, world keys, tools files, fakes, crashes, scripts and precedence. |
+| `corpus/<case>/` | 123 cases of normal behaviour, section by section. Each has a scripted test plus `key.json`. |
+| `attack/<case>/` | 266 cases: SPEC §13 cases 1–18 (115 cases), plus 151 extra attacks from QA's review. The extras cover validation, YAML typing, world keys, tools files, fakes, crashes, scripts and precedence. |
 | `qa_cases_build.py`, `qa_cases_corpus.py`, `qa_cases_attack.py` | The generator and the case definitions. **`corpus/` and `attack/` are generated.** Edit the definitions, then run `python tests/qa_cases_build.py`. |
 | `test_contract_suite.py` | Runs every case against its key, through the `botcage` CLI. |
 | `test_contract_live.py` | 32 tests of the live code path against a local stub HTTP server. Covers request shape, retries, redaction, truncation, missing keys, the cost cap, cache tokens, and tool-result formats. |
@@ -18,7 +18,7 @@ The gate: **0 FALSE_PASS and 0 FALSE_FAIL.** Every MISMATCH is also a contract m
 | `qa_gate.py` | Counts FALSE_PASS, FALSE_FAIL and MISMATCH over all cases. |
 | `qa_contract_lib.py`, `qa_live_helpers.py`, `qa_mutant_cli.py` | The runner, comparison, stub server, and the fake CLIs used by the self-check. |
 
-That makes **436 contract tests**: 384 keyed cases plus 52 structural tests.
+That makes **441 contract tests**: 389 keyed cases plus 52 structural tests.
 
 ## Running it (Phase 2)
 
@@ -48,7 +48,21 @@ Safety on every run:
 - **No hand edits:** the generated files match the generator.
 - **Coverage:** every §13 case (1–18, except 12) has at least one attack case.
 
-## Strictest readings (flagged for the coordinator)
+## Rulings after attack round 1 (SPEC §15, 2026-12-07)
+
+These are now contract, and the keys follow them:
+- **§15.1:** `not found:` shows the key as JSON. A string key reads `not found: orders "999"`; an integer key reads `not found: orders 999` (`test_live_not_found_and_malformed_error_text`).
+- **§15.2:** an old matcher name (`{any: ...}`) is exit 3, pointing to `present: true` (`x15b`, `x15c`).
+- **§15.3:** an unknown fake operation is exit 3. The error names the path and the key (`f11`).
+- **§15.4:** a left-in init stub is `fake_crashed`, with a traceback line in the fakes file (`k10`).
+- **§15.5:** these strictest readings are now recorded:
+  - a form plus `unchanged` on one table is exit 3 (`c32`, `c32b`, `c32c`, with `c32d` as the valid control);
+  - reserved `params` keys are exit 3 (`x38_*`);
+  - `--quiet` prints the header plus one line per test (`c106`, `c106b`);
+  - the count line is printed for the `count` form (`c28`);
+  - a test with no script under `--model-backend scripted` reports `no_script` (`c88`).
+
+## Strictest readings still open (flagged in keys)
 
 Where SPEC v2 was silent, QA keyed the strictest reading. Each key carries its flag in `key.json` → `flags`. Item 1 is the one to settle first.
 

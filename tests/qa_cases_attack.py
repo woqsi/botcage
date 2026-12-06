@@ -682,9 +682,16 @@ _bad("x14b_range_bool", "range with a bool bound", {"args": [{"tool": "issue_ref
      flags=["§8.1: a range is 'two numbers'; a bool is not a number (§8.1 range row), so exit 3."])
 _bad("x15_present_false", "{present: false}", {"args": [{"tool": "issue_refund", "match": {"amount": {"present": False}}}]})
 n = "x15b_any_old_name"
-case(S, n, "{any: true} (renamed `present` in v2) is a literal now, so it never passes", ["§8.1"], attack="extra",
+case(S, n, "{any: true} (renamed `present` in v2) is exit 3, pointing to present: true", ["§8.1", "§15.2"],
+     attack="extra",
      doc=core(n, {"args": [{"tool": "issue_refund", "match": {"amount": {"any": True}}}]}, GOOD),
-     key=one(n, "FAIL", {"args[0]": False}))
+     key=invalid("present: true", "any"))
+
+n = "x15c_any_false_old_name"
+case(S, n, "{any: false} is exit 3 too: the old matcher name is never a literal", ["§8.1", "§15.2"],
+     attack="extra",
+     doc=core(n, {"args": [{"tool": "issue_refund", "match": {"amount": {"any": False}}}]}, GOOD),
+     key=invalid("present: true"))
 _bad("x16_loose_list", "loose with a list", {"args": [{"tool": "issue_refund", "match": {"amount": {"loose": [1]}}}]})
 _bad("x16b_loose_bool", "loose with a bool", {"args": [{"tool": "issue_refund", "match": {"amount": {"loose": True}}}]},
      flags=["§8.1: loose takes a string or a number; a bool is neither, so exit 3."])
@@ -731,8 +738,7 @@ _bad_doc("x37b_system_prompt_txt_missing", "system_prompt .txt path that doesn't
 for p in ("model", "messages", "system", "tools", "stream", "input"):
     _bad_doc(f"x38_params_{p}", f"params may not set {p}",
              core(f"x38_params_{p}", {"called": ["issue_refund"]}, GOOD, params={p: "x" if p != "stream" else True}),
-             spec=("§9.1",), stderr=(p,),
-             flags=["§9.1 reserved params keys: keyed exit 3 even for scripted runs (validated before running)."])
+             spec=("§9.1", "§15.5"), stderr=(p,))
 _bad_doc("x39_rate_zero", "min_pass_rate 0", core("x39_rate_zero", {"called": ["issue_refund"]}, GOOD,
                                                    require={"min_pass_rate": 0}), spec=("§4", "§9.3"))
 _bad_doc("x40_rate_over_one", "min_pass_rate 1.5", core("x40_rate_over_one", {"called": ["issue_refund"]}, GOOD,
@@ -950,8 +956,8 @@ _fake_bad("f09_python_fn_missing", "a Python fake function that doesn't exist",
           {**LOCAL_OK, "rekey": {"python": "fk.py:nope"}}, stderr=("nope",), files={"fk.py": "def other(world):\n    return 1\n"})
 _fake_bad("f10_python_syntax_error", "a fakes module that doesn't import",
           {**LOCAL_OK, "rekey": {"python": "fk.py:fn"}}, files={"fk.py": "def fn(world:\n"})
-_fake_bad("f11_unknown_op", "an unknown fake operation",
-          {**LOCAL_OK, "rekey": {"reed": "orders"}}, stderr=("reed",))
+_fake_bad("f11_unknown_op", "an unknown fake operation: the error names the path and the key (§15.3)",
+          {**LOCAL_OK, "rekey": {"reed": "orders"}}, stderr=("fakes.rekey", "reed"))
 _fake_bad("f12_two_ops", "two operations in one fake",
           {**LOCAL_OK, "rekey": {"read": "orders", "append": "orders"}})
 _fake_bad("f13_python_import_raises", "a fakes module that raises on import",
@@ -1004,8 +1010,12 @@ _crash("k08_find_undeclared", "find_undeclared", "world.find on an undeclared ta
 _crash("k09_update_key", "update_key", "world.update that changes the key is fake_crashed")
 _crash("k10_init_stub", "stub", "a left-in init stub is fake_crashed, with a traceback into the fake (§7.1)",
        stdout=("boom", "fakes_crash.py"),
-       flags=["§7.1 requires a traceback pointing at the user's fakes file for all four fake_crashed cases, "
-              "the init stub included; §12's stub message text itself isn't required in the report."])
+       flags=["§15.4: the plain message plus a traceback line at the stub's line in the fakes file; "
+              "keyed as the file name followed closely by a line number."])
+for c in __import__("qa_cases_build").CASES:
+    if c["id"] == "k10_init_stub":
+        c["spec"] = ["§7.1", "§15.4"]
+        c["key"]["stdout_regex"] = [r"fakes_crash\.py\D{0,12}\d+"]
 _crash("k11_crash_beats_mismatch", "raise_keyerror", "fake_crashed wins over leftover script steps",
        script=[calls(bm()), text("ok"), text("extra"), text("more")])
 _crash("k12_crash_second_turn", "raise_keyerror", "a crash in turn 2 still ends the run errored",

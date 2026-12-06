@@ -1,11 +1,9 @@
 {
   "id": "c28_count",
-  "about": "count form",
+  "about": "count form; the count line is printed for it too (§15.5)",
   "spec": [
-    "§8.2"
-  ],
-  "flags": [
-    "§8.2 says the count line is printed whenever row counts differ; keyed for the count form too."
+    "§8.2",
+    "§15.5"
   ],
   "exit": 1,
   "tests": [

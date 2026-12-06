@@ -2,12 +2,10 @@
   "id": "x38_params_messages",
   "about": "params may not set messages",
   "spec": [
-    "§9.1"
+    "§9.1",
+    "§15.5"
   ],
   "attack": "extra",
-  "flags": [
-    "§9.1 reserved params keys: keyed exit 3 even for scripted runs (validated before running)."
-  ],
   "exit": 3,
   "stderr_contains": [
     "messages"

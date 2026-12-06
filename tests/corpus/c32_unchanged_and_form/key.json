@@ -1,11 +1,9 @@
 {
   "id": "c32_unchanged_and_form",
-  "about": "a table both in a form and in unchanged: two forms for one table",
+  "about": "a table both in a form and in unchanged: exit 3 (§15.5)",
   "spec": [
-    "§8.2"
-  ],
-  "flags": [
-    "§8.2's form table lists unchanged as a form and says each table takes exactly one form. Strictest reading: a table in both is exit 3. Ask the coordinator if both should be allowed."
+    "§8.2",
+    "§15.5"
   ],
   "exit": 3,
   "stderr_contains": [

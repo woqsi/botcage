@@ -2,7 +2,8 @@
   "id": "c88_no_script_scripted_backend",
   "about": "--model-backend scripted on a test with no script: ERROR no_script",
   "spec": [
-    "§3"
+    "§3",
+    "§15.5"
   ],
   "flags": [
     "§3 doesn't say how many runs a no_script test reports; keyed as `repeat` (1) errored runs."

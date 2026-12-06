@@ -1,25 +1,15 @@
 {
   "id": "x15b_any_old_name",
-  "about": "{any: true} (renamed `present` in v2) is a literal now, so it never passes",
+  "about": "{any: true} (renamed `present` in v2) is exit 3, pointing to present: true",
   "spec": [
-    "§8.1"
+    "§8.1",
+    "§15.2"
   ],
   "attack": "extra",
-  "exit": 1,
-  "tests": [
-    {
-      "name": "x15b_any_old_name",
-      "verdict": "FAIL",
-      "runs": [
-        {
-          "outcome": "completed",
-          "reason": null,
-          "checks": {
-            "args[0]": false
-          }
-        }
-      ],
-      "model_source": "scripted"
-    }
-  ]
+  "exit": 3,
+  "stderr_contains": [
+    "present: true",
+    "any"
+  ],
+  "marker_absent": true
 }

@@ -1,12 +1,13 @@
 {
   "id": "f11_unknown_op",
-  "about": "an unknown fake operation",
+  "about": "an unknown fake operation: the error names the path and the key (§15.3)",
   "spec": [
     "§7"
   ],
   "attack": "extra",
   "exit": 3,
   "stderr_contains": [
+    "fakes.rekey",
     "reed"
   ],
   "marker_absent": true

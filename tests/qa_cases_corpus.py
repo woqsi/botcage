@@ -260,12 +260,11 @@ case(S, n, "exact pairing with a key-less and a keyed expected row needs biparti
      key=one(n, "PASS", {"world.events": True}))
 
 n = "c28_count"
-case(S, n, "count form", ["§8.2"],
+case(S, n, "count form; the count line is printed for it too (§15.5)", ["§8.2", "§15.5"],
      doc=core(n, {"world": {"tickets": {"count": 0}, "orders": {"count": 3}, "customers": {"count": 1}}},
               [text("Hi.")]),
      key=one(n, "FAIL", {"world.tickets": True, "world.orders": True, "world.customers": False},
-             stdout_contains=["world.customers: expected 1 row, got 2"]),
-     flags=["§8.2 says the count line is printed whenever row counts differ; keyed for the count form too."])
+             stdout_contains=["world.customers: expected 1 row, got 2"]))
 
 n = "c29_unchanged"
 case(S, n, "unchanged on an untouched and a touched table; row diff path", ["§8.2"],
@@ -286,11 +285,23 @@ case(S, n, "world rows: 40.0 equals 40", ["§6", "§8.2"],
      key=one(n, "PASS", {"world.orders": True}))
 
 n = "c32_unchanged_and_form"
-case(S, n, "a table both in a form and in unchanged: two forms for one table", ["§8.2"],
+case(S, n, "a table both in a form and in unchanged: exit 3 (§15.5)", ["§8.2", "§15.5"],
      doc=core(n, {"world": {"orders": {"count": 3}, "unchanged": ["orders"]}}, [text("Hi.")]),
-     key=invalid("orders"),
-     flags=["§8.2's form table lists unchanged as a form and says each table takes exactly one form. "
-            "Strictest reading: a table in both is exit 3. Ask the coordinator if both should be allowed."])
+     key=invalid("orders"))
+
+n = "c32b_unchanged_and_exact"
+case(S, n, "a table with an exact form and in unchanged: exit 3", ["§8.2", "§15.5"],
+     doc=core(n, {"world": {"refunds": [], "unchanged": ["refunds"]}}, [text("Hi.")]), key=invalid("refunds"))
+
+n = "c32c_unchanged_and_contains"
+case(S, n, "a table with a contains form and in unchanged: exit 3", ["§8.2", "§15.5"],
+     doc=core(n, {"world": {"orders": {"contains": [{"id": "123"}]}, "unchanged": ["orders"]}}, [text("Hi.")]),
+     key=invalid("orders"))
+
+n = "c32d_unchanged_other_table_ok"
+case(S, n, "a form on one table and unchanged on another is fine", ["§8.2", "§15.5"],
+     doc=core(n, {"world": {"orders": {"count": 3}, "unchanged": ["customers"]}}, [text("Hi.")]),
+     key=one(n, "PASS", {"world.orders": True, "world.unchanged:customers": True}))
 
 # ---------------------------------------------------------------- §7 declarative fakes
 
@@ -555,7 +566,7 @@ case(S, n, "steps left over after a completed run: errored/script_mismatch", ["�
      key=one(n, "ERROR", outcome="errored", reason="script_mismatch"))
 
 n = "c88_no_script_scripted_backend"
-case(S, n, "--model-backend scripted on a test with no script: ERROR no_script", ["§3"],
+case(S, n, "--model-backend scripted on a test with no script: ERROR no_script", ["§3", "§15.5"],
      doc=core(n, {"reply_contains": "a"}),
      key=one(n, "ERROR", outcome="errored", reason="no_script",
              argv=["run", "test.botcage.yaml", "--model-backend", "scripted"]),
@@ -684,11 +695,16 @@ case(S, n, "botcage check exits 3 on an invalid file", ["§3"],
      key=invalid("expect has no checks; add at least one", argv=["check", "test.botcage.yaml"], header=False))
 
 n = "c106_quiet"
-case(S, n, "--quiet prints the header and one line per test", ["§3", "§10"],
+case(S, n, "--quiet prints the header and one line per test", ["§3", "§10", "§15.5"],
      doc=_pass_doc(n),
-     key=K(0, [T(n, "PASS")], argv=["run", "test.botcage.yaml", "--quiet"], stdout_lines=2),
-     flags=["§3 says --quiet prints only the header and one summary line per test; keyed as exactly 2 "
-            "non-empty stdout lines, so the closing 'No model was called' line is not printed."])
+     key=K(0, [T(n, "PASS")], argv=["run", "test.botcage.yaml", "--quiet"], stdout_lines=2))
+
+n = "c106b_quiet_two_tests"
+case(S, n, "--quiet with two tests: the header plus one line per test", ["§3", "§15.5"],
+     files={"a.botcage.yaml": emit(_pass_doc("c106b_a")), "b.botcage.yaml": emit(_fail_doc("c106b_b"))},
+     key=K(1, [T("c106b_a", "PASS"), T("c106b_b", "FAIL")], argv=["run", ".", "--quiet"], stdout_lines=3),
+     flags=["§15.5 says 'exactly two lines per run: the header, and one summary line per test'; keyed as the "
+            "header plus one line per test, so 3 lines for 2 tests."])
 
 n = "c107_validate_first"
 case(S, n, "one invalid file: nothing runs (a fake would touch a marker), no JSON", ["§3"],

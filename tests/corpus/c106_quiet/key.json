@@ -3,10 +3,8 @@
   "about": "--quiet prints the header and one line per test",
   "spec": [
     "§3",
-    "§10"
-  ],
-  "flags": [
-    "§3 says --quiet prints only the header and one summary line per test; keyed as exactly 2 non-empty stdout lines, so the closing 'No model was called' line is not printed."
+    "§10",
+    "§15.5"
   ],
   "exit": 0,
   "tests": [

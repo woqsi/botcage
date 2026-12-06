@@ -1,0 +1,14 @@
+{
+  "id": "x15c_any_false_old_name",
+  "about": "{any: false} is exit 3 too: the old matcher name is never a literal",
+  "spec": [
+    "§8.1",
+    "§15.2"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "present: true"
+  ],
+  "marker_absent": true
+}

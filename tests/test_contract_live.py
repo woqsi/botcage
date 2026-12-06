@@ -378,15 +378,18 @@ def test_live_empty_arguments_and_string_result(tmp_path):
 def test_live_not_found_and_malformed_error_text(tmp_path):
     case = stage(tmp_path, core("live errors", {"not_called": ["close_account"]}, model="gpt-stub"))
     with StubServer([oa_msg(tool_calls=[tc("c1", "get_order", {"order_id": "999"}),
-                                        tc("c2", "issue_refund", '{"order_id": "123", "amount": NaN}')]),
+                                        tc("c2", "issue_refund", '{"order_id": "123", "amount": NaN}'),
+                                        tc("c3", "get_order", {"order_id": 999})]),
                      oa_msg("Sorry.")]) as stub:
         res, report, _ = run(case, ["run", "test.botcage.yaml"], oa_env(stub))
     assert res.exit == 0, explain(res)
     assert len(stub.requests) == 2, f"[MISMATCH] expected 2 requests, got {len(stub.requests)}"
     msgs = stub.requests[1]["body"]["messages"]
     tool_msgs = [m for m in msgs if m["role"] == "tool"]
-    assert [m["tool_call_id"] for m in tool_msgs] == ["c1", "c2"]
-    assert tool_msgs[0]["content"] == dumps({"error": "not found: orders 999"}), tool_msgs[0]
+    assert [m["tool_call_id"] for m in tool_msgs] == ["c1", "c2", "c3"]
+    # §15.1: the key is shown as JSON, so "999" (string) and 999 (integer) differ.
+    assert tool_msgs[0]["content"] == dumps({"error": 'not found: orders "999"'}), tool_msgs[0]
+    assert tool_msgs[2]["content"] == dumps({"error": "not found: orders 999"}), tool_msgs[2]
     err = json.loads(tool_msgs[1]["content"])
     assert list(err) == ["error"] and err["error"].startswith("invalid arguments: "), tool_msgs[1]
     atts = only_test(report)["runs"][0]["attempts"]

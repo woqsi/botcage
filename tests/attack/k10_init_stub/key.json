@@ -3,11 +3,11 @@
   "about": "a left-in init stub is fake_crashed, with a traceback into the fake (§7.1)",
   "spec": [
     "§7.1",
-    "§6.1"
+    "§15.4"
   ],
   "attack": "extra",
   "flags": [
-    "§7.1 requires a traceback pointing at the user's fakes file for all four fake_crashed cases, the init stub included; §12's stub message text itself isn't required in the report."
+    "§15.4: the plain message plus a traceback line at the stub's line in the fakes file; keyed as the file name followed closely by a line number."
   ],
   "exit": 2,
   "tests": [
@@ -26,5 +26,8 @@
   "stdout_contains": [
     "boom",
     "fakes_crash.py"
+  ],
+  "stdout_regex": [
+    "fakes_crash\\.py\\D{0,12}\\d+"
   ]
 }
