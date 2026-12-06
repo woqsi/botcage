@@ -115,6 +115,17 @@ def test_fake_rules(proj):
     assert "fakes.issue_refund.const: id is the key of orders and can't be changed." in err(
         proj, fakes=dict(f, issue_refund={"update": "orders", "by": "order_id", "const": {"id": "x"}}))
     assert "needs exactly one of" in err(proj, fakes=dict(f, ping={"read": "orders", "error": "x"}))
+
+
+def test_unknown_fake_operation_names_key(proj):
+    """SPEC §15.3: an unknown operation names the full key path and the unknown key."""
+    f = proj.spec()["fakes"]
+    assert 'fakes.get_order: unknown key "reed". Did you mean read?' in err(
+        proj, fakes=dict(f, get_order={"reed": "orders", "by": "order_id"}))
+    assert 'fakes.ping: unknown key "pyhton"' in err(proj, fakes=dict(f, ping={"pyhton": "fakes.py:ping"}))
+    assert 'fakes.get_order: unknown key "byy"' in err(proj, fakes=dict(f, get_order={"read": "orders", "byy": "order_id"}))
+    assert "fakes.get_order.where: unknown key." in err(proj, fakes=dict(f, get_order={"update": "orders", "by": "order_id",
+                                                                                         "where": ["x"]}))
     assert "fakes.ping: fakes.py has no function nope." in err(proj, fakes=dict(f, ping={"python": "fakes.py:nope"}))
     proj.write("broken.py", "x = (\n")
     assert "fakes.ping: broken.py failed to import: SyntaxError" in err(proj, fakes=dict(f, ping={"python": "broken.py:ping"}))

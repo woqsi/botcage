@@ -334,6 +334,12 @@ def _load_fakes(v: _V, value: Any, toolset: ToolSet, tables: dict, keymap: dict,
             raise v.err(f"fakes.{tool}: there's no tool with this name in {toolset.path.name}.{extra}", k)
         if not isinstance(spec, dict):
             raise v.err(f"fakes.{tool}: must be a mapping such as {{read: <table>}} or {{python: \"fakes.py:{tool}\"}}", k)
+        known = OPS + ("by", "where", "set", "const")
+        for key in spec:
+            if key not in known:
+                hint = difflib.get_close_matches(str(key), known, n=1)
+                extra = f". Did you mean {hint[0]}?" if hint else "."
+                raise v.err(f'fakes.{tool}: unknown key "{key}"{extra}', k + (key,))
         ops = [o for o in OPS if o in spec]
         if len(ops) != 1:
             raise v.err(f"fakes.{tool}: needs exactly one of {', '.join(OPS)}", k)

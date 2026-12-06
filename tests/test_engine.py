@@ -497,8 +497,13 @@ def test_init_stub_message(proj):
     _py(proj, "def ping(world):\n    raise NotImplementedError('write a fake for ping')\n")
     fakes = dict(proj.spec()["fakes"], ping={"python": "more.py:ping"})
     r = proj.run(fakes=fakes, script=[{"tool_calls": [{"name": "ping", "args": {}}]}, {"text": "x"}])
-    assert r.runs[0].detail == ("ping still has the stub that init wrote. Write it in fakes.py, or replace it with a "
-                                "one-line fake in the test file.")
+    first, *rest = r.runs[0].detail.splitlines()
+    assert r.runs[0].reason == "fake_crashed"
+    assert first == ("ping still has the stub that init wrote. Write it in fakes.py, or replace it with a "
+                     "one-line fake in the test file.")
+    # SPEC §15.4: plus a traceback line pointing at the stub's line in the user's file
+    assert any('more.py", line 4, in ping' in x for x in rest), rest
+    assert "botcage/" not in "\n".join(rest)
 
 
 def test_declarative_fakes(anyproj):

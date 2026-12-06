@@ -204,7 +204,7 @@ def dispatch(fake: Fake, args: dict, world: World, modules: Modules, bound: insp
     except NotImplementedError as e:
         if str(e) == f"write a fake for {fake.tool}":
             raise FakeCrash(f"{fake.tool} still has the stub that init wrote. Write it in fakes.py, or replace it with a "
-                            "one-line fake in the test file.") from None
+                            "one-line fake in the test file.", user_traceback(e)) from None
         raise FakeCrash(crash_message(fake.tool, f"NotImplementedError: {e}{where(e)}"), user_traceback(e)) from None
     except BaseException as e:  # SystemExit included: a bug in a fake must never look like model behaviour
         raise FakeCrash(crash_message(fake.tool, f"{type(e).__name__}: {e}{where(e)}"), user_traceback(e)) from None

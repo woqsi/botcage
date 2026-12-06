@@ -67,6 +67,9 @@ def test_init_stub_runs_as_fake_crashed(tmp_path):
     assert code == 2
     assert ("run 1: errored, fake_crashed  get_order still has the stub that init wrote. Write it in fakes.py, or "
             "replace it with a one-line fake in the test file.") in out
+    stub_line = next(i for i, x in enumerate((tmp_path / "fakes.py").read_text().splitlines(), 1) if "NotImplementedError" in x)
+    assert f'fakes.py", line {stub_line}, in get_order' in out
+    assert "checks not run: errored" in out
 
 
 def test_init_anthropic_default_provider_and_bad_tools(tmp_path):
