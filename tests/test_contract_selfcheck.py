@@ -23,9 +23,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pytest  # noqa: E402
-from ruamel.yaml import YAML  # noqa: E402
-
 from qa_contract_lib import TESTS_DIR, derived_check_names, iter_case_dirs, load_key  # noqa: E402
+from ruamel.yaml import YAML  # noqa: E402
 
 CASES = iter_case_dirs()
 VERDICT_EXIT = {"PASS": 0, "FAIL": 1, "ERROR": 2}
@@ -237,7 +236,7 @@ def test_verdict_and_pass_k_arithmetic(suite, case_dir):
 
 def test_pass_hat_k_numbers_in_keys_follow_formula():
     """Spot-check the pass^k numbers keyed without full run lists (c from pass_at_1)."""
-    for suite, case_dir in CASES:
+    for _suite, case_dir in CASES:
         for st in _runnable_steps(load_key(case_dir)):
             for tk in st["tests"]:
                 if tk.get("pass_hat_k") and "pass_at_1" in tk:
@@ -284,7 +283,7 @@ def test_case_count_floor():
 
 def test_no_secrets_or_real_endpoints_in_cases():
     rx = re.compile(r"api\.openai\.com|api\.anthropic\.com|sk-[A-Za-z0-9]{20,}")
-    for suite, case_dir in CASES:
+    for _suite, case_dir in CASES:
         for p in case_dir.rglob("*"):
             if p.is_file():
                 assert not rx.search(p.read_text(encoding="utf-8", errors="replace")), p

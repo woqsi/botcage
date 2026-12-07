@@ -1,7 +1,35 @@
 """QA corpus: normal behaviour, section by section, keyed from SPEC v2."""
-from qa_cases_build import (A, AM, CLOSE, ERR5, GET, GET124, GOOD, NOREF, R, REF, REF124, T, U1, U2, K,
-                            an_raw, call, calls, case, chat_fmt, core, crash, emit, events, http, invalid,
-                            oa_raw, one, ops, text, _fn)
+from qa_cases_build import (
+    CLOSE,
+    ERR5,
+    GET,
+    GOOD,
+    NOREF,
+    REF,
+    REF124,
+    U1,
+    U2,
+    A,
+    K,
+    R,
+    T,
+    _fn,
+    an_raw,
+    call,
+    calls,
+    case,
+    chat_fmt,
+    core,
+    crash,
+    emit,
+    events,
+    http,
+    invalid,
+    oa_raw,
+    one,
+    ops,
+    text,
+)
 
 S = "corpus"
 NO_MODEL = "No model was called. These results check your tests, not your bot."

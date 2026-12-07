@@ -1,7 +1,34 @@
 """QA attack suite: SPEC v2 §13 cases 1-18, plus QA's extra attacks (validation,
 YAML typing, world keys, tools files, fakes, crashes, precedence)."""
-from qa_cases_build import (A, AM, CLOSE, ERR5, GET, GOOD, NOREF, R, REF, REF124, T, U1, U2, K, call, calls,
-                            case, chat_fmt, core, crash, emit, events, http, invalid, one, ops, text, _fn)
+from qa_cases_build import (
+    AM,
+    CLOSE,
+    ERR5,
+    GET,
+    GOOD,
+    NOREF,
+    REF,
+    U1,
+    U2,
+    A,
+    K,
+    R,
+    T,
+    _fn,
+    call,
+    calls,
+    case,
+    chat_fmt,
+    core,
+    crash,
+    emit,
+    events,
+    http,
+    invalid,
+    one,
+    ops,
+    text,
+)
 
 S = "attack"
 LOG = lambda args: call("log_event", args)  # noqa: E731

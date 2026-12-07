@@ -9,7 +9,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pytest  # noqa: E402
-
 from qa_contract_lib import format_outcome, iter_case_dirs, run_case  # noqa: E402
 
 CASES = iter_case_dirs()
