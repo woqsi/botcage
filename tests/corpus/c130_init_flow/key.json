@@ -80,6 +80,9 @@
       "stdout_contains": [
         "cancel_order",
         "fakes.py"
+      ],
+      "stdout_regex": [
+        "fakes\\.py\\D{0,12}\\d+"
       ]
     }
   ]

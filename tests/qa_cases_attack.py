@@ -1016,6 +1016,15 @@ for c in __import__("qa_cases_build").CASES:
     if c["id"] == "k10_init_stub":
         c["spec"] = ["§7.1", "§15.4"]
         c["key"]["stdout_regex"] = [r"fakes_crash\.py\D{0,12}\d+"]
+n = "k10b_stub_in_subfolder"
+case(S, n, "§15.4: a left-in stub in a fakes file in a subfolder; the traceback names that file", ["§7.1", "§15.4"],
+     attack="extra",
+     doc={"name": n, "tools": "../_shared/tools_crash.json", "world": "../_shared/world.yaml",
+          "fakes": {"boom": {"python": "lib/my_fakes.py:boom"}}, "turns": [{"user": "Go."}],
+          "expect": {"called": ["boom"]}, "script": [calls(bm()), text("ok")]},
+     files={"lib/my_fakes.py": "def boom(world, mode):\n    raise NotImplementedError(\"write a fake for boom\")\n"},
+     key=one(n, "ERROR", outcome="errored", reason="fake_crashed", stdout_regex=[r"my_fakes\.py\D{0,12}\d+"]))
+
 _crash("k11_crash_beats_mismatch", "raise_keyerror", "fake_crashed wins over leftover script steps",
        script=[calls(bm()), text("ok"), text("extra"), text("more")])
 _crash("k12_crash_second_turn", "raise_keyerror", "a crash in turn 2 still ends the run errored",

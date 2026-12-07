@@ -458,6 +458,15 @@ case(S, n, "3 of 3 pass; pass^k line", ["§9.3"],
 
 C = {"called:issue_refund": True}
 NC = {"called:issue_refund": False}
+n = "c71b_three_scripts_cycle"
+case(S, n, "3 scripts over 5 repeats: run i uses item (i-1) mod 3, so P F F P F", ["§9.2", "§9.3"],
+     doc=core(n, {"called": ["issue_refund"]}, [GOOD, NOREF, NOREF], repeat=5),
+     key=K(1, [T(n, "FAIL", [R(checks={"called:issue_refund": True}), R(checks={"called:issue_refund": False}),
+                             R(checks={"called:issue_refund": False}), R(checks={"called:issue_refund": True}),
+                             R(checks={"called:issue_refund": False})],
+                 pass_at_1=0.4, pass_hat_k={"2": 0.1, "3": 0, "4": 0, "5": 0})],
+           stdout_contains=["2 of 5 runs passed"]))
+
 n = "c71_alternating_scripts"
 case(S, n, "script list per repeat: P F P F", ["§9.2", "§9.3"],
      doc=core(n, {"called": ["issue_refund"]}, [GOOD, NOREF], repeat=4),
@@ -812,7 +821,8 @@ case(S, n, "init writes the three files; check fails until a check is added; a s
          K(3, argv=["check", "out/example.botcage.yaml"], header=False,
            stderr_contains=["expect has no checks; add at least one"]),
          K(2, [T("c130_mine", "ERROR", [R("errored", "fake_crashed")])], argv=["run", "out/mine.botcage.yaml"],
-           write_files={"out/mine.botcage.yaml": MINE}, stdout_contains=["cancel_order", "fakes.py"])]},
+           write_files={"out/mine.botcage.yaml": MINE}, stdout_contains=["cancel_order", "fakes.py"],
+           stdout_regex=[r"fakes\.py\D{0,12}\d+"])]},
      flags=["§7.1: a left-in stub is fake_crashed with a traceback into fakes.py; keyed as the tool name and "
             "'fakes.py' in the report (the stub's message text isn't required there).",
             "§12: the guess comments are checked loosely: some comment line names each of read/append/update/delete."])

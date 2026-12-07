@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pytest  # noqa: E402
 
-from qa_cases_build import CLOSE, ERR5, GET, GOOD, NOREF, REF, U1, U2, call, calls, core, text  # noqa: E402
+from qa_cases_build import CLOSE, ERR5, GET, GOOD, NOREF, REF, U1, U2, call, calls, core, text  # noqa: F401  # noqa: E402
 from qa_contract_lib import HEADER_RE, NO_MODEL_LINE, botcage_python, clean_env  # noqa: E402
 from qa_live_helpers import explain, only_test, run, stage  # noqa: E402
 
@@ -71,6 +71,20 @@ def test_transcript_anthropic_scripted_normalised(tmp_path):
     assert any(m.get("role") == "tool" for m in norm), "[MISMATCH] messages normalised to OpenAI Chat shape (§10)"
     assert any(m.get("role") == "assistant" and m.get("tool_calls") for m in norm)
     assert all(m.get("role") != "tool" for m in pm)
+
+
+def test_transcript_not_found_key_as_json_and_unicode(tmp_path):
+    """§15.1 on the scripted path: "999" is quoted, 999 isn't; §9.1 ensure_ascii=False keeps non-ASCII."""
+    script = [calls(call("get_order", {"order_id": "999"}), call("get_order", {"order_id": 999}),
+                    call("get_order", {"order_id": "c\u00e9"})), text("Sorry.")]
+    case = stage(tmp_path, core("nf json", {"called": ["get_order"]}, script))
+    res, report, out = run(case, ["run", "test.botcage.yaml"], transcripts=True)
+    assert res.exit == 0, explain(res)
+    tr = _tr(out, "nf-json.1.json")
+    tool = [m["content"] for m in tr["provider_messages"] if m.get("role") == "tool"]
+    want = [json.dumps({"error": e}, ensure_ascii=False, sort_keys=True)
+            for e in ('not found: orders "999"', "not found: orders 999", 'not found: orders "c\u00e9"')]
+    assert tool == want, f"[MISMATCH] §15.1 / §9.1 tool error text: {tool}"
 
 
 def test_transcript_per_run_files_and_slug(tmp_path):
