@@ -304,8 +304,8 @@ def run_case(suite: str, case_dir: Path, tmp: Path) -> CaseOutcome:
             p = work / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text, encoding="utf-8")
-        argv = expand(step.get("argv", ["run", "test.botcage.yaml"]), ctx)
-        is_run = argv[0] == "run"
+        argv = expand(step.get("argv", ["check", "test.botcage.yaml"]), ctx)
+        is_run = argv[0] == "check"  # SPEC §16: `check` runs the tests
         if step.get("outputs", is_run):
             argv = argv + ["--json", ctx["json"], "--junit", ctx["junit"]]
         env = expand(step.get("env", {}), ctx)
@@ -332,15 +332,15 @@ def compare_step(step: dict, res: CliResult, ctx: dict, work: Path, tmp: Path,
         out.add(_pass_kind(exp_exit == 0, res.exit == 0), where0,
                 f"exit {res.exit}, key says {exp_exit}\n--- stdout ---\n{_short(res.stdout)}"
                 f"\n--- stderr ---\n{_short(res.stderr)}")
-    argv0 = step.get("argv", ["run"])[0]
+    argv0 = step.get("argv", ["check"])[0]
     json_path, junit_path = Path(ctx["json"]), Path(ctx["junit"])
 
-    if exp_exit == 3 and argv0 == "run":
+    if exp_exit == 3 and argv0 == "check":
         for p in (json_path, junit_path):
             if p.exists():
                 out.add("MISMATCH", where0, f"exit-3 case wrote {p.name} (SPEC §3: no JSON or JUnit)")
 
-    if step.get("header", argv0 == "run" and exp_exit != 3) and res.exit != 3:
+    if step.get("header", argv0 == "check" and exp_exit != 3) and res.exit != 3:
         first = res.stdout.splitlines()[0] if res.stdout else ""
         if not HEADER_RE.match(first):
             out.add("MISMATCH", where0, f"first stdout line is {first!r}, not the §10 header")

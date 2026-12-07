@@ -512,7 +512,7 @@ case(S, n, "1 FAIL + 1 ERROR: ERROR", ["§9.3"],
 n = "c77_cli_repeat_override"
 case(S, n, "--repeat overrides the test's repeat", ["§3"],
      doc=core(n, {"called": ["issue_refund"]}, GOOD, repeat=1),
-     key=K(0, [T(n, "PASS", n_runs=3)], argv=["run", "test.botcage.yaml", "--repeat", "3"]))
+     key=K(0, [T(n, "PASS", n_runs=3)], argv=["check", "test.botcage.yaml", "--repeat", "3"]))
 
 n = "c78_rate_one"
 case(S, n, "min_pass_rate 1 behaves like all", ["§9.3"],
@@ -578,7 +578,7 @@ n = "c88_no_script_scripted_backend"
 case(S, n, "--model-backend scripted on a test with no script: ERROR no_script", ["§3", "§15.5"],
      doc=core(n, {"reply_contains": "a"}),
      key=one(n, "ERROR", outcome="errored", reason="no_script",
-             argv=["run", "test.botcage.yaml", "--model-backend", "scripted"]),
+             argv=["check", "test.botcage.yaml", "--model-backend", "scripted"]),
      flags=["§3 doesn't say how many runs a no_script test reports; keyed as `repeat` (1) errored runs."])
 
 n = "c89_script_file"
@@ -668,12 +668,12 @@ def _err_doc(name, up=1):
 n = "c100_dir_pass_fail"
 case(S, n, "a directory run with a PASS and a FAIL exits 1", ["§3"],
      files={"a/x.botcage.yaml": emit(_pass_doc("c100_x", 2)), "b.botcage.yaml": emit(_fail_doc("c100_b"))},
-     key=K(1, [T("c100_x", "PASS"), T("c100_b", "FAIL")], argv=["run", "."], test_order=True))
+     key=K(1, [T("c100_x", "PASS"), T("c100_b", "FAIL")], argv=["check", "."], test_order=True))
 
 n = "c101_dir_pass_error"
 case(S, n, "PASS + ERROR exits 2", ["§3"],
      files={"p.botcage.yaml": emit(_pass_doc("c101_p")), "e.botcage.yaml": emit(_err_doc("c101_e"))},
-     key=K(2, [T("c101_e", "ERROR"), T("c101_p", "PASS")], argv=["run", "."], test_order=True))
+     key=K(2, [T("c101_e", "ERROR"), T("c101_p", "PASS")], argv=["check", "."], test_order=True))
 
 n = "c102_recursive_sorted"
 case(S, n, "recursive discovery in sorted path order; other files ignored", ["§3"],
@@ -683,53 +683,75 @@ case(S, n, "recursive discovery in sorted path order; other files ignored", ["§
             "m.botcage.yaml": emit(_pass_doc("c102_m")),
             "notes.yaml": "not: a test\n", "a/b/readme.txt": "hi\n"},
      key=K(0, [T("c102_aa", "PASS"), T("c102_abc", "PASS"), T("c102_m", "PASS"), T("c102_z", "PASS")],
-           argv=["run", "."], test_order=True))
+           argv=["check", "."], test_order=True))
 
 n = "c103_two_paths"
 case(S, n, "several PATH arguments", ["§3"],
      files={"one.botcage.yaml": emit(_pass_doc("c103_one")), "two.botcage.yaml": emit(_fail_doc("c103_two"))},
-     key=K(1, [T("c103_one", "PASS"), T("c103_two", "FAIL")], argv=["run", "one.botcage.yaml", "two.botcage.yaml"]))
+     key=K(1, [T("c103_one", "PASS"), T("c103_two", "FAIL")], argv=["check", "one.botcage.yaml", "two.botcage.yaml"]))
 
-n = "c104_check_valid"
-case(S, n, "botcage check: valid files exit 0 and say script or live per test", ["§3"],
+VALIDATE_END = "Nothing was run. This only checks that your test files are valid."
+
+n = "c104_validate_valid"
+case(S, n, "botcage validate: valid files exit 0, print `valid`, say which tests are live, and end with the "
+     "'Nothing was run' line", ["§3", "§16"],
      files={"s.botcage.yaml": emit(_pass_doc("c104_s")),
             "l.botcage.yaml": emit(core("c104_l", {"called": ["issue_refund"]}, model="m-live"))},
-     key=K(0, argv=["check", "."], header=False, stdout_regex=["(?i)script", "(?i)live"],
-           stdout_contains=["c104_s", "c104_l"]),
-     flags=["§3 says check prints script-or-live per test; wording unspecified, keyed loosely by regex."])
+     key=K(0, argv=["validate", "."], header=False, stdout_regex=[r"\bvalid\b", "(?i)live",
+                                                                  r"(?s)" + VALIDATE_END.replace(".", r"\.") + r"\s*$"],
+           stdout_contains=["c104_s", "c104_l", VALIDATE_END]),
+     flags=["§16: the per-test wording around `valid` and `live` is unspecified; keyed as the word `valid`, "
+            "the word `live`, and the closing line as the last stdout line."])
 
-n = "c105_check_invalid"
-case(S, n, "botcage check exits 3 on an invalid file", ["§3"],
+n = "c105_validate_invalid"
+case(S, n, "botcage validate exits 3 on an invalid file", ["§3", "§16"],
      doc=core(n, {}, GOOD),
-     key=invalid("expect has no checks; add at least one", argv=["check", "test.botcage.yaml"], header=False))
+     key=invalid("expect has no checks; add at least one", argv=["validate", "test.botcage.yaml"], header=False))
 
 n = "c106_quiet"
 case(S, n, "--quiet prints the header and one line per test", ["§3", "§10", "§15.5"],
      doc=_pass_doc(n),
-     key=K(0, [T(n, "PASS")], argv=["run", "test.botcage.yaml", "--quiet"], stdout_lines=2))
+     key=K(0, [T(n, "PASS")], argv=["check", "test.botcage.yaml", "--quiet"], stdout_lines=2))
 
 n = "c106b_quiet_two_tests"
 case(S, n, "--quiet with two tests: the header plus one line per test", ["§3", "§15.5"],
      files={"a.botcage.yaml": emit(_pass_doc("c106b_a")), "b.botcage.yaml": emit(_fail_doc("c106b_b"))},
-     key=K(1, [T("c106b_a", "PASS"), T("c106b_b", "FAIL")], argv=["run", ".", "--quiet"], stdout_lines=3),
+     key=K(1, [T("c106b_a", "PASS"), T("c106b_b", "FAIL")], argv=["check", ".", "--quiet"], stdout_lines=3),
      flags=["§15.5 says 'exactly two lines per run: the header, and one summary line per test'; keyed as the "
             "header plus one line per test, so 3 lines for 2 tests."])
+
+n = "c107b_validate_never_runs"
+case(S, n, "validate exits 0 on files whose tests would FAIL and ERROR, runs nothing, and never reads as a "
+     "test report", ["§3", "§16"],
+     files={"f.botcage.yaml": emit(events("c107b_fail", {"called": ["ping"]}, [calls(call("touch")), text("ok")])),
+            "e.botcage.yaml": emit(core("c107b_error", {"not_called": ["close_account"]}, ERR5))},
+     key=K(0, argv=["validate", "."], header=False, env={"QA_MARKER": "{marker}"}, marker_absent=True,
+           stdout_contains=["c107b_fail", "c107b_error", VALIDATE_END],
+           stdout_not_contains=["runs passed", "FAIL", "ERROR", "No model was called"]),
+     flags=["§16: validate must never be mistaken for a test run. Keyed: exit 0, the touch fake never runs, "
+            "and no report wording (`runs passed`, `FAIL`, `ERROR`, the check report's closing line)."])
+
+n = "c107c_validate_then_check"
+case(S, n, "the same file: validate says valid (exit 0), check runs it and FAILs (exit 1)", ["§3", "§16"],
+     doc=_fail_doc(n),
+     key={"steps": [K(0, argv=["validate", "test.botcage.yaml"], header=False, stdout_contains=[VALIDATE_END]),
+                    K(1, [T(n, "FAIL")], argv=["check", "test.botcage.yaml"], stdout_not_contains=[VALIDATE_END])]})
 
 n = "c107_validate_first"
 case(S, n, "one invalid file: nothing runs (a fake would touch a marker), no JSON", ["§3"],
      files={"ok.botcage.yaml": emit(events("c107_ok", {"called": ["touch"]}, [calls(call("touch")), text("ok")])),
             "zz.botcage.yaml": emit(events("c107_bad", {}, [text("ok")]))},
-     key=invalid("expect has no checks; add at least one", argv=["run", "."], env={"QA_MARKER": "{marker}"}))
+     key=invalid("expect has no checks; add at least one", argv=["check", "."], env={"QA_MARKER": "{marker}"}))
 
 n = "c108_duplicate_names"
 case(S, n, "two files with the same test name: exit 3", ["§3", "§4"],
      files={"a.botcage.yaml": emit(_pass_doc("c108_same")), "b.botcage.yaml": emit(_pass_doc("c108_same"))},
-     key=invalid("c108_same", argv=["run", "."]))
+     key=invalid("c108_same", argv=["check", "."]))
 
 n = "c109_exit_precedence"
 case(S, n, "FAIL + ERROR in one run exits 2", ["§3"],
      files={"f.botcage.yaml": emit(_fail_doc("c109_f")), "e.botcage.yaml": emit(_err_doc("c109_e"))},
-     key=K(2, [T("c109_e", "ERROR"), T("c109_f", "FAIL")], argv=["run", "."]))
+     key=K(2, [T("c109_e", "ERROR"), T("c109_f", "FAIL")], argv=["check", "."]))
 
 # ---------------------------------------------------------------- §4 botcage.yaml
 
@@ -737,7 +759,7 @@ n = "c110_nearest_only"
 case(S, n, "only the nearest botcage.yaml applies (the outer one would cap rounds at 1)", ["§4"],
      files={"botcage.yaml": "limits: {max_tool_rounds_per_turn: 1}\n", "sub/botcage.yaml": "repeat: 2\n",
             "sub/test.botcage.yaml": emit(_pass_doc(n, 2))},
-     key=K(0, [T(n, "PASS", [R(checks=C), R(checks=C)])], argv=["run", "sub/test.botcage.yaml"]))
+     key=K(0, [T(n, "PASS", [R(checks=C), R(checks=C)])], argv=["check", "sub/test.botcage.yaml"]))
 
 n = "c111_shallow_merge"
 case(S, n, "merge is shallow: the test's limits replace the shared limits entirely", ["§4"],
@@ -786,7 +808,7 @@ n = "c120_junit_mix"
 case(S, n, "JUnit: one testcase per test, failure for FAIL, error for ERROR", ["§10"],
      files={"p.botcage.yaml": emit(_pass_doc("c120_p")), "f.botcage.yaml": emit(_fail_doc("c120_f")),
             "e.botcage.yaml": emit(_err_doc("c120_e"))},
-     key=K(2, [T("c120_p", "PASS"), T("c120_f", "FAIL"), T("c120_e", "ERROR")], argv=["run", "."],
+     key=K(2, [T("c120_p", "PASS"), T("c120_f", "FAIL"), T("c120_e", "ERROR")], argv=["check", "."],
            junit={"testcases": 3, "failures": 1, "errors": 1, "properties": JUNIT_PROPS}),
      flags=[JUNIT_FLAG])
 
@@ -817,10 +839,10 @@ case(S, n, "init writes the three files; check fails until a check is added; a s
                                            "write a fake for cancel_order"]},
            file_regex={"out/fakes.py": [r"^\s*#.*\bread\b", r"^\s*#.*\bappend\b", r"^\s*#.*\bupdate\b",
                                         r"^\s*#.*\bdelete\b"]},
-           stdout_contains=["botcage check"]),
-         K(3, argv=["check", "out/example.botcage.yaml"], header=False,
+           stdout_contains=["botcage validate", "botcage check"]),
+         K(3, argv=["validate", "out/example.botcage.yaml"], header=False,
            stderr_contains=["expect has no checks; add at least one"]),
-         K(2, [T("c130_mine", "ERROR", [R("errored", "fake_crashed")])], argv=["run", "out/mine.botcage.yaml"],
+         K(2, [T("c130_mine", "ERROR", [R("errored", "fake_crashed")])], argv=["check", "out/mine.botcage.yaml"],
            write_files={"out/mine.botcage.yaml": MINE}, stdout_contains=["cancel_order", "fakes.py"],
            stdout_regex=[r"fakes\.py\D{0,12}\d+"])]},
      flags=["§7.1: a left-in stub is fake_crashed with a traceback into fakes.py; keyed as the tool name and "

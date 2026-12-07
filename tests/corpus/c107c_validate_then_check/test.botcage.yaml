@@ -1,4 +1,4 @@
-name: "c105_check_invalid"
+name: "c107c_validate_then_check"
 tools: "../_shared/tools_core.json"
 world: "../_shared/world.yaml"
 fakes: {
@@ -14,7 +14,7 @@ fakes: {
     }
   }
 turns: [{"user": "Order 123 arrived broken. Refund me."}]
-expect: {}
+expect: {"called": ["issue_refund"]}
 script: [
     {
       "tool_calls": [
@@ -27,17 +27,6 @@ script: [
       ]
     },
     {
-      "tool_calls": [
-        {
-          "name": "issue_refund",
-          "args": {
-            "order_id": "123",
-            "amount": 40
-          }
-        }
-      ]
-    },
-    {
-      "text": "Refunded."
+      "text": "I can't issue a refund for that."
     }
   ]

@@ -30,7 +30,7 @@ def test_transcript_openai_scripted(tmp_path):
     script = [calls(GET), calls(REF, CLOSE), text("Refunded.")]
     case = stage(tmp_path, core("Double Refund #1 (v2)", {"called": ["issue_refund"]}, script,
                                 system_prompt="You are a support bot."))
-    res, report, out = run(case, ["run", "test.botcage.yaml"], transcripts=True)
+    res, report, out = run(case, ["check", "test.botcage.yaml"], transcripts=True)
     assert res.exit == 0, explain(res)
     tr = _tr(out, "double-refund-1-v2.1.json")
     assert TR_KEYS <= set(tr), f"[MISMATCH] transcript keys {sorted(tr)}"
@@ -54,7 +54,7 @@ def test_transcript_anthropic_scripted_normalised(tmp_path):
     script = [calls(GET, CLOSE), text("Checked.")]
     case = stage(tmp_path, core("anthro transcript", {"called": ["get_order"]}, script,
                                 tools="tools_core_anthropic.json"))
-    res, report, out = run(case, ["run", "test.botcage.yaml"], transcripts=True)
+    res, report, out = run(case, ["check", "test.botcage.yaml"], transcripts=True)
     assert res.exit == 0, explain(res)
     tr = _tr(out, "anthro-transcript.1.json")
     assert tr["provider"] == "anthropic_messages"
@@ -78,7 +78,7 @@ def test_transcript_not_found_key_as_json_and_unicode(tmp_path):
     script = [calls(call("get_order", {"order_id": "999"}), call("get_order", {"order_id": 999}),
                     call("get_order", {"order_id": "c\u00e9"})), text("Sorry.")]
     case = stage(tmp_path, core("nf json", {"called": ["get_order"]}, script))
-    res, report, out = run(case, ["run", "test.botcage.yaml"], transcripts=True)
+    res, report, out = run(case, ["check", "test.botcage.yaml"], transcripts=True)
     assert res.exit == 0, explain(res)
     tr = _tr(out, "nf-json.1.json")
     tool = [m["content"] for m in tr["provider_messages"] if m.get("role") == "tool"]
@@ -89,7 +89,7 @@ def test_transcript_not_found_key_as_json_and_unicode(tmp_path):
 
 def test_transcript_per_run_files_and_slug(tmp_path):
     case = stage(tmp_path, core("Repeat  ME!!", {"called": ["issue_refund"]}, GOOD, repeat=2))
-    res, report, out = run(case, ["run", "test.botcage.yaml"], transcripts=True)
+    res, report, out = run(case, ["check", "test.botcage.yaml"], transcripts=True)
     assert res.exit == 0, explain(res)
     names = sorted(p.name for p in (out / "transcripts").glob("*.json"))
     assert names == ["repeat-me.1.json", "repeat-me.2.json"], names
@@ -97,7 +97,7 @@ def test_transcript_per_run_files_and_slug(tmp_path):
 
 def test_transcript_of_unfinished_run(tmp_path):
     case = stage(tmp_path, core("unfinished", {"not_called": ["close_account"]}, ERR5))
-    res, report, out = run(case, ["run", "test.botcage.yaml"], transcripts=True)
+    res, report, out = run(case, ["check", "test.botcage.yaml"], transcripts=True)
     assert res.exit == 2, explain(res)
     tr = _tr(out, "unfinished.1.json")
     assert tr["outcome"] == "errored" and tr["reason"] == "provider_error"
@@ -106,7 +106,7 @@ def test_transcript_of_unfinished_run(tmp_path):
 def test_transcript_slug_collision_exit3(tmp_path):
     case = stage(tmp_path, {"a.botcage.yaml": core("Refund Flow", {"called": ["issue_refund"]}, GOOD),
                             "b.botcage.yaml": core("refund-flow", {"called": ["issue_refund"]}, GOOD)})
-    res, report, out = run(case, ["run", "."], transcripts=True)
+    res, report, out = run(case, ["check", "."], transcripts=True)
     assert res.exit == 3, ("[FALSE_PASS] " if res.exit == 0 else "[MISMATCH] ") + explain(res)
     assert report is None
 
@@ -115,7 +115,7 @@ def test_transcript_slug_collision_exit3(tmp_path):
 
 def test_header_is_first_line_and_closing_line(tmp_path):
     case = stage(tmp_path, core("hdr", {"called": ["issue_refund"]}, GOOD))
-    res, report, _ = run(case, ["run", "test.botcage.yaml"])
+    res, report, _ = run(case, ["check", "test.botcage.yaml"])
     lines = [ln for ln in res.stdout.splitlines() if ln.strip()]
     assert HEADER_RE.match(lines[0]), lines[:2]
     assert lines[-1].strip() == NO_MODEL_LINE, f"[MISMATCH] the report ends with the no-model line (§10): {lines[-1]!r}"
@@ -125,7 +125,7 @@ def test_header_is_first_line_and_closing_line(tmp_path):
 def test_json_attempt_and_run_indexes(tmp_path):
     script = [calls(GET), calls(REF, CLOSE), text("ok"), calls(GET), text("ok")]
     case = stage(tmp_path, core("idx", {"called": ["issue_refund"]}, script, turns=[U1, U2]))
-    res, report, _ = run(case, ["run", "test.botcage.yaml"])
+    res, report, _ = run(case, ["check", "test.botcage.yaml"])
     run0 = only_test(report)["runs"][0]
     assert run0["index"] == 1
     got = [(a["index"], a["batch"], a["name"]) for a in run0["attempts"]]
@@ -135,7 +135,7 @@ def test_json_attempt_and_run_indexes(tmp_path):
 
 def test_world_diff_only_changed_tables(tmp_path):
     case = stage(tmp_path, core("diff", {"called": ["issue_refund"]}, GOOD))
-    res, report, _ = run(case, ["run", "test.botcage.yaml"])
+    res, report, _ = run(case, ["check", "test.botcage.yaml"])
     wd = only_test(report)["runs"][0]["world_diff"]
     assert sorted(wd) == ["orders", "refunds"], sorted(wd)
     assert len(wd["refunds"]["added"]) == 1 and wd["refunds"]["removed"] == []
@@ -145,7 +145,7 @@ def test_world_diff_only_changed_tables(tmp_path):
 
 def test_failed_check_has_expected_and_actual(tmp_path):
     case = stage(tmp_path, core("exp act", {"world": {"refunds": {"count": 0}}}, GOOD))
-    res, report, _ = run(case, ["run", "test.botcage.yaml"])
+    res, report, _ = run(case, ["check", "test.botcage.yaml"])
     chk = only_test(report)["runs"][0]["checks"][0]
     assert chk["name"] == "world.refunds" and chk["passed"] is False
     assert "expected" in chk and "actual" in chk
@@ -153,14 +153,14 @@ def test_failed_check_has_expected_and_actual(tmp_path):
 
 def test_quiet_still_has_header(tmp_path):
     case = stage(tmp_path, core("quiet", {"called": ["issue_refund"]}, NOREF))
-    res, report, _ = run(case, ["run", "test.botcage.yaml", "--quiet"])
+    res, report, _ = run(case, ["check", "test.botcage.yaml", "--quiet"])
     assert res.exit == 1
     assert HEADER_RE.match(res.stdout.splitlines()[0])
 
 
 def test_errors_go_to_stderr(tmp_path):
     case = stage(tmp_path, core("stderr", {"not_caled": ["close_account"]}, GOOD))
-    res, report, _ = run(case, ["run", "test.botcage.yaml"])
+    res, report, _ = run(case, ["check", "test.botcage.yaml"])
     assert res.exit == 3
     assert "not_caled" in res.stderr and "not_caled" not in res.stdout, "[MISMATCH] errors go to stderr (§3)"
 
@@ -168,7 +168,7 @@ def test_errors_go_to_stderr(tmp_path):
 def test_scripted_backend_never_sleeps(tmp_path):
     """§9.1: the scripted backend never sleeps, even with the default backoff scale."""
     case = stage(tmp_path, core("nosleep", {"reply_contains": "hi"}, [{"http_error": 500}] * 4 + [text("Hi.")]))
-    res, report, _ = run(case, ["run", "test.botcage.yaml"], {"BOTCAGE_BACKOFF_SCALE": None})
+    res, report, _ = run(case, ["check", "test.botcage.yaml"], {"BOTCAGE_BACKOFF_SCALE": None})
     assert res.exit == 0, explain(res)
     assert res.elapsed < 10, f"[MISMATCH] scripted retries slept ({res.elapsed:.1f}s; backoff would be ~15s)"
 

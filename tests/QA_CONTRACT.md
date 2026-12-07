@@ -8,17 +8,17 @@ The gate: **0 FALSE_PASS and 0 FALSE_FAIL.** Every MISMATCH is also a contract m
 
 | Path | What it is |
 |---|---|
-| `corpus/<case>/` | 123 cases of normal behaviour, section by section. Each has a scripted test plus `key.json`. |
-| `attack/<case>/` | 266 cases: SPEC §13 cases 1–18 (115 cases), plus 151 extra attacks from QA's review. The extras cover validation, YAML typing, world keys, tools files, fakes, crashes, scripts and precedence. |
+| `corpus/<case>/` | 126 cases of normal behaviour, section by section. Each has a scripted test plus `key.json`. |
+| `attack/<case>/` | 270 cases: SPEC §13 cases 1–18 (115 cases), plus 155 extra attacks from QA's review. The extras cover validation, YAML typing, world keys, tools files, fakes, crashes, scripts and precedence. |
 | `qa_cases_build.py`, `qa_cases_corpus.py`, `qa_cases_attack.py` | The generator and the case definitions. **`corpus/` and `attack/` are generated.** Edit the definitions, then run `python tests/qa_cases_build.py`. |
 | `test_contract_suite.py` | Runs every case against its key, through the `botcage` CLI. |
 | `test_contract_live.py` | 32 tests of the live code path against a local stub HTTP server. Covers request shape, retries, redaction, truncation, missing keys, the cost cap, cache tokens, and tool-result formats. |
-| `test_contract_outputs.py` | 20 tests: transcripts, call ids, JSON details, the stdout/stderr split, "never sleeps", and the pytest plugin. |
+| `test_contract_outputs.py` | 21 tests: transcripts, call ids, JSON details, the stdout/stderr split, "never sleeps", and the pytest plugin. |
 | `test_contract_selfcheck.py` | Checks the suite itself and needs no botcage (see below). |
 | `qa_gate.py` | Counts FALSE_PASS, FALSE_FAIL and MISMATCH over all cases. |
 | `qa_contract_lib.py`, `qa_live_helpers.py`, `qa_mutant_cli.py` | The runner, comparison, stub server, and the fake CLIs used by the self-check. |
 
-That makes **441 contract tests**: 389 keyed cases plus 52 structural tests.
+That makes **449 contract tests**: 396 keyed cases plus 53 structural tests.
 
 ## Running it (Phase 2)
 
@@ -47,6 +47,17 @@ Safety on every run:
 - **No vacuous keys:** a key-blind **always-green** fake CLI is caught as FALSE_PASS by every non-PASS key. A **reject-everything** fake is caught as FALSE_FAIL by every PASS key. The live and output tests all fail against the green fake.
 - **No hand edits:** the generated files match the generator.
 - **Coverage:** every §13 case (1–18, except 12) has at least one attack case.
+
+## Command rename (SPEC §16, 2026-12-07)
+
+**`botcage check` runs the tests**, and **`botcage validate` validates files**. `run` is gone, with no alias. Every invocation in this suite uses the new names.
+
+These keys are specific to the rename:
+- **`run` is removed:** `r01`–`r03` expect exit 3, with nothing run (a marker fake never fires) and no JSON written.
+- **`validate`'s wording:** `c104` expects the word `valid`, the live-model note, and the closing line `Nothing was run. This only checks that your test files are valid.`
+- **`validate` never looks like a run:**
+  - `c107b`: on files whose tests would FAIL or ERROR, `validate` exits 0, runs no fake, and prints no report wording.
+  - `c107c`: the same file is `validate` exit 0, then `check` exit 1.
 
 ## Rulings after attack round 1 (SPEC §15, 2026-12-07)
 
@@ -85,5 +96,5 @@ Where SPEC v2 was silent, QA keyed the strictest reading. Each key carries its f
 8. **HTTP 408** is "any other 4xx", so it isn't retried (`c83b`).
 9. **`world.get(orders, None)`** (a required field present as null) is a not-found ToolError (`a11l`).
 10. **Tool names are case-sensitive** (`a10d`).
-11. **Zero tests is exit 3** for `check` too (`a18d`).
+11. **Zero tests is exit 3** for `validate` too (`a18d`).
 12. **Malformed calls in strict mode.** A malformed call inside a batch isn't part of the batch for strict mode, so the key is PASS (`a06h`).

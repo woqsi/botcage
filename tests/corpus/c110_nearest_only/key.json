@@ -28,7 +28,7 @@
     }
   ],
   "argv": [
-    "run",
+    "check",
     "sub/test.botcage.yaml"
   ]
 }

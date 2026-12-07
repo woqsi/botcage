@@ -32,7 +32,7 @@ def main(argv):
     if mode == "reject":
         print("error: rejected by the reject mutant", file=sys.stderr)
         return 3
-    if not argv or argv[0] != "run":
+    if not argv or argv[0] != "check":
         print(HEADER)
         return 0
     paths, opts, i = [], {}, 1

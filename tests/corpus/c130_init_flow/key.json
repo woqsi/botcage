@@ -42,13 +42,14 @@
         ]
       },
       "stdout_contains": [
+        "botcage validate",
         "botcage check"
       ]
     },
     {
       "exit": 3,
       "argv": [
-        "check",
+        "validate",
         "out/example.botcage.yaml"
       ],
       "header": false,
@@ -71,7 +72,7 @@
         }
       ],
       "argv": [
-        "run",
+        "check",
         "out/mine.botcage.yaml"
       ],
       "write_files": {

@@ -16,7 +16,7 @@
     }
   ],
   "argv": [
-    "run",
+    "check",
     "."
   ],
   "test_order": true

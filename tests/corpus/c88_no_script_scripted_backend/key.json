@@ -23,7 +23,7 @@
     }
   ],
   "argv": [
-    "run",
+    "check",
     "test.botcage.yaml",
     "--model-backend",
     "scripted"

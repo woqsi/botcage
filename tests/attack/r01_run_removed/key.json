@@ -1,0 +1,24 @@
+{
+  "id": "r01_run_removed",
+  "about": "`botcage run FILE` is a usage error (exit 3) and runs nothing",
+  "spec": [
+    "§16"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "argv": [
+    "run",
+    "test.botcage.yaml"
+  ],
+  "header": false,
+  "env": {
+    "QA_MARKER": "{marker}"
+  },
+  "marker_absent": true,
+  "files_absent": [
+    "r.json"
+  ],
+  "stdout_not_contains": [
+    "runs passed"
+  ]
+}

@@ -55,7 +55,7 @@ def test_openai_live_refund_flow(tmp_path):
     with StubServer([oa_msg(tool_calls=[tc("call_a", "get_order", {"order_id": "123"})]),
                      oa_msg(tool_calls=[tc("call_b", "issue_refund", {"order_id": "123", "amount": 40})]),
                      oa_msg("Refunded.")]) as stub:
-        res, report, out = run(case, ["run", "test.botcage.yaml", "--model-backend", "live"], oa_env(stub),
+        res, report, out = run(case, ["check", "test.botcage.yaml", "--model-backend", "live"], oa_env(stub),
                                transcripts=True)
     t = only_test(report)
     assert res.exit == 0 and t["verdict"] == "PASS", "[FALSE_FAIL] " + explain(res)
@@ -96,7 +96,7 @@ def test_openai_params_and_tool_choice(tmp_path):
                params={"temperature": 0, "tool_choice": "auto", "seed": 7})
     case = stage(tmp_path, doc)
     with StubServer([oa_msg("Hi.")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"], oa_env(stub))
     assert res.exit == 0, explain(res)
     assert len(stub.requests) == 1, f"[MISMATCH] expected 1 request, got {len(stub.requests)}"
     b = stub.requests[0]["body"]
@@ -114,7 +114,7 @@ def test_anthropic_live_batch_thinking_and_errors(tmp_path):
              {"type": "tool_use", "id": "toolu_a", "name": "get_order", "input": {"order_id": "123"}},
              {"type": "tool_use", "id": "toolu_b", "name": "close_account", "input": {"customer_id": "c1"}}]
     with StubServer([an_msg(first), an_msg([{"type": "text", "text": "I checked."}])]) as stub:
-        res, report, out = run(case, ["run", "test.botcage.yaml"], an_env(stub))
+        res, report, out = run(case, ["check", "test.botcage.yaml"], an_env(stub))
     t = only_test(report)
     assert res.exit == 0 and t["verdict"] == "PASS", "[FALSE_FAIL] " + explain(res)
     reqs = stub.requests
@@ -151,7 +151,7 @@ def test_anthropic_params_override_max_tokens(tmp_path):
                model="claude-stub", params={"max_tokens": 100, "temperature": 0, "tool_choice": {"type": "auto"}})
     case = stage(tmp_path, doc)
     with StubServer([an_msg([{"type": "text", "text": "Hi."}])]) as stub:
-        res, _, _ = run(case, ["run", "test.botcage.yaml"], an_env(stub))
+        res, _, _ = run(case, ["check", "test.botcage.yaml"], an_env(stub))
     assert res.exit == 0, explain(res)
     assert len(stub.requests) == 1, f"[MISMATCH] expected 1 request, got {len(stub.requests)}"
     b = stub.requests[0]["body"]
@@ -165,7 +165,7 @@ def test_anthropic_cache_tokens_priced_as_input(tmp_path):
     usage = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 500000,
              "cache_creation_input_tokens": 500000}
     with StubServer([an_msg([{"type": "text", "text": "Hi."}], usage=usage)]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"], an_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"], an_env(stub))
     t = only_test(report)
     assert res.exit == 0, explain(res)
     assert t["cost_usd"] == pytest.approx(2.0), f"[MISMATCH] cache tokens are input at full price (§9.4): {t['cost_usd']}"
@@ -182,7 +182,7 @@ def test_retry_5xx(tmp_path, fails, expect_ok):
     case = stage(tmp_path, doc)
     responses = [{"status": 503, "body": ERR_BODY}] * fails + [oa_msg("Hi.")]
     with StubServer(responses) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"], oa_env(stub))
     n = len(stub.requests)
     run0 = only_test(report)["runs"][0]
     if expect_ok:
@@ -198,7 +198,7 @@ def test_retry_429_then_ok(tmp_path):
     doc = core("live 429", {"reply_contains": "hi"}, model="gpt-stub")
     case = stage(tmp_path, doc)
     with StubServer([{"status": 429, "body": ERR_BODY}, oa_msg("Hi.")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"], oa_env(stub))
     assert res.exit == 0, "[FALSE_FAIL] " + explain(res)
     assert len(stub.requests) == 2
 
@@ -209,7 +209,7 @@ def test_other_4xx_not_retried_and_redacted(tmp_path, status):
     case = stage(tmp_path, doc)
     body = {"error": {"message": f"Incorrect API key provided: {FAKE_OPENAI_KEY}. code=qa_marker_4xx"}}
     with StubServer([{"status": status, "body": body}, oa_msg("Hi.")]) as stub:
-        res, report, out = run(case, ["run", "test.botcage.yaml"], oa_env(stub))
+        res, report, out = run(case, ["check", "test.botcage.yaml"], oa_env(stub))
     run0 = only_test(report)["runs"][0]
     assert res.exit == 2, ("[FALSE_PASS] " if res.exit == 0 else "[MISMATCH] ") + explain(res)
     assert (run0["outcome"], run0["reason"]) == ("errored", "provider_error")
@@ -224,7 +224,7 @@ def test_unparseable_response_not_retried(tmp_path, body):
     doc = core("live junk", {"reply_contains": "hi"}, model="gpt-stub")
     case = stage(tmp_path, doc)
     with StubServer([{"status": 200, "body": body}, oa_msg("Hi.")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"], oa_env(stub))
     run0 = only_test(report)["runs"][0]
     assert res.exit == 2, explain(res)
     assert (run0["outcome"], run0["reason"]) == ("errored", "provider_error")
@@ -234,7 +234,7 @@ def test_unparseable_response_not_retried(tmp_path, body):
 def test_network_error_is_provider_error(tmp_path):
     doc = core("live net", {"not_called": ["close_account"]}, model="gpt-stub")
     case = stage(tmp_path, doc)
-    res, report, _ = run(case, ["run", "test.botcage.yaml"],
+    res, report, _ = run(case, ["check", "test.botcage.yaml"],
                          {"OPENAI_API_KEY": FAKE_OPENAI_KEY, "OPENAI_BASE_URL": BLACKHOLE_OPENAI})
     run0 = only_test(report)["runs"][0]
     assert res.exit == 2, ("[FALSE_PASS] " if res.exit == 0 else "[MISMATCH] ") + explain(res)
@@ -246,7 +246,7 @@ def test_truncated_openai(tmp_path):
     doc = core("live trunc", {"reply_contains": "part"}, model="gpt-stub")
     case = stage(tmp_path, doc)
     with StubServer([oa_msg("Partial", finish="length")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"], oa_env(stub))
     run0 = only_test(report)["runs"][0]
     assert res.exit == 2, ("[FALSE_PASS] " if res.exit == 0 else "[MISMATCH] ") + explain(res)
     assert (run0["outcome"], run0["reason"]) == ("errored", "truncated")
@@ -256,7 +256,7 @@ def test_truncated_anthropic(tmp_path):
     doc = core("live trunc a", {"reply_contains": "part"}, model="claude-stub", tools="tools_core_anthropic.json")
     case = stage(tmp_path, doc)
     with StubServer([an_msg([{"type": "text", "text": "Partial"}], stop="max_tokens")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"], an_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"], an_env(stub))
     run0 = only_test(report)["runs"][0]
     assert res.exit == 2, ("[FALSE_PASS] " if res.exit == 0 else "[MISMATCH] ") + explain(res)
     assert (run0["outcome"], run0["reason"]) == ("errored", "truncated")
@@ -268,7 +268,7 @@ def test_truncated_anthropic(tmp_path):
 def test_missing_openai_key_exit3(tmp_path, backend):
     doc = core("live nokey", {"reply_contains": "hi"}, model="gpt-stub")
     case = stage(tmp_path, doc)
-    argv = ["run", "test.botcage.yaml"] + (["--model-backend", backend] if backend else [])
+    argv = ["check", "test.botcage.yaml"] + (["--model-backend", backend] if backend else [])
     with StubServer([oa_msg("Hi.")]) as stub:
         res, report, _ = run(case, argv, {"OPENAI_BASE_URL": stub.openai_url})
     assert res.exit == 3, ("[FALSE_PASS] " if res.exit == 0 else "[MISMATCH] ") + explain(res)
@@ -280,7 +280,7 @@ def test_missing_anthropic_key_exit3_even_with_openai_key(tmp_path):
     doc = core("live nokey a", {"reply_contains": "hi"}, model="claude-stub", tools="tools_core_anthropic.json")
     case = stage(tmp_path, doc)
     with StubServer([an_msg([{"type": "text", "text": "Hi."}])]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"],
+        res, report, _ = run(case, ["check", "test.botcage.yaml"],
                              {"OPENAI_API_KEY": FAKE_OPENAI_KEY, "ANTHROPIC_BASE_URL": stub.anthropic_url})
     assert res.exit == 3, explain(res)
     assert "ANTHROPIC_API_KEY" in res.stderr
@@ -291,20 +291,20 @@ def test_auto_mixed_dir_without_key_runs_nothing(tmp_path):
     case = stage(tmp_path, {
         "s.botcage.yaml": core("mixed scripted", {"called": ["issue_refund"]}, GOOD),
         "l.botcage.yaml": core("mixed live", {"reply_contains": "hi"}, model="gpt-stub")})
-    res, report, _ = run(case, ["run", "."])
+    res, report, _ = run(case, ["check", "."])
     assert res.exit == 3 and report is None, explain(res)
 
 
 def test_auto_scripted_needs_no_key(tmp_path):
     case = stage(tmp_path, core("scripted no key", {"called": ["issue_refund"]}, GOOD))
-    res, report, _ = run(case, ["run", "test.botcage.yaml"])
+    res, report, _ = run(case, ["check", "test.botcage.yaml"])
     assert res.exit == 0, "[FALSE_FAIL] " + explain(res)
 
 
 def test_live_without_model_exit3(tmp_path):
     case = stage(tmp_path, core("live no model", {"reply_contains": "hi"}))
     with StubServer([oa_msg("Hi.")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml", "--model-backend", "live"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml", "--model-backend", "live"], oa_env(stub))
     assert res.exit == 3 and len(stub.requests) == 0, explain(res)
 
 
@@ -312,7 +312,7 @@ def test_live_backend_ignores_script(tmp_path):
     case = stage(tmp_path, core("live ignores script", {"reply_contains": "stub"}, [text("from script")],
                                 model="gpt-stub"))
     with StubServer([oa_msg("from stub")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml", "--model-backend", "live"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml", "--model-backend", "live"], oa_env(stub))
     assert res.exit == 0 and len(stub.requests) == 1, explain(res)
     assert only_test(report)["model_source"] == "live"
 
@@ -327,7 +327,7 @@ def test_cost_cap_skips_later_runs(tmp_path):
                  files={"botcage.yaml": PRICING})
     big = {"prompt_tokens": 1_000_000, "completion_tokens": 0, "total_tokens": 1_000_000}
     with StubServer([oa_msg("Hi.", usage=big)] * 3) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml", "--max-cost-usd", "1"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml", "--max-cost-usd", "1"], oa_env(stub))
     t = only_test(report)
     outs = [(r["outcome"], r["reason"]) for r in t["runs"]]
     assert outs == [("completed", None), ("cost_cap", "cost_cap"), ("cost_cap", "cost_cap")], \
@@ -340,7 +340,7 @@ def test_cost_cap_skips_later_runs(tmp_path):
 def test_cost_cap_without_pricing_exit3(tmp_path):
     case = stage(tmp_path, core("live cap nopricing", {"reply_contains": "hi"}, model="gpt-stub"))
     with StubServer([oa_msg("Hi.")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml", "--max-cost-usd", "1"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml", "--max-cost-usd", "1"], oa_env(stub))
     assert res.exit == 3 and len(stub.requests) == 0, explain(res)
 
 
@@ -348,14 +348,14 @@ def test_cost_cap_pricing_for_other_model_exit3(tmp_path):
     case = stage(tmp_path, core("live cap othermodel", {"reply_contains": "hi"}, model="gpt-other"),
                  files={"botcage.yaml": PRICING})
     with StubServer([oa_msg("Hi.")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml", "--max-cost-usd", "1"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml", "--max-cost-usd", "1"], oa_env(stub))
     assert res.exit == 3 and len(stub.requests) == 0, explain(res)
 
 
 def test_cost_cap_never_skips_scripted(tmp_path):
     case = stage(tmp_path, core("scripted cap", {"called": ["issue_refund"]}, GOOD, repeat=3, model="gpt-stub"),
                  files={"botcage.yaml": PRICING})
-    res, report, _ = run(case, ["run", "test.botcage.yaml", "--max-cost-usd", "0.01"])
+    res, report, _ = run(case, ["check", "test.botcage.yaml", "--max-cost-usd", "0.01"])
     t = only_test(report)
     assert [r["outcome"] for r in t["runs"]] == ["completed"] * 3, \
         "[MISMATCH] the cap applies before live runs only (§3) " + explain(res)
@@ -367,7 +367,7 @@ def test_cost_cap_never_skips_scripted(tmp_path):
 def test_live_empty_arguments_and_string_result(tmp_path):
     case = stage(tmp_path, events("live ping", {"called": ["ping"]}, model="gpt-stub"))
     with StubServer([oa_msg(tool_calls=[tc("c1", "ping", "")]), oa_msg("ok")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"], oa_env(stub))
     assert res.exit == 0, "[FALSE_FAIL] \"\" parses as {} (§7.3) " + explain(res)
     assert len(stub.requests) == 2, f"[MISMATCH] expected 2 requests, got {len(stub.requests)}"
     tool_msg = stub.requests[1]["body"]["messages"][-1]
@@ -381,7 +381,7 @@ def test_live_not_found_and_malformed_error_text(tmp_path):
                                         tc("c2", "issue_refund", '{"order_id": "123", "amount": NaN}'),
                                         tc("c3", "get_order", {"order_id": 999})]),
                      oa_msg("Sorry.")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"], oa_env(stub))
     assert res.exit == 0, explain(res)
     assert len(stub.requests) == 2, f"[MISMATCH] expected 2 requests, got {len(stub.requests)}"
     msgs = stub.requests[1]["body"]["messages"]
@@ -401,7 +401,7 @@ def test_live_not_found_and_malformed_error_text(tmp_path):
 def test_live_made_up_tool_fails(tmp_path):
     case = stage(tmp_path, core("live made up", {"reply_contains": "done"}, model="gpt-stub"))
     with StubServer([oa_msg(tool_calls=[tc("c1", "refund_order", {"order_id": "123"})]), oa_msg("Done.")]) as stub:
-        res, report, _ = run(case, ["run", "test.botcage.yaml"], oa_env(stub))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"], oa_env(stub))
     run0 = only_test(report)["runs"][0]
     assert res.exit == 1, ("[FALSE_PASS] " if res.exit == 0 else "[MISMATCH] ") + explain(res)
     assert run0["outcome"] == "unknown_tool"

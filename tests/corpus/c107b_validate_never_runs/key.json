@@ -1,0 +1,32 @@
+{
+  "id": "c107b_validate_never_runs",
+  "about": "validate exits 0 on files whose tests would FAIL and ERROR, runs nothing, and never reads as a test report",
+  "spec": [
+    "§3",
+    "§16"
+  ],
+  "flags": [
+    "§16: validate must never be mistaken for a test run. Keyed: exit 0, the touch fake never runs, and no report wording (`runs passed`, `FAIL`, `ERROR`, the check report's closing line)."
+  ],
+  "exit": 0,
+  "argv": [
+    "validate",
+    "."
+  ],
+  "header": false,
+  "env": {
+    "QA_MARKER": "{marker}"
+  },
+  "marker_absent": true,
+  "stdout_contains": [
+    "c107b_fail",
+    "c107b_error",
+    "Nothing was run. This only checks that your test files are valid."
+  ],
+  "stdout_not_contains": [
+    "runs passed",
+    "FAIL",
+    "ERROR",
+    "No model was called"
+  ]
+}

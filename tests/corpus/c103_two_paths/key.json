@@ -16,7 +16,7 @@
     }
   ],
   "argv": [
-    "run",
+    "check",
     "one.botcage.yaml",
     "two.botcage.yaml"
   ]

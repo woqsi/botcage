@@ -13,7 +13,7 @@
     }
   ],
   "argv": [
-    "run",
+    "check",
     "test.botcage.yaml",
     "--repeat",
     "3"

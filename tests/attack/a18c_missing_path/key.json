@@ -9,7 +9,7 @@
   "stderr_contains": [],
   "marker_absent": true,
   "argv": [
-    "run",
+    "check",
     "does-not-exist"
   ]
 }

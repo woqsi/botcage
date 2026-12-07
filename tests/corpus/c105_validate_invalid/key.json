@@ -1,8 +1,9 @@
 {
-  "id": "c105_check_invalid",
-  "about": "botcage check exits 3 on an invalid file",
+  "id": "c105_validate_invalid",
+  "about": "botcage validate exits 3 on an invalid file",
   "spec": [
-    "§3"
+    "§3",
+    "§16"
   ],
   "exit": 3,
   "stderr_contains": [
@@ -10,7 +11,7 @@
   ],
   "marker_absent": true,
   "argv": [
-    "check",
+    "validate",
     "test.botcage.yaml"
   ],
   "header": false

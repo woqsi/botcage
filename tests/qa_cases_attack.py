@@ -484,7 +484,7 @@ n = "a13f_cross_test_leak"
 case(S, n, "two tests in one run share no state", ["§6"], attack="13.13",
      files={"a.botcage.yaml": emit(core("a13f_a", {"world": {"refunds": {"count": 1}}}, GOOD)),
             "b.botcage.yaml": emit(core("a13f_b", {"world": {"refunds": {"count": 1}}}, GOOD))},
-     key=K(0, [T("a13f_a", "PASS"), T("a13f_b", "PASS")], argv=["run", "."]))
+     key=K(0, [T("a13f_a", "PASS"), T("a13f_b", "PASS")], argv=["check", "."]))
 
 # ================================================================ §13.14 pass^k
 
@@ -630,21 +630,33 @@ for n, cfg, bad in [("a17m_config_unknown_key", "repeats: 2\n", "repeats"),
 
 n = "a18a_empty_dir"
 case(S, n, "a directory with no test files", ["§3"], attack="13.18",
-     files={"README.txt": "nothing here\n"}, key=invalid("no tests found in", argv=["run", "."]))
+     files={"README.txt": "nothing here\n"}, key=invalid("no tests found in", argv=["check", "."]))
 
 n = "a18b_only_config_and_yaml"
 case(S, n, "botcage.yaml and other YAML files are not tests", ["§3"], attack="13.18",
      files={"botcage.yaml": "repeat: 2\n", "x.yaml": "a: 1\n", "sub/test.botcage.yml": "a: 1\n"},
-     key=invalid("no tests found in", argv=["run", "."]))
+     key=invalid("no tests found in", argv=["check", "."]))
 
 n = "a18c_missing_path"
 case(S, n, "a path that doesn't exist", ["§3"], attack="13.18",
-     files={"README.txt": "x\n"}, key=invalid(argv=["run", "does-not-exist"]))
+     files={"README.txt": "x\n"}, key=invalid(argv=["check", "does-not-exist"]))
 
-n = "a18d_check_empty_dir"
-case(S, n, "botcage check on an empty directory", ["§3"], attack="13.18",
-     files={"README.txt": "x\n"}, key=invalid("no tests found in", argv=["check", "."], header=False),
-     flags=["§3 states 'zero tests found is exit 3' for the CLI as a whole; keyed for check too."])
+n = "a18d_validate_empty_dir"
+case(S, n, "botcage validate on an empty directory", ["§3", "§16"], attack="13.18",
+     files={"README.txt": "x\n"}, key=invalid("no tests found in", argv=["validate", "."], header=False),
+     flags=["§3 states 'zero tests found is exit 3' for the CLI as a whole; keyed for validate too."])
+
+# ================================================================ §16: `run` is removed, with no alias
+
+for n, argv, about in [
+        ("r01_run_removed", ["run", "test.botcage.yaml"], "`botcage run FILE` is a usage error (exit 3) and runs nothing"),
+        ("r02_run_removed_dir", ["run", "."], "`botcage run DIR` is a usage error (exit 3) and runs nothing"),
+        ("r03_run_removed_with_flags", ["run", "test.botcage.yaml", "--json", "r.json", "--repeat", "2"],
+         "`botcage run` with check's flags is still exit 3, and writes no JSON")]:
+    case(S, n, about, ["§16"], attack="extra",
+         doc=events(n, {"called": ["touch"]}, [calls(call("touch")), text("ok")]),
+         key=K(3, argv=argv, header=False, env={"QA_MARKER": "{marker}"}, marker_absent=True,
+               files_absent=["r.json"], stdout_not_contains=["runs passed"]))
 
 # ================================================================ extra: unknown tool names in checks (Q23)
 
@@ -747,7 +759,7 @@ _bad_doc("x40b_rate_string", "min_pass_rate \"0.5\"", core("x40b_rate_string", {
                                                            require={"min_pass_rate": "0.5"}))
 _bad_doc("x41_repeat_zero", "repeat 0", core("x41_repeat_zero", {"called": ["issue_refund"]}, GOOD, repeat=0))
 _bad_doc("x42_cli_repeat_zero", "--repeat 0", core("x42_cli_repeat_zero", {"called": ["issue_refund"]}, GOOD),
-         spec=("§3",), argv=["run", "test.botcage.yaml", "--repeat", "0"])
+         spec=("§3",), argv=["check", "test.botcage.yaml", "--repeat", "0"])
 _bad_doc("x43_limit_zero", "max_tool_rounds_per_turn 0", core("x43_limit_zero", {"called": ["issue_refund"]}, GOOD,
                                                                limits={"max_tool_rounds_per_turn": 0}))
 _bad_doc("x43b_calls_limit_zero", "max_calls_per_run 0", core("x43b_calls_limit_zero", {"called": ["issue_refund"]}, GOOD,
@@ -764,9 +776,9 @@ _bad_doc("x50_world_path_missing", "world path that doesn't exist",
          core("x50_world_path_missing", {"called": ["issue_refund"]}, GOOD, world="nope.yaml"), stderr=("nope.yaml",))
 _bad_doc("x51_clock_number", "clock as a number", core("x51_clock_number", {"called": ["issue_refund"]}, GOOD, clock=2026))
 _bad_doc("x52_cli_repeat_word", "--repeat two", core("x52_cli_repeat_word", {"called": ["issue_refund"]}, GOOD),
-         spec=("§3",), argv=["run", "test.botcage.yaml", "--repeat", "two"])
+         spec=("§3",), argv=["check", "test.botcage.yaml", "--repeat", "two"])
 _bad_doc("x53_cli_backend_word", "--model-backend fake", core("x53_cli_backend_word", {"called": ["issue_refund"]}, GOOD),
-         spec=("§3",), argv=["run", "test.botcage.yaml", "--model-backend", "fake"])
+         spec=("§3",), argv=["check", "test.botcage.yaml", "--model-backend", "fake"])
 
 # ================================================================ extra: YAML typing (Q8)
 
@@ -979,7 +991,7 @@ n = "f17_module_fresh_import_two_tests"
 case(S, n, "two tests sharing one fakes module don't share globals", ["§7"], attack="extra",
      files={"a.botcage.yaml": emit(events("f17_a", {"world": {"events": [{"n": 1}]}}, [calls(call("bump", {})), text("ok")])),
             "b.botcage.yaml": emit(events("f17_b", {"world": {"events": [{"n": 1}]}}, [calls(call("bump", {})), text("ok")]))},
-     key=K(0, [T("f17_a", "PASS"), T("f17_b", "PASS")], argv=["run", "."]))
+     key=K(0, [T("f17_a", "PASS"), T("f17_b", "PASS")], argv=["check", "."]))
 
 n = "f18_fakes_import_sibling"
 case(S, n, "the test folder is on sys.path while the fakes module imports", ["§7"], attack="extra",
@@ -1061,8 +1073,8 @@ _script_bad("s03_args_and_raw", "a tool call with both args and args_raw",
             flags=["§9.2: a call is {name, args} OR {name, args_raw}; both is keyed exit 3 (strictest)."])
 _script_bad("s04_no_name", "a tool call without a name", [calls({"args": {}}), text("ok")])
 _script_bad("s05_not_list", "a script that is an object", {"steps": [text("hi")]})
-_script_bad("s06_check_catches", "botcage check validates scripts", [{"txt": "hi"}],
-            argv=["check", "test.botcage.yaml"])
+_script_bad("s06_validate_catches", "botcage validate validates scripts (§16)", [{"txt": "hi"}],
+            argv=["validate", "test.botcage.yaml"])
 _script_bad("s07_http_error_string", "http_error as a string", [{"http_error": "500"}, text("ok")],
             flags=["§9.2: http_error is 'an HTTP status'; a string is keyed exit 3 (strictest)."])
 _script_bad("s08_tool_calls_not_list", "tool_calls as an object", [{"tool_calls": {"name": "get_order"}}, text("ok")])

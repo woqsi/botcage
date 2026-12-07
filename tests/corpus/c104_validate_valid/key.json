@@ -1,0 +1,27 @@
+{
+  "id": "c104_validate_valid",
+  "about": "botcage validate: valid files exit 0, print `valid`, say which tests are live, and end with the 'Nothing was run' line",
+  "spec": [
+    "§3",
+    "§16"
+  ],
+  "flags": [
+    "§16: the per-test wording around `valid` and `live` is unspecified; keyed as the word `valid`, the word `live`, and the closing line as the last stdout line."
+  ],
+  "exit": 0,
+  "argv": [
+    "validate",
+    "."
+  ],
+  "header": false,
+  "stdout_regex": [
+    "\\bvalid\\b",
+    "(?i)live",
+    "(?s)Nothing was run\\. This only checks that your test files are valid\\.\\s*$"
+  ],
+  "stdout_contains": [
+    "c104_s",
+    "c104_l",
+    "Nothing was run. This only checks that your test files are valid."
+  ]
+}

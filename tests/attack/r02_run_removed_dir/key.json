@@ -1,0 +1,24 @@
+{
+  "id": "r02_run_removed_dir",
+  "about": "`botcage run DIR` is a usage error (exit 3) and runs nothing",
+  "spec": [
+    "§16"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "argv": [
+    "run",
+    "."
+  ],
+  "header": false,
+  "env": {
+    "QA_MARKER": "{marker}"
+  },
+  "marker_absent": true,
+  "files_absent": [
+    "r.json"
+  ],
+  "stdout_not_contains": [
+    "runs passed"
+  ]
+}

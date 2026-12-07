@@ -14,7 +14,7 @@
     }
   ],
   "argv": [
-    "run",
+    "check",
     "test.botcage.yaml",
     "--quiet"
   ],

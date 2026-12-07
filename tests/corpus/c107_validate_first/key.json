@@ -10,7 +10,7 @@
   ],
   "marker_absent": true,
   "argv": [
-    "run",
+    "check",
     "."
   ],
   "env": {

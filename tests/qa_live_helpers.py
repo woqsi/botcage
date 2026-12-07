@@ -42,7 +42,7 @@ def run(case: Path, argv: list[str], env: dict | None = None, outputs: bool = Tr
     if jpath.exists():
         jpath.unlink()
     full = list(argv)
-    if outputs and argv[0] == "run":
+    if outputs and argv[0] == "check":
         full += ["--json", str(jpath), "--junit", str(out / "report.xml")]
     if transcripts:
         full += ["--transcripts", str(out / "transcripts")]

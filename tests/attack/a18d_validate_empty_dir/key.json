@@ -1,0 +1,22 @@
+{
+  "id": "a18d_validate_empty_dir",
+  "about": "botcage validate on an empty directory",
+  "spec": [
+    "§3",
+    "§16"
+  ],
+  "attack": "13.18",
+  "flags": [
+    "§3 states 'zero tests found is exit 3' for the CLI as a whole; keyed for validate too."
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "no tests found in"
+  ],
+  "marker_absent": true,
+  "argv": [
+    "validate",
+    "."
+  ],
+  "header": false
+}
