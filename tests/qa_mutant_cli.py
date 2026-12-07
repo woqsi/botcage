@@ -15,9 +15,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from ruamel.yaml import YAML  # noqa: E402
-
 from qa_contract_lib import derived_check_names  # noqa: E402
+from ruamel.yaml import YAML  # noqa: E402
 
 HEADER = "botcage 0.0.0-mutant · mode: prompt, app code not run"
 VALUE_OPTS = {"--json", "--junit", "--transcripts", "--repeat", "--model-backend", "--max-cost-usd",

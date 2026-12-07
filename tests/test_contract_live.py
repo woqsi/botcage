@@ -11,10 +11,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pytest  # noqa: E402
-
 from qa_cases_build import CORE_TOOLS, GOOD, U1, core, events, text  # noqa: E402
-from qa_contract_lib import (BLACKHOLE_OPENAI, FAKE_ANTHROPIC_KEY, FAKE_OPENAI_KEY, NO_MODEL_LINE,  # noqa: E402
-                             StubServer, an_msg, oa_msg)
+from qa_contract_lib import BLACKHOLE_OPENAI, FAKE_ANTHROPIC_KEY, FAKE_OPENAI_KEY, NO_MODEL_LINE, StubServer, an_msg, oa_msg  # noqa: E402
 from qa_live_helpers import all_text, explain, only_test, run, stage  # noqa: E402
 
 ROW_123 = {"id": "123", "status": "delivered", "total": 40, "customer": "c1",

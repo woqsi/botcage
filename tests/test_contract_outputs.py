@@ -8,7 +8,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import pytest  # noqa: E402
 
 from qa_cases_build import CLOSE, ERR5, GET, GOOD, NOREF, REF, U1, U2, call, calls, core, text  # noqa: F401  # noqa: E402
 from qa_contract_lib import HEADER_RE, NO_MODEL_LINE, botcage_python, clean_env  # noqa: E402

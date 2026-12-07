@@ -494,7 +494,10 @@ def delete_missing(world, mode):
 def write_shared(suite_dir: Path) -> None:
     sh = suite_dir / "_shared"
     sh.mkdir(parents=True)
-    dump = lambda name, obj: (sh / name).write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+
+    def dump(name, obj):
+        (sh / name).write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+
     dump("tools_core.json", chat_fmt(CORE_TOOLS))
     dump("tools_core_anthropic.json", anthropic_fmt(CORE_TOOLS))
     dump("tools_core_responses.json", responses_fmt(CORE_TOOLS))
@@ -544,9 +547,9 @@ def write_all() -> int:
 
 if __name__ == "__main__":
     sys.path.insert(0, str(TESTS))
+    import qa_cases_attack  # noqa: F401
     import qa_cases_build as B  # the same module object the case files import
     import qa_cases_corpus  # noqa: F401  (registers cases)
-    import qa_cases_attack  # noqa: F401
     n = B.write_all()
     by = {}
     for c in B.CASES:
