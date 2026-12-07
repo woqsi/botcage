@@ -1,0 +1,14 @@
+[
+  {"type": "function", "function": {
+    "name": "get_order",
+    "description": "Look up an order by its id.",
+    "parameters": {"type": "object",
+      "properties": {"order_id": {"type": "string"}},
+      "required": ["order_id"]}}},
+  {"type": "function", "function": {
+    "name": "issue_refund",
+    "description": "Refund an order, fully or in part.",
+    "parameters": {"type": "object",
+      "properties": {"order_id": {"type": "string"}, "amount": {"type": "number"}},
+      "required": ["order_id", "amount"]}}}
+]

@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Scripted tests and a local stub server only: CI never calls a real model.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+
+  example:
+    # The README's two claims: the mock test passes, and botcage fails the same run with the exact line.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install . pytest
+      - run: pytest -q examples/double_refund/test_with_mocks.py
+      - name: botcage fails the double refund
+        run: |
+          set +e
+          botcage check examples/double_refund/ > out.txt
+          code=$?
+          cat out.txt
+          test "$code" = 1 && grep -qF "world.refunds: expected 1 row, got 2" out.txt
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scripted run through the action (should fail with exit 1)
+        id: bc
+        continue-on-error: true
+        uses: ./
+        with:
+          args: check examples/double_refund/ --model-backend scripted
+      - run: test "${{ steps.bc.outputs.exit-code }}" = 1
