@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+Fixes from the first live run.
+
+- A TLS certificate failure is no longer retried as a network error. It fails straight away, with how to fix it (`Install Certificates.command` on python.org's macOS Python, or `SSL_CERT_FILE`).
+- The README's `params` example now works on current OpenAI and Claude models, and notes that `params` go to the provider as given.
+
 ## 0.1.0 (unreleased)
 
 First release.

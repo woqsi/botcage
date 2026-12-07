@@ -55,7 +55,7 @@ def issue_refund(world, order_id, amount):
 
 ```console
 $ uvx botcage check double_refund.botcage.yaml
-botcage 0.1.0 · mode: prompt, app code not run
+botcage 0.1.1 · mode: prompt, app code not run
 
 FAIL  double refund
       model: scripted (not called)
