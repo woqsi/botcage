@@ -146,7 +146,7 @@ def test_malformed_and_odd_arguments_from_a_live_reply(live, stub):
 
 def test_cli_live_key_missing_is_exit_3(proj, tmp_path):
     proj.test_file(model="m")
-    code, out, err = cli("run", str(tmp_path))
+    code, out, err = cli("check", str(tmp_path))
     assert code == 3 and out == ""
     assert "OPENAI_API_KEY is not set. 1 test(s) have no script, so they call the model." in err
     assert "--model-backend scripted" in err
@@ -154,7 +154,7 @@ def test_cli_live_key_missing_is_exit_3(proj, tmp_path):
 
 def test_cli_live_needs_model(live, tmp_path):
     live.test_file()
-    code, _, err = cli("run", str(tmp_path))
+    code, _, err = cli("check", str(tmp_path))
     assert code == 3 and "model: required, because this test has no script and calls a live model." in err
 
 
@@ -162,7 +162,7 @@ def test_cli_mixed_scripted_and_live(live, stub, tmp_path):
     stub.queue(200, chat_reply("ok"))
     live.test_file(model="m-live")
     live.test_file(script=[{"text": "x"}])
-    code, out, _ = cli("run", str(tmp_path))
+    code, out, _ = cli("check", str(tmp_path))
     assert code == 0
     assert "model: live, m-live" in out and "model: scripted (not called)" in out
     assert "No model was called" not in out
@@ -173,7 +173,7 @@ def test_cost_and_cost_cap(live, stub, tmp_path):
     for _ in range(3):
         stub.queue(200, chat_reply("ok", usage=(1, 0)))
     live.test_file(model="m", repeat=3)
-    code, out, _ = cli("run", str(tmp_path), "--max-cost-usd", "1.5")
+    code, out, _ = cli("check", str(tmp_path), "--max-cost-usd", "1.5")
     # each run costs $1: run 1 ($0 so far) and run 2 ($1 < 1.5) start, run 3 ($2 >= 1.5) is skipped
     assert code == 2 and len(stub.requests) == 2
     assert "run 3: cost_cap  skipped: the estimated cost had reached $2.0000 (--max-cost-usd 1.5)." in out
@@ -182,7 +182,7 @@ def test_cost_and_cost_cap(live, stub, tmp_path):
 
 def test_cost_cap_needs_pricing(live, tmp_path):
     live.test_file(model="m")
-    code, _, err = cli("run", str(tmp_path), "--max-cost-usd", "1")
+    code, _, err = cli("check", str(tmp_path), "--max-cost-usd", "1")
     assert code == 3 and "--max-cost-usd needs a price for every live model. Add pricing for m to botcage.yaml." in err
 
 

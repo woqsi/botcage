@@ -57,7 +57,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"botcage {__version__}")
     sub = p.add_subparsers(dest="command", parser_class=_Parser)
 
-    r = sub.add_parser("run", help="run tests", description="Run *.botcage.yaml tests.")
+    r = sub.add_parser("check", help="run the tests", description="Run *.botcage.yaml tests and check what the bot did.")
     r.add_argument("paths", nargs="+", metavar="PATH", help="a test file, or a folder to search for *.botcage.yaml")
     r.add_argument("--repeat", type=_positive_int, metavar="N", help="run each test N times (overrides repeat:)")
     r.add_argument("--model-backend", choices=("auto", "scripted", "live"), default="auto",
@@ -71,7 +71,8 @@ def build_parser() -> argparse.ArgumentParser:
                    "the cap can be overshot by one run)")
     r.add_argument("--quiet", action="store_true", help="print only the header and one line per test")
 
-    c = sub.add_parser("check", help="validate test files; no model calls")
+    c = sub.add_parser("validate", help="check that test files are valid; runs nothing",
+                       description="Check that test files are valid. Nothing is run and no model is called.")
     c.add_argument("paths", nargs="+", metavar="PATH")
 
     i = sub.add_parser("init", help="write a starter world, fakes and test from your tool schemas")
@@ -113,7 +114,7 @@ def preflight(tests: list[Test], backend: str, max_cost: float | None) -> list[L
     return errors
 
 
-def cmd_run(args) -> int:
+def cmd_check(args) -> int:
     tests, errors = load_tests(args.paths)
     if not errors:
         errors = preflight(tests, args.model_backend, args.max_cost_usd)
@@ -132,7 +133,7 @@ def cmd_run(args) -> int:
     return exit_code(results)
 
 
-def cmd_check(args) -> int:
+def cmd_validate(args) -> int:
     tests, errors = load_tests(args.paths)
     if errors:
         _print_errors(errors)
@@ -145,22 +146,27 @@ def cmd_check(args) -> int:
         else:
             live += 1
             src = f"live, {t.model or '(no model set)'} (needs {KEY_ENV[t.provider]})"
-        print_safe(f"ok  {t.name.ljust(width)}  {src}\n")
+        print_safe(f"valid  {t.name.ljust(width)}  {src}\n")
     print_safe(f"{len(tests)} test{'s' if len(tests) != 1 else ''} valid. {live} will call a live model.\n")
+    print_safe("Nothing was run. This only checks that your test files are valid.\n")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "run":
+        print("botcage: there's no `run` command. To run tests, use: botcage check PATH...", file=sys.stderr)
+        return EXIT_USAGE
     args = parser.parse_args(argv)
     if args.command is None:
         parser.print_help()
         return EXIT_USAGE
     try:
-        if args.command == "run":
-            return cmd_run(args)
         if args.command == "check":
             return cmd_check(args)
+        if args.command == "validate":
+            return cmd_validate(args)
         if args.command == "init":
             from botcage.init_cmd import cmd_init
 

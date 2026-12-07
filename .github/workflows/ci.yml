@@ -38,7 +38,7 @@ jobs:
       - name: botcage fails the double refund
         run: |
           set +e
-          botcage run examples/double_refund/ > out.txt
+          botcage check examples/double_refund/ > out.txt
           code=$?
           cat out.txt
           test "$code" = 1 && grep -qF "world.refunds: expected 1 row, got 2" out.txt
@@ -52,5 +52,5 @@ jobs:
         continue-on-error: true
         uses: ./
         with:
-          args: run examples/double_refund/ --model-backend scripted
+          args: check examples/double_refund/ --model-backend scripted
       - run: test "${{ steps.bc.outputs.exit-code }}" = 1

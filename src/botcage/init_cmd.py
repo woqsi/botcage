@@ -182,5 +182,5 @@ def cmd_init(args) -> int:
     print("Next:")
     print("  1. Write the fakes. fakes.py has a stub per tool, with a one-line guess above each.")
     print("  2. Add a check under expect in example.botcage.yaml.")
-    print("  3. Run botcage check, then botcage run.")
+    print("  3. Run botcage validate, then botcage check.")
     return 0

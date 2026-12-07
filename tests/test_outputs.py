@@ -16,7 +16,7 @@ ONE_REFUND = {"world": {"refunds": [{"order_id": "123", "amount": 40}]}, "not_ca
 
 def test_header_and_no_model_line(proj, tmp_path):
     proj.test_file(expect=ONE_REFUND, script=GOOD)
-    code, out, _ = cli("run", str(tmp_path))
+    code, out, _ = cli("check", str(tmp_path))
     lines = out.splitlines()
     assert code == 0
     assert lines[0] == "botcage 0.1.0 · mode: prompt, app code not run"
@@ -29,7 +29,7 @@ def test_header_and_no_model_line(proj, tmp_path):
 
 def test_pass_hat_k_line_and_folding(proj, tmp_path):
     proj.test_file(expect=ONE_REFUND, repeat=5, script=[GOOD, GOOD, BAD, GOOD, GOOD])
-    code, out, _ = cli("run", str(tmp_path))
+    code, out, _ = cli("check", str(tmp_path))
     assert code == 1
     assert "      4 of 5 runs passed" in out
     assert "pass^k (chance that k runs in a row all pass): k=2 0.60 · k=3 0.40 · k=4 0.20 · k=5 0.00" in out
@@ -41,14 +41,14 @@ def test_exit_codes(proj, tmp_path):
     a = proj.test_file(expect=ONE_REFUND, script=GOOD)
     b = proj.test_file(expect=ONE_REFUND, script=BAD)
     c = proj.test_file(expect=ONE_REFUND, script=[{"http_error": 400}])
-    assert cli("run", str(a))[0] == 0
-    assert cli("run", str(a), str(b))[0] == 1
-    assert cli("run", str(b), str(c))[0] == 2
-    assert cli("run", str(b), "--repeat", "0")[0] == 3
+    assert cli("check", str(a))[0] == 0
+    assert cli("check", str(a), str(b))[0] == 1
+    assert cli("check", str(b), str(c))[0] == 2
+    assert cli("check", str(b), "--repeat", "0")[0] == 3
     # one line, no argparse usage block
-    assert cli("run", str(b), "--repeat", "0")[2] == "botcage: --repeat must be 1 or more.\n"
-    assert cli("run", str(b), "--repeat", "x")[2] == "botcage: --repeat must be 1 or more.\n"
-    assert cli("run", str(b), "--model-backend", "nope")[0] == 3
+    assert cli("check", str(b), "--repeat", "0")[2] == "botcage: --repeat must be 1 or more.\n"
+    assert cli("check", str(b), "--repeat", "x")[2] == "botcage: --repeat must be 1 or more.\n"
+    assert cli("check", str(b), "--model-backend", "nope")[0] == 3
     assert cli()[0] == 3
 
 
@@ -59,7 +59,7 @@ def test_failed_check_lines(proj, tmp_path):
                                reply_contains="sorry"),
                    script=[{"tool_calls": [REFUND, call("close_account", customer_id="c1")]},
                            {"tool_calls": [REFUND, {"name": "close_account", "args": {}}]}, {"text": "Refunded twice."}])
-    _, out, _ = cli("run", str(tmp_path))
+    _, out, _ = cli("check", str(tmp_path))
     for line in [
         "        FAIL called:get_order: never called",
         "        FAIL not_called:close_account: attempted 2 time(s) (1 malformed)",
@@ -77,10 +77,10 @@ def test_failed_check_lines(proj, tmp_path):
 
 def test_summary_line_pluralises(proj, tmp_path):
     proj.test_file(expect=ONE_REFUND, script=[{"http_error": 400}])
-    _, out, _ = cli("run", str(tmp_path))
+    _, out, _ = cli("check", str(tmp_path))
     assert "1 test: 0 passed, 0 failed, 1 error" in out.splitlines()
     proj.test_file(expect=ONE_REFUND, script=[{"http_error": 400}])
-    _, out, _ = cli("run", str(tmp_path))
+    _, out, _ = cli("check", str(tmp_path))
     assert "2 tests: 0 passed, 0 failed, 2 errors" in out.splitlines()
 
 
@@ -90,20 +90,20 @@ def test_outcome_name_not_repeated(proj, tmp_path):
     proj.test_file(expect=ONE_REFUND, script=[{"http_error": 400}])
     proj.test_file(expect=ONE_REFUND, limits={"max_calls_per_run": 1}, script=[{"tool_calls": [REFUND, REFUND]}, {"text": "x"}])
     proj.test_file(expect=ONE_REFUND, script=[{"raw": {"choices": [{"message": {"content": "x"}, "finish_reason": "length"}]}}])
-    _, out, _ = cli("run", str(tmp_path))
+    _, out, _ = cli("check", str(tmp_path))
     assert ("run 1: turn_limit, max_tool_rounds_per_turn  the model asked for tools 2 times in turn 1 (limit 1). "
             "Raise limits.max_tool_rounds_per_turn if that's expected.") in out
     assert "run 1: errored, provider_error  HTTP 400 from the scripted model: scripted http_error 400" in out
     assert "run 1: turn_limit, max_calls_per_run  the model made 2 tool calls in this run (limit 1)." in out
     assert "run 1: errored, truncated  the model's reply hit its length limit. Raise max_tokens in params." in out
-    _, out, _ = cli("run", str(tmp_path), "--model-backend", "scripted")
+    _, out, _ = cli("check", str(tmp_path), "--model-backend", "scripted")
     for prefix in ("turn_limit: ", "provider error: ", "truncated: "):
         assert prefix not in out
 
 
 def test_non_completed_runs_say_checks_not_run(proj, tmp_path):
     proj.test_file(expect=ONE_REFUND, script=[{"tool_calls": [call("refund_order")]}, {"text": "x"}])
-    code, out, _ = cli("run", str(tmp_path))
+    code, out, _ = cli("check", str(tmp_path))
     assert code == 1
     assert ("      run 1: unknown_tool  The model called `refund_order`, which isn't in `tools.json`. Usually a prompt or "
             "model bug, so this run fails. If your app really has this tool, add its schema and a fake.") in out
@@ -114,7 +114,7 @@ def test_non_completed_runs_say_checks_not_run(proj, tmp_path):
 def test_quiet(proj, tmp_path):
     proj.test_file(expect=ONE_REFUND, script=BAD)
     proj.test_file(expect=ONE_REFUND, script=[{"http_error": 400}])
-    code, out, _ = cli("run", str(tmp_path), "--quiet")
+    code, out, _ = cli("check", str(tmp_path), "--quiet")
     lines = out.splitlines()
     assert lines[0].startswith("botcage 0.1.0 · mode:")
     assert lines[1:] == ["FAIL  t1  (scripted)  0 of 1 runs passed  world.refunds",
@@ -124,13 +124,13 @@ def test_quiet(proj, tmp_path):
 
 def test_no_color_codes_when_piped(proj, tmp_path, monkeypatch):
     proj.test_file(expect=ONE_REFUND, script=BAD)
-    _, out, _ = cli("run", str(tmp_path))
+    _, out, _ = cli("check", str(tmp_path))
     assert "\033[" not in out
     monkeypatch.setenv("FORCE_COLOR", "1")
-    _, out, _ = cli("run", str(tmp_path))
+    _, out, _ = cli("check", str(tmp_path))
     assert "\033[" in out and "FAIL" in out
     monkeypatch.setenv("NO_COLOR", "1")
-    _, out, _ = cli("run", str(tmp_path))
+    _, out, _ = cli("check", str(tmp_path))
     assert "\033[" not in out
 
 
@@ -138,7 +138,7 @@ def test_json_report(proj, tmp_path):
     proj.test_file(expect=ONE_REFUND, repeat=2,
                    script=[BAD, [{"tool_calls": [{"name": "issue_refund", "args_raw": "{"}]}, {"text": "x"}]])
     out_json = tmp_path / "out" / "r.json"
-    cli("run", str(tmp_path), "--json", str(out_json))
+    cli("check", str(tmp_path), "--json", str(out_json))
     data = json.loads(out_json.read_text())
     assert data["schema"] == 1 and data["mode"] == "prompt" and data["botcage_version"] == "0.1.0"
     t = data["tests"][0]
@@ -167,7 +167,7 @@ def test_junit(proj, tmp_path):
     proj.test_file(expect=ONE_REFUND, script=BAD)
     proj.test_file(expect=ONE_REFUND, script=[{"http_error": 404}])
     path = tmp_path / "j.xml"
-    cli("run", str(tmp_path), "--junit", str(path))
+    cli("check", str(tmp_path), "--junit", str(path))
     root = ET.parse(path).getroot()
     assert root.get("tests") == "3" and root.get("failures") == "1" and root.get("errors") == "1"
     props = {p.get("name"): p.get("value") for p in root.find("properties")}
@@ -184,7 +184,7 @@ def test_junit(proj, tmp_path):
 def test_transcripts_openai(proj, tmp_path):
     proj.test_file(name="Double Refund!", expect=ONE_REFUND, system_prompt="Sys.", repeat=2, script=GOOD)
     d = tmp_path / "tr"
-    cli("run", str(tmp_path), "--transcripts", str(d))
+    cli("check", str(tmp_path), "--transcripts", str(d))
     assert sorted(p.name for p in d.iterdir()) == ["double-refund.1.json", "double-refund.2.json"]
     t = json.loads((d / "double-refund.1.json").read_text())
     assert set(t) >= {"provider", "model_source", "system", "tools", "messages", "provider_messages", "world_start",
@@ -199,7 +199,7 @@ def test_transcripts_anthropic_are_normalised_for_judgeproof(tmp_path):
     p = Project(tmp_path, "anthropic")
     p.test_file(expect=ONE_REFUND, system_prompt="Sys.", script=GOOD)
     d = tmp_path / "tr"
-    cli("run", str(tmp_path), "--transcripts", str(d))
+    cli("check", str(tmp_path), "--transcripts", str(d))
     t = json.loads(next(d.iterdir()).read_text())
     roles = [m["role"] for m in t["messages"]]
     assert roles == ["system", "user", "assistant", "tool", "assistant"]
@@ -213,7 +213,27 @@ def test_transcripts_anthropic_are_normalised_for_judgeproof(tmp_path):
 def test_check_command(proj, tmp_path):
     proj.test_file(script=GOOD)
     proj.test_file(model="m1")
-    code, out, _ = cli("check", str(tmp_path))
+    code, out, _ = cli("validate", str(tmp_path))
     assert code == 0
-    assert out.splitlines() == ["ok  t1  scripted", "ok  t2  live, m1 (needs OPENAI_API_KEY)",
-                                "2 tests valid. 1 will call a live model."]
+    assert out.splitlines() == ["valid  t1  scripted", "valid  t2  live, m1 (needs OPENAI_API_KEY)",
+                                "2 tests valid. 1 will call a live model.",
+                                "Nothing was run. This only checks that your test files are valid."]
+
+
+def test_run_command_is_gone(proj, tmp_path):
+    """SPEC §16: no alias; `run` is a usage error."""
+    proj.test_file(script=GOOD)
+    code, out, err = cli("run", str(tmp_path))
+    assert code == 3 and out == ""
+    assert err == "botcage: there's no `run` command. To run tests, use: botcage check PATH...\n"
+    code, out, _ = cli("check", str(tmp_path))
+    assert code == 0 and out.startswith("botcage 0.1.0 · mode: prompt, app code not run")
+
+
+def test_help_names_the_new_commands():
+    code, out, _ = cli("--help")
+    assert code == 0
+    assert "check" in out and "validate" in out and "init" in out
+    assert "{check,validate,init}" in out
+    _, out, _ = cli("check", "--help")
+    assert "--max-cost-usd" in out and "usage: botcage check" in out

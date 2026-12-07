@@ -54,7 +54,7 @@ def issue_refund(world, order_id, amount):
 ```
 
 ```console
-$ uvx botcage run double_refund.botcage.yaml
+$ uvx botcage check double_refund.botcage.yaml
 botcage 0.1.0 · mode: prompt, app code not run
 
 FAIL  double refund
@@ -170,18 +170,18 @@ uvx botcage init --tools tools.json
 botcage needs no project setup, so it runs the same from a Python, Node or any other repo:
 
 ```bash
-uvx botcage run tests/
+uvx botcage check tests/
 ```
 
 ```bash
-pipx run botcage run tests/
+pipx run botcage check tests/
 ```
 
 - **Live runs** call your model. They need `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` and a `model:` in the test. Add `repeat: 5` to see how often the bot gets it right: botcage reports pass^k, the chance that k runs in a row all pass.
 - **For free CI,** give your tests a `script:` and run them scripted. No keys, no cost:
 
 ```bash
-uvx botcage run tests/ --model-backend scripted --junit botcage.xml
+uvx botcage check tests/ --model-backend scripted --junit botcage.xml
 ```
 
 A scripted run checks your tests and fakes, not your model. The report says so.
@@ -406,15 +406,15 @@ pricing:
 ### Command line
 
 ```
-botcage run PATH... [--repeat N] [--model-backend auto|scripted|live]
+botcage check PATH... [--repeat N] [--model-backend auto|scripted|live]
                     [--junit OUT.xml] [--json OUT.json] [--transcripts DIR]
                     [--max-cost-usd X] [--quiet]
-botcage check PATH...
+botcage validate PATH...
 botcage init --tools TOOLS.json [--provider openai_chat|anthropic_messages] [--out DIR]
 ```
 
 - `--model-backend auto` (the default) uses a test's script when it has one, and the live model otherwise. `scripted` runs scripts only; `live` always calls the model.
-- `check` validates everything and says which tests would call a live model.
+- `validate` checks every file, and says which tests would call a live model, without running anything.
 
 | Exit code | Meaning |
 |---|---|
@@ -443,7 +443,7 @@ Each `*.botcage.yaml` becomes a pytest test: FAIL is a failure, ERROR is an erro
 ```yaml
 - uses: woqsi/botcage@v0
   with:
-    args: run tests/bots --model-backend scripted --junit botcage.xml
+    args: check tests/bots --model-backend scripted --junit botcage.xml
 ```
 
 For live runs, pass the key with `env:` on the step, never in `args`.

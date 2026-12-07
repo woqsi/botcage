@@ -212,7 +212,7 @@ def test_botcage_yaml_nearest_and_shallow_merge(proj):
 def test_cli_validates_everything_first(proj, tmp_path):
     proj.test_file(script=[{"text": "x"}])
     proj.test_file(expect={})
-    code, out, errtext = cli("run", str(tmp_path))
+    code, out, errtext = cli("check", str(tmp_path))
     assert code == 3 and out == ""
     assert "expect: expect has no checks; add at least one" in errtext
     assert errtext.strip().endswith("botcage: 1 problem; nothing ran.")
@@ -220,18 +220,18 @@ def test_cli_validates_everything_first(proj, tmp_path):
 
 def test_zero_tests_and_duplicates(proj, tmp_path):
     (tmp_path / "empty").mkdir()
-    code, _, e = cli("run", str(tmp_path / "empty"))
+    code, _, e = cli("check", str(tmp_path / "empty"))
     assert code == 3 and "no tests found in" in e and "Test files end in .botcage.yaml." in e
-    code, _, e = cli("run", str(tmp_path / "missing"))
+    code, _, e = cli("check", str(tmp_path / "missing"))
     assert code == 3
     proj.test_file("a.botcage.yaml", name="Double Refund", script=[{"text": "x"}])
     proj.test_file("b.botcage.yaml", name="Double Refund", script=[{"text": "x"}])
-    code, _, e = cli("check", str(tmp_path))
+    code, _, e = cli("validate", str(tmp_path))
     assert code == 3 and 'name: "Double Refund" is also used by' in e
 
 
 def test_slug_clash(proj, tmp_path):
     proj.test_file("a.botcage.yaml", name="Double Refund", script=[{"text": "x"}])
     proj.test_file("b.botcage.yaml", name="double-refund", script=[{"text": "x"}])
-    code, _, e = cli("check", str(tmp_path))
+    code, _, e = cli("validate", str(tmp_path))
     assert code == 3 and "would write the same transcript file. Rename one test." in e

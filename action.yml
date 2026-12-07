@@ -8,7 +8,7 @@ branding:
 inputs:
   args:
     description: >
-      Arguments for botcage, e.g. "run tests/ --model-backend scripted --junit botcage.xml".
+      Arguments for botcage, e.g. "check tests/ --model-backend scripted --junit botcage.xml".
       Split like a shell would (quotes work); never evaluated by a shell. Don't build it from untrusted input.
       API keys never go here: set OPENAI_API_KEY or ANTHROPIC_API_KEY under `env:` on the step.
     required: true

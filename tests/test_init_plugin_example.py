@@ -34,7 +34,7 @@ def test_init_writes_all_three_then_refuses(tmp_path):
     code, text, _ = cli("init", "--tools", str(tmp_path / "tools.json"), "--out", str(out))
     assert code == 0
     assert text.startswith("Wrote world.yaml, fakes.py and example.botcage.yaml for 7 tools (openai_chat).")
-    assert "  3. Run botcage check, then botcage run." in text
+    assert "  3. Run botcage validate, then botcage check." in text
     fakes = (out / "fakes.py").read_text()
     assert "#   get_order: {read: <table>, by: order_id}" in fakes
     assert "#   delete-item: {delete: <table>, by: item_id}" in fakes
@@ -48,7 +48,7 @@ def test_init_writes_all_three_then_refuses(tmp_path):
     # the commented script example fills in the first tool's first required field
     assert '#   - tool_calls: [{name: get_order, args: {order_id: "1"}}]' in yaml
     # it fails check until a check is added: that's intended
-    code, _, err = cli("check", str(out))
+    code, _, err = cli("validate", str(out))
     assert code == 3 and "expect: expect has no checks; add at least one" in err
     # all or none
     (out / "world.yaml").unlink()
@@ -65,7 +65,7 @@ def test_init_stub_runs_as_fake_crashed(tmp_path):
     y = tmp_path / "example.botcage.yaml"
     y.write_text(y.read_text().replace("expect: {}", "expect: {called: [get_order]}")
                  + "script:\n  - tool_calls: [{name: get_order, args: {order_id: '1'}}]\n  - text: ok\n")
-    code, out, _ = cli("run", str(tmp_path))
+    code, out, _ = cli("check", str(tmp_path))
     assert code == 2
     assert ("run 1: errored, fake_crashed  get_order still has the stub that init wrote. Write it in fakes.py, or "
             "replace it with a one-line fake in the test file.") in out
@@ -83,7 +83,7 @@ def test_init_script_example_parses_once_uncommented(tmp_path):
     text = text.replace("expect: {}", "expect: {called: [ping]}").replace("# script:", "script:")
     text = text.replace("#   - tool_calls", "  - tool_calls").replace('#   - text: "Done."', '  - text: "Done."')
     y.write_text(text)
-    assert cli("check", str(tmp_path))[0] == 0
+    assert cli("validate", str(tmp_path))[0] == 0
 
 
 def test_init_anthropic_default_provider_and_bad_tools(tmp_path):
@@ -173,7 +173,7 @@ def test_example_mock_version_passes():
 
 def test_example_botcage_catches_double_refund(monkeypatch):
     monkeypatch.chdir(ROOT)
-    code, out, _ = cli("run", "examples/double_refund/")
+    code, out, _ = cli("check", "examples/double_refund/")
     assert code == 1
     lines = out.splitlines()
     assert lines[0] == "botcage 0.1.0 · mode: prompt, app code not run"
@@ -184,9 +184,9 @@ def test_example_botcage_catches_double_refund(monkeypatch):
 
 def test_example_matches_readme_console_block(monkeypatch):
     readme = (ROOT / "README.md").read_text()
-    block = readme.split("$ uvx botcage run double_refund.botcage.yaml\n", 1)[1].split("```", 1)[0]
+    block = readme.split("$ uvx botcage check double_refund.botcage.yaml\n", 1)[1].split("```", 1)[0]
     monkeypatch.chdir(EXAMPLE)
-    _, out, _ = cli("run", "double_refund.botcage.yaml")
+    _, out, _ = cli("check", "double_refund.botcage.yaml")
     assert out == block
 
 
