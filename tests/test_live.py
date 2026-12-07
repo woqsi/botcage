@@ -101,7 +101,7 @@ def test_gives_up_after_five(live, stub):
     r = live.run("live", model="m")
     run = r.runs[0]
     assert run.reason == "provider_error" and len(stub.requests) == 5
-    assert run.detail == "provider error: gave up after 5 attempts (last: HTTP 503)"
+    assert run.detail == "gave up after 5 attempts (last: HTTP 503)"
 
 
 def test_4xx_not_retried_and_key_redacted(live, stub):
@@ -110,7 +110,7 @@ def test_4xx_not_retried_and_key_redacted(live, stub):
     run = r.runs[0]
     assert len(stub.requests) == 1 and run.reason == "provider_error"
     assert KEY not in run.detail and "[redacted]" in run.detail
-    assert run.detail.startswith("provider error: HTTP 401 from 127.0.0.1:")
+    assert run.detail.startswith("HTTP 401 from 127.0.0.1:")
 
 
 def test_timeout_is_retried(live, stub, monkeypatch):

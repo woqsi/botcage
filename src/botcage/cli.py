@@ -18,6 +18,12 @@ EXIT_USAGE = 3
 
 class _Parser(argparse.ArgumentParser):
     def error(self, message: str):  # usage errors are exit 3, not argparse's 2
+        if message.startswith("argument "):
+            # a bad option value: one line, no usage block (e.g. "botcage: --repeat must be 1 or more.")
+            opt, _, why = message[len("argument "):].partition(": ")
+            if why == "must be 1 or more":
+                self.exit(EXIT_USAGE, f"botcage: {opt.split('/')[0]} must be 1 or more.\n")
+            self.exit(EXIT_USAGE, f"botcage: {opt.split('/')[0]}: {why}\n")
         self.print_usage(sys.stderr)
         self.exit(EXIT_USAGE, f"{self.prog}: error: {message}\n")
 

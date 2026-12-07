@@ -101,6 +101,15 @@ WORLD_YAML = """\
 """
 
 
+def _example_args(tool) -> str:
+    """The tool's first required field with a placeholder value, for the commented script example."""
+    if not tool.required:
+        return ""
+    name = tool.required[0]
+    key = name if name.replace("_", "").replace("-", "").isalnum() else f'"{name}"'
+    return f'{key}: "1"'
+
+
 def example_yaml(toolset, provider: str, tools_ref: str) -> str:
     first = toolset.tools[0]
     lines = [
@@ -128,7 +137,7 @@ def example_yaml(toolset, provider: str, tools_ref: str) -> str:
         "",
         "# A scripted model, for free CI. Each step is one model reply:",
         "# script:",
-        f"#   - tool_calls: [{{name: {first.name}, args: {{}}}}]",
+        f"#   - tool_calls: [{{name: {first.name}, args: {{{_example_args(first)}}}}}]",
         '#   - text: "Done."',
         "",
     ]

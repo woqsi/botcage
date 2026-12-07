@@ -36,6 +36,10 @@ def use_color(stream) -> bool:
     return hasattr(stream, "isatty") and stream.isatty()
 
 
+def _n(count: int, noun: str) -> str:
+    return f"{count} {noun}" + ("" if count == 1 else "s")
+
+
 def model_line(r: TestResult) -> str:
     if r.model_source == "scripted":
         return "model: scripted (not called)"
@@ -141,7 +145,7 @@ def text_report(results: list[TestResult], quiet: bool = False, color: bool = Fa
     np = sum(1 for r in results if r.verdict == PASS)
     nf = sum(1 for r in results if r.verdict == FAIL)
     ne = sum(1 for r in results if r.verdict == ERROR)
-    out.append(f"{len(results)} test{'s' if len(results) != 1 else ''}: {np} passed, {nf} failed, {ne} errors")
+    out.append(f"{_n(len(results), 'test')}: {np} passed, {nf} failed, {_n(ne, 'error')}")
     if not any(r.model_called for r in results):
         out.append(NO_MODEL_LINE)
     return "\n".join(out) + "\n"

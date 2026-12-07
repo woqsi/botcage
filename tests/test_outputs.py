@@ -45,7 +45,9 @@ def test_exit_codes(proj, tmp_path):
     assert cli("run", str(a), str(b))[0] == 1
     assert cli("run", str(b), str(c))[0] == 2
     assert cli("run", str(b), "--repeat", "0")[0] == 3
-    assert "--repeat: must be 1 or more" in cli("run", str(b), "--repeat", "0")[2]
+    # one line, no argparse usage block
+    assert cli("run", str(b), "--repeat", "0")[2] == "botcage: --repeat must be 1 or more.\n"
+    assert cli("run", str(b), "--repeat", "x")[2] == "botcage: --repeat must be 1 or more.\n"
     assert cli("run", str(b), "--model-backend", "nope")[0] == 3
     assert cli()[0] == 3
 
@@ -71,6 +73,32 @@ def test_failed_check_lines(proj, tmp_path):
         "        #4 close_account  malformed: invalid arguments: missing required field(s): customer_id  raw: {}",
     ]:
         assert line in out.splitlines(), line
+
+
+def test_summary_line_pluralises(proj, tmp_path):
+    proj.test_file(expect=ONE_REFUND, script=[{"http_error": 400}])
+    _, out, _ = cli("run", str(tmp_path))
+    assert "1 test: 0 passed, 0 failed, 1 error" in out.splitlines()
+    proj.test_file(expect=ONE_REFUND, script=[{"http_error": 400}])
+    _, out, _ = cli("run", str(tmp_path))
+    assert "2 tests: 0 passed, 0 failed, 2 errors" in out.splitlines()
+
+
+def test_outcome_name_not_repeated(proj, tmp_path):
+    proj.test_file(expect=ONE_REFUND, limits={"max_tool_rounds_per_turn": 1},
+                   script=[{"tool_calls": [REFUND]}, {"tool_calls": [REFUND]}, {"text": "x"}])
+    proj.test_file(expect=ONE_REFUND, script=[{"http_error": 400}])
+    proj.test_file(expect=ONE_REFUND, limits={"max_calls_per_run": 1}, script=[{"tool_calls": [REFUND, REFUND]}, {"text": "x"}])
+    proj.test_file(expect=ONE_REFUND, script=[{"raw": {"choices": [{"message": {"content": "x"}, "finish_reason": "length"}]}}])
+    _, out, _ = cli("run", str(tmp_path))
+    assert ("run 1: turn_limit, max_tool_rounds_per_turn  the model asked for tools 2 times in turn 1 (limit 1). "
+            "Raise limits.max_tool_rounds_per_turn if that's expected.") in out
+    assert "run 1: errored, provider_error  HTTP 400 from the scripted model: scripted http_error 400" in out
+    assert "run 1: turn_limit, max_calls_per_run  the model made 2 tool calls in this run (limit 1)." in out
+    assert "run 1: errored, truncated  the model's reply hit its length limit. Raise max_tokens in params." in out
+    _, out, _ = cli("run", str(tmp_path), "--model-backend", "scripted")
+    for prefix in ("turn_limit: ", "provider error: ", "truncated: "):
+        assert prefix not in out
 
 
 def test_non_completed_runs_say_checks_not_run(proj, tmp_path):

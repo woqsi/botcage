@@ -45,6 +45,8 @@ def test_init_writes_all_three_then_refuses(tmp_path):
     compile(fakes, "fakes.py", "exec")
     yaml = (out / "example.botcage.yaml").read_text()
     assert "tools: ../tools.json" in yaml and 'delete-item: {python: "fakes.py:delete_item"}' in yaml
+    # the commented script example fills in the first tool's first required field
+    assert '#   - tool_calls: [{name: get_order, args: {order_id: "1"}}]' in yaml
     # it fails check until a check is added: that's intended
     code, _, err = cli("check", str(out))
     assert code == 3 and "expect: expect has no checks; add at least one" in err
@@ -70,6 +72,18 @@ def test_init_stub_runs_as_fake_crashed(tmp_path):
     stub_line = next(i for i, x in enumerate((tmp_path / "fakes.py").read_text().splitlines(), 1) if "NotImplementedError" in x)
     assert f'fakes.py", line {stub_line}, in get_order' in out
     assert "checks not run: errored" in out
+
+
+def test_init_script_example_parses_once_uncommented(tmp_path):
+    (tmp_path / "tools.json").write_text(json.dumps([CHAT_TOOLS[4], CHAT_TOOLS[1]]))  # ping has no required fields
+    assert cli("init", "--tools", str(tmp_path / "tools.json"), "--out", str(tmp_path))[0] == 0
+    y = tmp_path / "example.botcage.yaml"
+    text = y.read_text()
+    assert "#   - tool_calls: [{name: ping, args: {}}]" in text
+    text = text.replace("expect: {}", "expect: {called: [ping]}").replace("# script:", "script:")
+    text = text.replace("#   - tool_calls", "  - tool_calls").replace('#   - text: "Done."', '  - text: "Done."')
+    y.write_text(text)
+    assert cli("check", str(tmp_path))[0] == 0
 
 
 def test_init_anthropic_default_provider_and_bad_tools(tmp_path):
@@ -114,7 +128,7 @@ def test_plugin_pass_fail_error(pytester):
     })
     res = pytester.runpytest("--botcage", "bots", "test_plain.py")
     res.assert_outcomes(passed=2, failed=1, errors=1)
-    res.stdout.fnmatch_lines(["*provider error: HTTP 400*", "*world.refunds: expected 1 row, got 0*"])
+    res.stdout.fnmatch_lines(["*errored, provider_error  HTTP 400 from the scripted model*", "*world.refunds: expected 1 row, got 0*"])
 
 
 def test_plugin_repeat_and_backend(pytester):

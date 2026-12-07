@@ -124,7 +124,7 @@ def run_once(test: Test, index: int, source: str) -> RunResult:
         steps = test.script_for(index)
         if steps is None:
             result.outcome, result.reason = "errored", "no_script"
-            result.detail = "no script: --model-backend scripted was set, and this test has no script."
+            result.detail = "--model-backend scripted was set, and this test has no script."
             result.world_end = world.snapshot()
             return result
         backend: Any = ScriptedBackend(adapter, steps, _Ids())
@@ -158,13 +158,13 @@ def run_once(test: Test, index: int, source: str) -> RunResult:
                         f"script has {len(backend.steps)} steps.")
                     break
                 except ProviderError as e:
-                    end("errored", "provider_error", f"provider error: {e}")
+                    end("errored", "provider_error", str(e))
                     break
                 for k in ("input_tokens", "output_tokens"):
                     result.usage[k] += reply.usage.get(k, 0)
                 messages.append(reply.assistant_message)
                 if reply.truncated:
-                    end("errored", "truncated", "truncated: the model's reply hit its length limit. Raise max_tokens in params.")
+                    end("errored", "truncated", "the model's reply hit its length limit. Raise max_tokens in params.")
                     break
                 if not reply.calls:
                     final_text = reply.text
@@ -175,7 +175,7 @@ def run_once(test: Test, index: int, source: str) -> RunResult:
                     for c in reply.calls:
                         attempts.append(_attempt(len(attempts) + 1, batch_no, c, dispatched=False))
                     end("turn_limit", "max_tool_rounds_per_turn",
-                        f"turn_limit: the model asked for tools {rounds} times in turn {turn_no} (limit {max_rounds}). "
+                        f"the model asked for tools {rounds} times in turn {turn_no} (limit {max_rounds}). "
                         "Raise limits.max_tool_rounds_per_turn if that's expected.")
                     break
                 tool_results: list[tuple[str, str, bool]] = []
@@ -185,7 +185,7 @@ def run_once(test: Test, index: int, source: str) -> RunResult:
                     if n > max_calls:
                         attempts.append(_attempt(n, batch_no, c, dispatched=False))
                         end("turn_limit", "max_calls_per_run",
-                            f"turn_limit: the model made {n} tool calls in this run (limit {max_calls}).")
+                            f"the model made {n} tool calls in this run (limit {max_calls}).")
                         stopped = True
                         break
                     if c.name not in test.fakes:
