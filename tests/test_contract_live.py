@@ -404,3 +404,113 @@ def test_live_made_up_tool_fails(tmp_path):
     assert res.exit == 1, ("[FALSE_PASS] " if res.exit == 0 else "[MISMATCH] ") + explain(res)
     assert run0["outcome"] == "unknown_tool"
     assert len(stub.requests) == 1, "the run ends at the unknown tool; no further model calls"
+
+
+# ---------------------------------------------------------------- 0.1 SPEC §17: TLS certificate failures
+
+
+import socket  # noqa: E402
+import ssl  # noqa: E402
+import subprocess  # noqa: E402
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
+
+TLS_HINT = ('On python.org\'s macOS Python, run "Install Certificates.command"; '
+            'or set SSL_CERT_FILE to a CA bundle.')
+
+
+@pytest.fixture(scope="module")
+def self_signed(tmp_path_factory):
+    d = tmp_path_factory.mktemp("tls")
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(d / "key.pem"),
+                    "-out", str(d / "cert.pem"), "-days", "2", "-subj", "/CN=127.0.0.1",
+                    "-addext", "subjectAltName=IP:127.0.0.1"], check=True, capture_output=True)
+    return d / "cert.pem", d / "key.pem"
+
+
+class _CountingServer(ThreadingHTTPServer):
+    accepted = 0
+
+    def get_request(self):
+        type(self).accepted += 1
+        return super().get_request()
+
+
+def _serve(handler_body, tls=None, close_at_once=False):
+    """A one-off server. With tls=(cert, key) it speaks HTTPS; with close_at_once it drops every connection."""
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("content-length") or 0))
+            data = json.dumps(handler_body).encode()
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+    srv_cls = type("S", (_CountingServer,), {"accepted": 0})
+    if close_at_once:
+        class Drop(srv_cls):
+            def process_request(self, request, client_address):
+                request.shutdown(socket.SHUT_RDWR)
+                request.close()
+        srv_cls = Drop
+    httpd = srv_cls(("127.0.0.1", 0), H)
+    if tls:
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.load_cert_chain(str(tls[0]), str(tls[1]))
+        httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+    import threading as _t
+    _t.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd
+
+
+def test_tls_cert_failure_not_retried_with_hint(tmp_path, self_signed):
+    """§17.1: a certificate-verify failure ends the run at once as errored/provider_error, with the hint."""
+    httpd = _serve(oa_msg("Hi."), tls=self_signed)
+    try:
+        case = stage(tmp_path, core("tls fail", {"reply_contains": "hi"}, model="gpt-stub"))
+        res, report, out = run(case, ["check", "test.botcage.yaml"],
+                               {"OPENAI_API_KEY": FAKE_OPENAI_KEY, "OPENAI_BASE_URL": f"https://127.0.0.1:{httpd.server_address[1]}/v1",
+                                "BOTCAGE_BACKOFF_SCALE": None, "SSL_CERT_FILE": None, "SSL_CERT_DIR": None})
+        attempts = type(httpd).accepted
+    finally:
+        httpd.shutdown()
+    run0 = only_test(report)["runs"][0]
+    assert res.exit == 2, ("[FALSE_PASS] " if res.exit == 0 else "[MISMATCH] ") + explain(res)
+    assert (run0["outcome"], run0["reason"]) == ("errored", "provider_error")
+    assert attempts == 1, f"[MISMATCH] a TLS certificate failure must not be retried (§17.1); {attempts} connection attempts"
+    assert res.elapsed < 8, f"[MISMATCH] took {res.elapsed:.1f}s: looks retried with backoff"
+    text = all_text(res, out)
+    assert "TLS certificate check failed (" in text and TLS_HINT in text, "[MISMATCH] §17.1 message missing\n" + text[-1500:]
+
+
+def test_tls_trusted_via_ssl_cert_file_works(tmp_path, self_signed):
+    """§17.3 control: with SSL_CERT_FILE trusting the cert, the same stub works. botcage uses the system trust,
+    not a bundled CA store (certifi would ignore SSL_CERT_FILE). Also proves the TLS stub itself is sound."""
+    httpd = _serve(oa_msg("Hi."), tls=self_signed)
+    try:
+        case = stage(tmp_path, core("tls ok", {"reply_contains": "hi"}, model="gpt-stub"))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"],
+                             {"OPENAI_API_KEY": FAKE_OPENAI_KEY, "OPENAI_BASE_URL": f"https://127.0.0.1:{httpd.server_address[1]}/v1",
+                              "SSL_CERT_FILE": str(self_signed[0]), "SSL_CERT_DIR": None})
+    finally:
+        httpd.shutdown()
+    assert res.exit == 0, "[FALSE_FAIL] " + explain(res)
+
+
+def test_other_network_errors_still_retried(tmp_path):
+    """§17.1: other network errors (here, the server drops the connection) are still retried: 5 attempts."""
+    httpd = _serve(oa_msg("Hi."), close_at_once=True)
+    try:
+        case = stage(tmp_path, core("drop", {"reply_contains": "hi"}, model="gpt-stub"))
+        res, report, _ = run(case, ["check", "test.botcage.yaml"],
+                             {"OPENAI_API_KEY": FAKE_OPENAI_KEY, "OPENAI_BASE_URL": f"http://127.0.0.1:{httpd.server_address[1]}/v1"})
+        attempts = type(httpd).accepted
+    finally:
+        httpd.shutdown()
+    run0 = only_test(report)["runs"][0]
+    assert (run0["outcome"], run0["reason"]) == ("errored", "provider_error"), explain(res)
+    assert attempts == 5, f"[MISMATCH] other network errors are retried, up to 5 attempts (§9.1, §17.1); got {attempts}"
