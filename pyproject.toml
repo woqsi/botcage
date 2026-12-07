@@ -53,6 +53,8 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 135
 target-version = "py310"
+# Generated fixtures, some broken on purpose (e.g. a fake with a syntax error).
+extend-exclude = ["tests/attack", "tests/corpus"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
