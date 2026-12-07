@@ -7,6 +7,7 @@ import http.client
 import json
 import os
 import random
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -149,6 +150,13 @@ class LiveBackend(_Base):
             return e.code, dict(e.headers.items()) if e.headers else {}, text
         except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException, OSError) as e:
             reason = getattr(e, "reason", e)
+            cert = e if isinstance(e, ssl.SSLCertVerificationError) else reason
+            if isinstance(cert, ssl.SSLCertVerificationError):
+                # Never transient, so never retried (SPEC §17.1).
+                detail = getattr(cert, "verify_message", None) or str(cert)
+                raise ProviderError(f"TLS certificate check failed ({self._redact(detail)}). On python.org's macOS "
+                                    'Python, run "Install Certificates.command"; or set SSL_CERT_FILE to a CA bundle.') \
+                    from None
             raise NetworkError(str(reason)) from None
 
 

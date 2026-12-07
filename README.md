@@ -239,7 +239,7 @@ repeat: 1                            # runs per test
 require: all                         # all, or {min_pass_rate: 0.8}
 limits: {max_tool_rounds_per_turn: 8, max_calls_per_run: 50}
 script: [ ... ]                      # optional scripted model
-params: {temperature: 0}             # optional, sent to the provider as given
+params: {}                           # optional, sent to the provider exactly as given (see Live runs)
 description: "..."                   # optional
 tags: [refunds]                      # optional
 ```
@@ -390,7 +390,7 @@ script:
 | `anthropic_messages` | `ANTHROPIC_API_KEY` | `ANTHROPIC_BASE_URL` (host only), default `https://api.anthropic.com` |
 
 - Compatible endpoints work through the base URL.
-- Requests aren't streamed. `params` go to the provider as given, so `tool_choice`, `temperature` and the like work. Anthropic gets `max_tokens: 4096` unless you set it.
+- Requests aren't streamed. `params` go to the provider exactly as given, for example `tool_choice` or `reasoning_effort`, in that provider's own format. Check what your model accepts: newer models often reject sampling settings such as `temperature`, and the provider's error says which one. Anthropic gets `max_tokens: 4096` unless you set it.
 - Rate limits, server errors, network errors and the 120-second timeout are retried, up to 5 attempts with backoff, honouring `Retry-After`. Other errors stop the run.
 - Keys never appear in reports, transcripts or errors.
 

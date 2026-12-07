@@ -190,3 +190,58 @@ def test_live_backend_ignores_script(live, stub):
     stub.queue(200, chat_reply("live text"))
     r = live.run("live", model="m", expect={"reply_contains": "live"}, script=[{"text": "scripted"}])
     assert r.verdict == "PASS" and r.model_source == "live"
+
+
+def test_tls_certificate_failure_is_not_retried(live, monkeypatch):
+    """0.1 SPEC §17.1: a certificate failure ends the run at once, with a hint."""
+    import ssl
+    import urllib.error
+    import urllib.request
+
+    calls = []
+
+    def fail(*a, **k):
+        calls.append(1)
+        err = ssl.SSLCertVerificationError(1, "certificate verify failed")
+        err.verify_message = "unable to get local issuer certificate"
+        raise urllib.error.URLError(err)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fail)
+    r = live.run("live", model="m")
+    run = r.runs[0]
+    assert len(calls) == 1 and (run.outcome, run.reason) == ("errored", "provider_error")
+    assert run.detail == ("TLS certificate check failed (unable to get local issuer certificate). On python.org's macOS "
+                          'Python, run "Install Certificates.command"; or set SSL_CERT_FILE to a CA bundle.')
+
+
+def test_tls_certificate_failure_raised_directly(live, monkeypatch):
+    import ssl
+    import urllib.request
+
+    calls = []
+
+    def fail(*a, **k):
+        calls.append(1)
+        err = ssl.SSLCertVerificationError(1, "certificate verify failed: self-signed certificate")
+        err.reason = "CERTIFICATE_VERIFY_FAILED"  # as the ssl module sets it
+        err.verify_message = "self-signed certificate"
+        raise err
+
+    monkeypatch.setattr(urllib.request, "urlopen", fail)
+    run = live.run("live", model="m").runs[0]
+    assert len(calls) == 1 and run.detail.startswith("TLS certificate check failed (self-signed certificate).")
+
+
+def test_other_network_errors_still_retried(live, monkeypatch):
+    import urllib.error
+    import urllib.request
+
+    calls = []
+
+    def fail(*a, **k):
+        calls.append(1)
+        raise urllib.error.URLError(ConnectionRefusedError(61, "Connection refused"))
+
+    monkeypatch.setattr(urllib.request, "urlopen", fail)
+    run = live.run("live", model="m").runs[0]
+    assert len(calls) == 5 and run.detail.startswith("gave up after 5 attempts (last: network error")
