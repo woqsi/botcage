@@ -1,0 +1,11 @@
+{
+  "id": "f10_python_syntax_error",
+  "about": "a fakes module that doesn't import",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

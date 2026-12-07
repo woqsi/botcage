@@ -1,0 +1,14 @@
+{
+  "id": "a16e_fake_undeclared_table",
+  "about": "a declarative fake on an undeclared table",
+  "spec": [
+    "§6",
+    "§7"
+  ],
+  "attack": "13.16",
+  "exit": 3,
+  "stderr_contains": [
+    "ordrs"
+  ],
+  "marker_absent": true
+}

@@ -1,0 +1,17 @@
+{
+  "id": "c108_duplicate_names",
+  "about": "two files with the same test name: exit 3",
+  "spec": [
+    "§3",
+    "§4"
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "c108_same"
+  ],
+  "marker_absent": true,
+  "argv": [
+    "check",
+    "."
+  ]
+}

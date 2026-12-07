@@ -1,0 +1,47 @@
+{
+  "id": "a11p_malformed_then_retry",
+  "about": "malformed then a good retry: called passes, args sees only the good call",
+  "spec": [
+    "§7.3",
+    "§8.1"
+  ],
+  "attack": "13.11",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a11p_malformed_then_retry",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true,
+            "max_calls:issue_refund": true,
+            "args[0]": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "issue_refund",
+              "malformed": true,
+              "unknown": false,
+              "dispatched": false
+            },
+            {
+              "index": 2,
+              "batch": 2,
+              "name": "issue_refund",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

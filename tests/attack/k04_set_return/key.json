@@ -1,0 +1,24 @@
+{
+  "id": "k04_set_return",
+  "about": "a non-JSON return value is fake_crashed",
+  "spec": [
+    "§7.1",
+    "§6.1"
+  ],
+  "attack": "extra",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "k04_set_return",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "fake_crashed"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": []
+}

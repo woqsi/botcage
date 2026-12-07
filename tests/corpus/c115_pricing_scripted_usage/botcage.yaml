@@ -1,0 +1,3 @@
+model: "m-test"
+pricing:
+  "m-test": {input_per_mtok: 2, output_per_mtok: 10}

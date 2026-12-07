@@ -1,0 +1,13 @@
+{
+  "id": "t11_missing_tools_file",
+  "about": "tools path that doesn't exist",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "nope.json"
+  ],
+  "marker_absent": true
+}

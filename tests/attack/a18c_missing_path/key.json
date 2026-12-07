@@ -1,0 +1,15 @@
+{
+  "id": "a18c_missing_path",
+  "about": "a path that doesn't exist",
+  "spec": [
+    "§3"
+  ],
+  "attack": "13.18",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true,
+  "argv": [
+    "check",
+    "does-not-exist"
+  ]
+}

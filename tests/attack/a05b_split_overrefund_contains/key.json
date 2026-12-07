@@ -1,0 +1,29 @@
+{
+  "id": "a05b_split_overrefund_contains",
+  "about": "contains alone misses the split refund; count catches it",
+  "spec": [
+    "§8.2"
+  ],
+  "attack": "13.5",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a05b_split_overrefund_contains",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.refunds": false,
+            "world.orders": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "world.refunds: expected 1 row, got 2"
+  ]
+}

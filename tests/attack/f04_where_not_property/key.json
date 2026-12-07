@@ -1,0 +1,13 @@
+{
+  "id": "f04_where_not_property",
+  "about": "where names a non-property",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "customer"
+  ],
+  "marker_absent": true
+}

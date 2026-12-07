@@ -1,0 +1,29 @@
+{
+  "id": "k14_crash_one_repeat",
+  "about": "a crash in one repeat: ERROR verdict under require all",
+  "spec": [
+    "§7.1",
+    "§9.3"
+  ],
+  "attack": "extra",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "k14_crash_one_repeat",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:boom": false
+          }
+        },
+        {
+          "outcome": "errored",
+          "reason": "fake_crashed"
+        }
+      ]
+    }
+  ]
+}

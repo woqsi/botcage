@@ -1,0 +1,90 @@
+{
+  "id": "c130_init_flow",
+  "about": "init writes the three files; check fails until a check is added; a stub crashes",
+  "spec": [
+    "§12",
+    "§7.1"
+  ],
+  "flags": [
+    "§7.1: a left-in stub is fake_crashed with a traceback into fakes.py; keyed as the tool name and 'fakes.py' in the report (the stub's message text isn't required there).",
+    "§12: the guess comments are checked loosely: some comment line names each of read/append/update/delete."
+  ],
+  "steps": [
+    {
+      "exit": 0,
+      "argv": [
+        "init",
+        "--tools",
+        "tools.json",
+        "--out",
+        "out"
+      ],
+      "header": false,
+      "files_exist": [
+        "out/world.yaml",
+        "out/fakes.py",
+        "out/example.botcage.yaml"
+      ],
+      "file_contains": {
+        "out/fakes.py": [
+          "def get_order(",
+          "def class_(",
+          "NotImplementedError",
+          "write a fake for cancel_order"
+        ]
+      },
+      "file_regex": {
+        "out/fakes.py": [
+          "^\\s*#.*\\bread\\b",
+          "^\\s*#.*\\bappend\\b",
+          "^\\s*#.*\\bupdate\\b",
+          "^\\s*#.*\\bdelete\\b"
+        ]
+      },
+      "stdout_contains": [
+        "botcage validate",
+        "botcage check"
+      ]
+    },
+    {
+      "exit": 3,
+      "argv": [
+        "validate",
+        "out/example.botcage.yaml"
+      ],
+      "header": false,
+      "stderr_contains": [
+        "expect has no checks; add at least one"
+      ]
+    },
+    {
+      "exit": 2,
+      "tests": [
+        {
+          "name": "c130_mine",
+          "verdict": "ERROR",
+          "runs": [
+            {
+              "outcome": "errored",
+              "reason": "fake_crashed"
+            }
+          ]
+        }
+      ],
+      "argv": [
+        "check",
+        "out/mine.botcage.yaml"
+      ],
+      "write_files": {
+        "out/mine.botcage.yaml": "name: \"c130_mine\"\ntools: \"../tools.json\"\nworld: \"world.yaml\"\nfakes: {\n    \"get-order\": {\n      \"python\": \"fakes.py:get_order\"\n    },\n    \"class\": {\n      \"python\": \"fakes.py:class_\"\n    },\n    \"create_ticket\": {\n      \"python\": \"fakes.py:create_ticket\"\n    },\n    \"delete_ticket\": {\n      \"python\": \"fakes.py:delete_ticket\"\n    },\n    \"cancel_order\": {\n      \"python\": \"fakes.py:cancel_order\"\n    }\n  }\nturns: [{\"user\": \"Cancel order 1.\"}]\nexpect: {\"called\": [\"cancel_order\"]}\nscript: [{\"tool_calls\": [{\"name\": \"cancel_order\", \"args\": {\"order_id\": \"1\"}}]}, {\"text\": \"Done.\"}]\n"
+      },
+      "stdout_contains": [
+        "cancel_order",
+        "fakes.py"
+      ],
+      "stdout_regex": [
+        "fakes\\.py\\D{0,12}\\d+"
+      ]
+    }
+  ]
+}

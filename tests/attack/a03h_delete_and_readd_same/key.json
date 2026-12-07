@@ -1,0 +1,25 @@
+{
+  "id": "a03h_delete_and_readd_same",
+  "about": "a deleted then identically re-added ticket leaves tickets unchanged",
+  "spec": [
+    "§8.2"
+  ],
+  "attack": "13.3",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a03h_delete_and_readd_same",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.unchanged:tickets": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

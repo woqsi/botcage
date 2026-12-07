@@ -1,0 +1,23 @@
+name: "c10_extra_keys_ignored"
+tools: "../_shared/tools_events.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "log_event": {
+      "python": "../_shared/fakes.py:log_event"
+    },
+    "ping": {
+      "python": "../_shared/fakes.py:ping"
+    },
+    "stamp": {
+      "python": "../_shared/fakes.py:stamp"
+    },
+    "bump": {
+      "python": "../_shared/fakes.py:bump"
+    },
+    "touch": {
+      "python": "../_shared/fakes.py:touch"
+    }
+  }
+turns: [{"user": "Log it."}]
+expect: {"args": [{"tool": "log_event", "match": {"kind": "a"}}]}
+script: [{"tool_calls": [{"name": "log_event", "args": {"kind": "a", "n": 1, "flag": false}}]}, {"text": "ok"}]

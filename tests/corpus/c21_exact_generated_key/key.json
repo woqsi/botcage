@@ -1,0 +1,25 @@
+{
+  "id": "c21_exact_generated_key",
+  "about": "generated key is refunds_1, deterministic",
+  "spec": [
+    "§6.1",
+    "§8.2"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c21_exact_generated_key",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.refunds": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

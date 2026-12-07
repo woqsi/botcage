@@ -1,0 +1,26 @@
+{
+  "id": "a03e_removed_key",
+  "about": "a key removed from a row",
+  "spec": [
+    "§8.2",
+    "§6"
+  ],
+  "attack": "13.3",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a03e_removed_key",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.unchanged:orders": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

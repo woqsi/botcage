@@ -1,0 +1,11 @@
+{
+  "id": "x09_max_calls_zero",
+  "about": "max_calls 0 (use not_called)",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

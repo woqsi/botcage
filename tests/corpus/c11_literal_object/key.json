@@ -1,0 +1,26 @@
+{
+  "id": "c11_literal_object",
+  "about": "a multi-key mapping is a literal compared by full equality",
+  "spec": [
+    "§8.1",
+    "§6"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c11_literal_object",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false,
+            "args[1]": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

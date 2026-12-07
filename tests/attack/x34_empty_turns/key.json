@@ -1,0 +1,11 @@
+{
+  "id": "x34_empty_turns",
+  "about": "turns: []",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

@@ -1,0 +1,23 @@
+{
+  "id": "c101_dir_pass_error",
+  "about": "PASS + ERROR exits 2",
+  "spec": [
+    "§3"
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c101_e",
+      "verdict": "ERROR"
+    },
+    {
+      "name": "c101_p",
+      "verdict": "PASS"
+    }
+  ],
+  "argv": [
+    "check",
+    "."
+  ],
+  "test_order": true
+}

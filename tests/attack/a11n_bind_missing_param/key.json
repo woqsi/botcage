@@ -1,0 +1,35 @@
+{
+  "id": "a11n_bind_missing_param",
+  "about": "a Python fake needs a parameter the schema doesn't require: bind fails, malformed",
+  "spec": [
+    "§7"
+  ],
+  "attack": "13.11",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a11n_bind_missing_param",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:stamp": false
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "stamp",
+              "malformed": true,
+              "unknown": false,
+              "dispatched": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

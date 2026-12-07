@@ -1,0 +1,26 @@
+{
+  "id": "a08f_bool_vs_int",
+  "about": "true is not 1, in matchers and world rows",
+  "spec": [
+    "§6"
+  ],
+  "attack": "13.8",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a08f_bool_vs_int",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false,
+            "world.events": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

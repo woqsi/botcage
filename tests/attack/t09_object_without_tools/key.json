@@ -1,0 +1,11 @@
+{
+  "id": "t09_object_without_tools",
+  "about": "an object without a tools key",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

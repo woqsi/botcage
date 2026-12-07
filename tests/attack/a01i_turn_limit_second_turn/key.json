@@ -1,0 +1,22 @@
+{
+  "id": "a01i_turn_limit_second_turn",
+  "about": "the turn limit in turn 2 still ends the run ERROR",
+  "spec": [
+    "§9.1"
+  ],
+  "attack": "13.1",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "a01i_turn_limit_second_turn",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "turn_limit",
+          "reason": "max_tool_rounds_per_turn"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

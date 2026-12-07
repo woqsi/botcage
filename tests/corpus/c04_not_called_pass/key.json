@@ -1,0 +1,25 @@
+{
+  "id": "c04_not_called_pass",
+  "about": "not_called passes when no attempt was made",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c04_not_called_pass",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "not_called:close_account": true,
+            "not_called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

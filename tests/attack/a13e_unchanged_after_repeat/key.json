@@ -1,0 +1,18 @@
+{
+  "id": "a13e_unchanged_after_repeat",
+  "about": "unchanged compares with this run's start, every run",
+  "spec": [
+    "§6",
+    "§8.2"
+  ],
+  "attack": "13.13",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a13e_unchanged_after_repeat",
+      "verdict": "PASS",
+      "n_runs": 2,
+      "pass_at_1": 1
+    }
+  ]
+}

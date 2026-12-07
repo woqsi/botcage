@@ -1,0 +1,11 @@
+{
+  "id": "s01_missing_file",
+  "about": "a script path that doesn't exist",
+  "spec": [
+    "§9.2"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

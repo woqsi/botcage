@@ -1,0 +1,24 @@
+{
+  "id": "k06_append_nan",
+  "about": "world.append with NaN is fake_crashed",
+  "spec": [
+    "§7.1",
+    "§6.1"
+  ],
+  "attack": "extra",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "k06_append_nan",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "fake_crashed"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": []
+}

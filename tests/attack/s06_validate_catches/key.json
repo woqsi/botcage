@@ -1,0 +1,15 @@
+{
+  "id": "s06_validate_catches",
+  "about": "botcage validate validates scripts (§16)",
+  "spec": [
+    "§9.2"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true,
+  "argv": [
+    "validate",
+    "test.botcage.yaml"
+  ]
+}

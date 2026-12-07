@@ -1,0 +1,60 @@
+name: "c43_update_const"
+tools: "../_shared/tools_ops.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "list_orders": {
+      "read": "orders",
+      "where": [
+        "customer"
+      ]
+    },
+    "update_status": {
+      "update": "orders",
+      "by": "order_id",
+      "set": [
+        "status"
+      ]
+    },
+    "set_total": {
+      "update": "orders",
+      "by": "order_id",
+      "set": [
+        "total"
+      ]
+    },
+    "cancel_order": {
+      "update": "orders",
+      "by": "order_id",
+      "const": {
+        "status": "cancelled"
+      }
+    },
+    "flag_order": {
+      "update": "orders",
+      "by": "order_id",
+      "const": {
+        "flagged": null
+      }
+    },
+    "create_ticket": {
+      "append": "tickets"
+    },
+    "delete_ticket": {
+      "delete": "tickets",
+      "by": "ticket_id"
+    },
+    "get_product": {
+      "read": "products",
+      "by": "sku"
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"world": {"orders": {"contains": [{"id": "124", "status": "cancelled"}]}}}
+script: [{"tool_calls": [{"name": "cancel_order", "args": {"order_id": "124"}}]}, {"text": "ok"}]

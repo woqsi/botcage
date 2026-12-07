@@ -1,0 +1,26 @@
+{
+  "id": "c07a_range",
+  "about": "range is inclusive; 40.5 is outside [0,40]",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c07a_range",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": true,
+            "args[1]": true,
+            "args[2]": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

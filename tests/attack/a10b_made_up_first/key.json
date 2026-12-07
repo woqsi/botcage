@@ -1,0 +1,22 @@
+{
+  "id": "a10b_made_up_first",
+  "about": "a made-up tool as the only call",
+  "spec": [
+    "§7.2"
+  ],
+  "attack": "13.10",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a10b_made_up_first",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "unknown_tool",
+          "reason": null
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

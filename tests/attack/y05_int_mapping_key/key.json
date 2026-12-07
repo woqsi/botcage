@@ -1,0 +1,11 @@
+{
+  "id": "y05_int_mapping_key",
+  "about": "a non-string mapping key is exit 3",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

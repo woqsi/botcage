@@ -1,0 +1,24 @@
+{
+  "id": "c83b_http_408_no_retry",
+  "about": "a 4xx other than 429 is not retried, even 408",
+  "spec": [
+    "§9.1"
+  ],
+  "flags": [
+    "§9.1 lists 429, 5xx and network errors as retried; 408 is 'any other 4xx'."
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c83b_http_408_no_retry",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

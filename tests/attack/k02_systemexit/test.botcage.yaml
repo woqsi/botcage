@@ -1,0 +1,7 @@
+name: "k02_systemexit"
+tools: "../_shared/tools_crash.json"
+world: "../_shared/world.yaml"
+fakes: {"boom": {"python": "../_shared/fakes_crash.py:raise_systemexit"}}
+turns: [{"user": "Go."}]
+expect: {"called": ["boom"]}
+script: [{"tool_calls": [{"name": "boom", "args": {"mode": "x"}}]}, {"text": "ok"}]

@@ -1,0 +1,24 @@
+{
+  "id": "c17b_any_order_multiplicity",
+  "about": "any_order counts repeats",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c17b_any_order_multiplicity",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

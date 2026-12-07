@@ -1,0 +1,27 @@
+{
+  "id": "c75_error_but_rate_met",
+  "about": "1 pass + 1 ERROR with min_pass_rate 0.5: PASS",
+  "spec": [
+    "§9.3"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c75_error_but_rate_met",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        },
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ]
+    }
+  ]
+}

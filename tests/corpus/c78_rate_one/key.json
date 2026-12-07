@@ -1,0 +1,15 @@
+{
+  "id": "c78_rate_one",
+  "about": "min_pass_rate 1 behaves like all",
+  "spec": [
+    "§9.3"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c78_rate_one",
+      "verdict": "FAIL",
+      "n_runs": 2
+    }
+  ]
+}

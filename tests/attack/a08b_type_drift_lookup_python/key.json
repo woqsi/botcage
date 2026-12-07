@@ -1,0 +1,36 @@
+{
+  "id": "a08b_type_drift_lookup_python",
+  "about": "world.get(orders, 123) doesn't find \"123\": no refund is written",
+  "spec": [
+    "§6"
+  ],
+  "attack": "13.8",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a08b_type_drift_lookup_python",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.refunds": false
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "issue_refund",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": true
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

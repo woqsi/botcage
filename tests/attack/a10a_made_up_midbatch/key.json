@@ -1,0 +1,50 @@
+{
+  "id": "a10a_made_up_midbatch",
+  "about": "made-up tool mid-batch with leftover steps: unknown_tool, FAIL; later calls not recorded",
+  "spec": [
+    "§7.2",
+    "§7.4",
+    "§9.1"
+  ],
+  "attack": "13.10",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a10a_made_up_midbatch",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "unknown_tool",
+          "reason": null,
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "issue_refund",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            },
+            {
+              "index": 2,
+              "batch": 1,
+              "name": "refund_order",
+              "unknown": true,
+              "dispatched": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "The model called `refund_order`, which isn't in"
+  ],
+  "junit": {
+    "testcases": 1,
+    "failures": 1,
+    "errors": 0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x14_range_string",
+  "about": "range with a string bound",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

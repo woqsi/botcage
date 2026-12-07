@@ -1,0 +1,14 @@
+{
+  "id": "x49_turn_not_string",
+  "about": "a turn whose user text is a number",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§4: each turn is {user: \"<text>\"}; a non-string is keyed exit 3 (strictest)."
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

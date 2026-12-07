@@ -1,0 +1,39 @@
+name: "c85_truncated_anthropic"
+tools: "../_shared/tools_core_anthropic.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "issue_refund": {
+      "python": "../_shared/fakes.py:issue_refund"
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"reply_contains": "partial"}
+script: [
+    {
+      "raw": {
+        "id": "msg_raw",
+        "type": "message",
+        "role": "assistant",
+        "model": "scripted",
+        "content": [
+          {
+            "type": "text",
+            "text": "Partial"
+          }
+        ],
+        "stop_reason": "max_tokens",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  ]

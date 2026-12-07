@@ -1,0 +1,16 @@
+{
+  "id": "c73b_min_rate_fraction_07",
+  "about": "rate 0.7 with 7 of 10: PASS (float 0.7*10 = 7.000000000000001)",
+  "spec": [
+    "§9.3"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c73b_min_rate_fraction_07",
+      "verdict": "PASS",
+      "n_runs": 10,
+      "pass_at_1": 0.7
+    }
+  ]
+}

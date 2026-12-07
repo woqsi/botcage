@@ -1,0 +1,55 @@
+{
+  "id": "c99_inline_world_and_turns",
+  "about": "inline world mapping, two turns, steps span turns",
+  "spec": [
+    "§4",
+    "§9.2"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c99_inline_world_and_turns",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true,
+            "reply_contains": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "get_order",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            },
+            {
+              "index": 2,
+              "batch": 2,
+              "name": "issue_refund",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            },
+            {
+              "index": 3,
+              "batch": 3,
+              "name": "get_order",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

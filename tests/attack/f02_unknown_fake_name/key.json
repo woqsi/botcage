@@ -1,0 +1,17 @@
+{
+  "id": "f02_unknown_fake_name",
+  "about": "a fake for a name not in tools suggests the closest",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "get_ordr",
+    "get_order"
+  ],
+  "marker_absent": true,
+  "stderr_regex": [
+    "(?i)did you mean"
+  ]
+}

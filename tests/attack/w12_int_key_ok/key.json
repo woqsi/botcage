@@ -1,0 +1,36 @@
+{
+  "id": "w12_int_key_ok",
+  "about": "integer keys are allowed and looked up strictly",
+  "spec": [
+    "§6"
+  ],
+  "attack": "extra",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "w12_int_key_ok",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:get_order": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "get_order",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "c102_recursive_sorted",
+  "about": "recursive discovery in sorted path order; other files ignored",
+  "spec": [
+    "§3"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c102_aa",
+      "verdict": "PASS"
+    },
+    {
+      "name": "c102_abc",
+      "verdict": "PASS"
+    },
+    {
+      "name": "c102_m",
+      "verdict": "PASS"
+    },
+    {
+      "name": "c102_z",
+      "verdict": "PASS"
+    }
+  ],
+  "argv": [
+    "check",
+    "."
+  ],
+  "test_order": true
+}

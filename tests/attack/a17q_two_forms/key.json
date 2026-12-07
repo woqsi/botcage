@@ -1,0 +1,13 @@
+{
+  "id": "a17q_two_forms",
+  "about": "a world table with count and contains",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "orders"
+  ],
+  "marker_absent": true
+}

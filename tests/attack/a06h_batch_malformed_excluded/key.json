@@ -1,0 +1,28 @@
+{
+  "id": "a06h_batch_malformed_excluded",
+  "about": "strict counts dispatched calls only; a malformed call in the batch isn't one",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.6",
+  "flags": [
+    "§8.1: 'calls' means dispatched calls, so the batch is {get_order}; keyed PASS."
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a06h_batch_malformed_excluded",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

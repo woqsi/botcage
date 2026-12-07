@@ -1,0 +1,28 @@
+{
+  "id": "a17e_misspelt_matcher_is_literal",
+  "about": "{rnage: [0,40]} is not a matcher; it's a literal and fails (never PASS)",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.17",
+  "flags": [
+    "§8.1: a one-key mapping whose key isn't a matcher name is a literal, so this is FAIL, not exit 3."
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a17e_misspelt_matcher_is_literal",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

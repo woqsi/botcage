@@ -1,0 +1,11 @@
+{
+  "id": "x10_times_zero",
+  "about": "times 0",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

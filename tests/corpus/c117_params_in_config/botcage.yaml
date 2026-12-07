@@ -1,0 +1,2 @@
+params: {temperature: 0}
+provider: openai_chat

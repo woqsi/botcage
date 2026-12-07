@@ -1,0 +1,16 @@
+{
+  "id": "c73a_min_rate_fraction_03",
+  "about": "rate 0.3 with 3 of 10: ceil(Fraction) = 3, so PASS (float ceil would say 4)",
+  "spec": [
+    "§9.3"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c73a_min_rate_fraction_03",
+      "verdict": "PASS",
+      "n_runs": 10,
+      "pass_at_1": 0.3
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "s05_not_list",
+  "about": "a script that is an object",
+  "spec": [
+    "§9.2"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

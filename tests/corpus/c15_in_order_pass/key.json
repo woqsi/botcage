@@ -1,0 +1,24 @@
+{
+  "id": "c15_in_order_pass",
+  "about": "default calls_order is in_order",
+  "spec": [
+    "§8.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c15_in_order_pass",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

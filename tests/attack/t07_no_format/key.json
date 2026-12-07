@@ -1,0 +1,11 @@
+{
+  "id": "t07_no_format",
+  "about": "an item with no recognisable format",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

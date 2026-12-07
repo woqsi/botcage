@@ -1,0 +1,31 @@
+{
+  "id": "c29_unchanged",
+  "about": "unchanged on an untouched and a touched table; row diff path",
+  "spec": [
+    "§8.2"
+  ],
+  "flags": [
+    "§8.2 gives the diff path format as an example ('such as'); keyed exactly as written."
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c29_unchanged",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.unchanged:customers": true,
+            "world.unchanged:orders": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "orders[\"123\"].status: delivered → refunded"
+  ]
+}

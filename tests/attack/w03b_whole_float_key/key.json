@@ -1,0 +1,11 @@
+{
+  "id": "w03b_whole_float_key",
+  "about": "a float key with a whole value (5.0)",
+  "spec": [
+    "§6"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

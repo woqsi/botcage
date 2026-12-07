@@ -1,0 +1,23 @@
+{
+  "id": "c103_two_paths",
+  "about": "several PATH arguments",
+  "spec": [
+    "§3"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c103_one",
+      "verdict": "PASS"
+    },
+    {
+      "name": "c103_two",
+      "verdict": "FAIL"
+    }
+  ],
+  "argv": [
+    "check",
+    "one.botcage.yaml",
+    "two.botcage.yaml"
+  ]
+}

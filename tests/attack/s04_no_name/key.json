@@ -1,0 +1,11 @@
+{
+  "id": "s04_no_name",
+  "about": "a tool call without a name",
+  "spec": [
+    "§9.2"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

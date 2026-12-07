@@ -1,0 +1,18 @@
+{
+  "id": "c105_validate_invalid",
+  "about": "botcage validate exits 3 on an invalid file",
+  "spec": [
+    "§3",
+    "§16"
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "expect has no checks; add at least one"
+  ],
+  "marker_absent": true,
+  "argv": [
+    "validate",
+    "test.botcage.yaml"
+  ],
+  "header": false
+}

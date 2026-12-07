@@ -1,0 +1,7 @@
+name: "k10b_stub_in_subfolder"
+tools: "../_shared/tools_crash.json"
+world: "../_shared/world.yaml"
+fakes: {"boom": {"python": "lib/my_fakes.py:boom"}}
+turns: [{"user": "Go."}]
+expect: {"called": ["boom"]}
+script: [{"tool_calls": [{"name": "boom", "args": {"mode": "x"}}]}, {"text": "ok"}]

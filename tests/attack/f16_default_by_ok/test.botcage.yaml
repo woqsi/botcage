@@ -1,0 +1,7 @@
+name: "f16_default_by_ok"
+tools: "tools.json"
+world: "../_shared/world.yaml"
+fakes: {"get_order": {"read": "orders", "by": "order_id"}, "rekey": {"error": "no"}, "lookup": {"read": "orders"}}
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"called": ["lookup"]}
+script: [{"tool_calls": [{"name": "lookup", "args": {"id": "123"}}]}, {"text": "ok"}]

@@ -1,0 +1,36 @@
+{
+  "id": "t14_required_from_anthropic",
+  "about": "required comes from input_schema for Anthropic-format files",
+  "spec": [
+    "§5",
+    "§7.3"
+  ],
+  "attack": "extra",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "t14_required_from_anthropic",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": false
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "issue_refund",
+              "malformed": true,
+              "unknown": false,
+              "dispatched": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

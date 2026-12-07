@@ -1,0 +1,13 @@
+{
+  "id": "a17h_require_key",
+  "about": "require.min_pass_rat",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "min_pass_rat"
+  ],
+  "marker_absent": true
+}

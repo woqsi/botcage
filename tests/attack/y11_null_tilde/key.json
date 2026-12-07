@@ -1,0 +1,25 @@
+{
+  "id": "y11_null_tilde",
+  "about": "~ is null",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "y11_null_tilde",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

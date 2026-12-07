@@ -1,0 +1,19 @@
+name: "t13_64_char_name_ok"
+tools: "tools.json"
+world: {"t": []}
+fakes: {"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {"error": "no"}}
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"called": ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"]}
+script: [
+    {
+      "tool_calls": [
+        {
+          "name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "text": "ok"
+    }
+  ]

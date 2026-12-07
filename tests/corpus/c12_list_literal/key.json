@@ -1,0 +1,25 @@
+{
+  "id": "c12_list_literal",
+  "about": "lists compare in order",
+  "spec": [
+    "§6"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c12_list_literal",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false,
+            "args[1]": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

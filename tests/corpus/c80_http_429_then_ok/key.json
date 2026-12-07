@@ -1,0 +1,25 @@
+{
+  "id": "c80_http_429_then_ok",
+  "about": "one 429, then success",
+  "spec": [
+    "§9.1",
+    "§9.2"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c80_http_429_then_ok",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "reply_contains": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

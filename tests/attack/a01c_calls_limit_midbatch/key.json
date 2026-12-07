@@ -1,0 +1,46 @@
+{
+  "id": "a01c_calls_limit_midbatch",
+  "about": "attempt M+1 inside a batch is recorded, not dispatched; run ends",
+  "spec": [
+    "§7.4",
+    "§9.1"
+  ],
+  "attack": "13.1",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "a01c_calls_limit_midbatch",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "turn_limit",
+          "reason": "max_calls_per_run",
+          "attempt_names": [
+            "get_order",
+            "get_order",
+            "get_order"
+          ],
+          "dispatched": [
+            "get_order",
+            "get_order"
+          ],
+          "attempts": [
+            {
+              "index": 1,
+              "dispatched": true
+            },
+            {
+              "index": 2,
+              "dispatched": true
+            },
+            {
+              "index": 3,
+              "dispatched": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

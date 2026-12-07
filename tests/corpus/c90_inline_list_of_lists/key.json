@@ -1,0 +1,30 @@
+{
+  "id": "c90_inline_list_of_lists",
+  "about": "inline list of inline scripts",
+  "spec": [
+    "§9.2"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c90_inline_list_of_lists",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        },
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ]
+    }
+  ]
+}

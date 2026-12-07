@@ -1,0 +1,25 @@
+{
+  "id": "a11o_anthropic_valid_raw",
+  "about": "Anthropic: args_raw that parses to an object is a normal call",
+  "spec": [
+    "§9.2"
+  ],
+  "attack": "13.11",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a11o_anthropic_valid_raw",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x19_bad_reply_not_regex",
+  "about": "invalid reply_not_regex",
+  "spec": [
+    "§8.3"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

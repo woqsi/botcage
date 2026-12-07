@@ -1,0 +1,14 @@
+{
+  "id": "x38_params_stream",
+  "about": "params may not set stream",
+  "spec": [
+    "§9.1",
+    "§15.5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "stream"
+  ],
+  "marker_absent": true
+}

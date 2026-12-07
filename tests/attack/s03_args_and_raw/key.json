@@ -1,0 +1,14 @@
+{
+  "id": "s03_args_and_raw",
+  "about": "a tool call with both args and args_raw",
+  "spec": [
+    "§9.2"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§9.2: a call is {name, args} OR {name, args_raw}; both is keyed exit 3 (strictest)."
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

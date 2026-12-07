@@ -1,0 +1,24 @@
+{
+  "id": "c25_contains_distinct",
+  "about": "contains needs distinct rows",
+  "spec": [
+    "§8.2"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c25_contains_distinct",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "c28_count",
+  "about": "count form; the count line is printed for it too (§15.5)",
+  "spec": [
+    "§8.2",
+    "§15.5"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c28_count",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.tickets": true,
+            "world.orders": true,
+            "world.customers": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "world.customers: expected 1 row, got 2"
+  ]
+}

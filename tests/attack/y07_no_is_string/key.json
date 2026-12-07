@@ -1,0 +1,25 @@
+{
+  "id": "y07_no_is_string",
+  "about": "YAML 1.2: no / yes / on / off stay strings",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "y07_no_is_string",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

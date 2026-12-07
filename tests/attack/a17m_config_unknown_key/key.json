@@ -1,0 +1,13 @@
+{
+  "id": "a17m_config_unknown_key",
+  "about": "botcage.yaml with 'repeats' is exit 3",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "repeats"
+  ],
+  "marker_absent": true
+}

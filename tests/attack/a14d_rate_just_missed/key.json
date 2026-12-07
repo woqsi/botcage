@@ -1,0 +1,16 @@
+{
+  "id": "a14d_rate_just_missed",
+  "about": "c=4 of 5 with min_pass_rate 0.81: ceil(4.05) = 5, FAIL",
+  "spec": [
+    "§9.3"
+  ],
+  "attack": "13.14",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a14d_rate_just_missed",
+      "verdict": "FAIL",
+      "n_runs": 5
+    }
+  ]
+}

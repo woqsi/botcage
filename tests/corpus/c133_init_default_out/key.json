@@ -1,0 +1,19 @@
+{
+  "id": "c133_init_default_out",
+  "about": "init's default --out is the current folder",
+  "spec": [
+    "§12"
+  ],
+  "exit": 0,
+  "argv": [
+    "init",
+    "--tools",
+    "t/tools.json"
+  ],
+  "header": false,
+  "files_exist": [
+    "world.yaml",
+    "fakes.py",
+    "example.botcage.yaml"
+  ]
+}

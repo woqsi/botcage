@@ -1,0 +1,48 @@
+name: "a10a_made_up_midbatch"
+tools: "../_shared/tools_core.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "issue_refund": {
+      "python": "../_shared/fakes.py:issue_refund"
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"not_called": ["close_account"]}
+script: [
+    {
+      "tool_calls": [
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        },
+        {
+          "name": "refund_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    },
+    {
+      "text": "Extra."
+    }
+  ]

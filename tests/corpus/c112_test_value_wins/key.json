@@ -1,0 +1,15 @@
+{
+  "id": "c112_test_value_wins",
+  "about": "the test file's repeat wins over botcage.yaml",
+  "spec": [
+    "§4"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c112_test_value_wins",
+      "verdict": "PASS",
+      "n_runs": 1
+    }
+  ]
+}

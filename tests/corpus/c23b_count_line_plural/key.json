@@ -1,0 +1,27 @@
+{
+  "id": "c23b_count_line_plural",
+  "about": "count line: 'expected 2 rows, got 1'",
+  "spec": [
+    "§8.2"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c23b_count_line_plural",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.refunds": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "world.refunds: expected 2 rows, got 1"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "c117_params_in_config",
+  "about": "params in botcage.yaml is allowed",
+  "spec": [
+    "§4"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c117_params_in_config",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

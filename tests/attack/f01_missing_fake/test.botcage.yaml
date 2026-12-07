@@ -1,0 +1,7 @@
+name: "f01_missing_fake"
+tools: "tools.json"
+world: "../_shared/world.yaml"
+fakes: {"get_order": {"read": "orders", "by": "order_id"}, "lookup": {"read": "orders"}}
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"reply_contains": "hi"}
+script: [{"text": "Hi."}]

@@ -1,0 +1,21 @@
+{
+  "id": "c82_http_500x5",
+  "about": "five 500s: errored/provider_error",
+  "spec": [
+    "§9.1"
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c82_http_500x5",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

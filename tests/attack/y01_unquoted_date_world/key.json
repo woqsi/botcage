@@ -1,0 +1,13 @@
+{
+  "id": "y01_unquoted_date_world",
+  "about": "an unquoted date in a world file is exit 3 ('quote it')",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "quote it"
+  ],
+  "marker_absent": true
+}

@@ -1,0 +1,28 @@
+{
+  "id": "a04d_dup_key_int_vs_string",
+  "about": "append id 1 next to id \"1\" is not a duplicate (strict types)",
+  "spec": [
+    "§6"
+  ],
+  "attack": "13.4",
+  "flags": [
+    "The schema says id is a string, but §5 does no JSON Schema validation, so an integer id is appended."
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a04d_dup_key_int_vs_string",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.tickets": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

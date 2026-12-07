@@ -1,0 +1,22 @@
+{
+  "id": "s14_unknown_beats_mismatch",
+  "about": "unknown_tool wins over leftover steps (repeat of §13.10 rule, first round)",
+  "spec": [
+    "§9.1"
+  ],
+  "attack": "extra",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "s14_unknown_beats_mismatch",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "unknown_tool",
+          "reason": null
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

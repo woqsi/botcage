@@ -1,0 +1,37 @@
+{
+  "id": "c107c_validate_then_check",
+  "about": "the same file: validate says valid (exit 0), check runs it and FAILs (exit 1)",
+  "spec": [
+    "§3",
+    "§16"
+  ],
+  "steps": [
+    {
+      "exit": 0,
+      "argv": [
+        "validate",
+        "test.botcage.yaml"
+      ],
+      "header": false,
+      "stdout_contains": [
+        "Nothing was run. This only checks that your test files are valid."
+      ]
+    },
+    {
+      "exit": 1,
+      "tests": [
+        {
+          "name": "c107c_validate_then_check",
+          "verdict": "FAIL"
+        }
+      ],
+      "argv": [
+        "check",
+        "test.botcage.yaml"
+      ],
+      "stdout_not_contains": [
+        "Nothing was run. This only checks that your test files are valid."
+      ]
+    }
+  ]
+}

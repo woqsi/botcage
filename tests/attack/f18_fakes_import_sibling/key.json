@@ -1,0 +1,25 @@
+{
+  "id": "f18_fakes_import_sibling",
+  "about": "the test folder is on sys.path while the fakes module imports",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "f18_fakes_import_sibling",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:rekey": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

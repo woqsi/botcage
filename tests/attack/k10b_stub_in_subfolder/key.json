@@ -1,0 +1,26 @@
+{
+  "id": "k10b_stub_in_subfolder",
+  "about": "§15.4: a left-in stub in a fakes file in a subfolder; the traceback names that file",
+  "spec": [
+    "§7.1",
+    "§15.4"
+  ],
+  "attack": "extra",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "k10b_stub_in_subfolder",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "fake_crashed"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_regex": [
+    "my_fakes\\.py\\D{0,12}\\d+"
+  ]
+}

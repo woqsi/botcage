@@ -1,0 +1,11 @@
+{
+  "id": "x36_provider_bogus",
+  "about": "provider bogus",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

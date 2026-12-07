@@ -1,0 +1,11 @@
+{
+  "id": "x08c_order_old_key",
+  "about": "'order' (renamed calls_order in v2)",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

@@ -1,0 +1,35 @@
+{
+  "id": "c56_delete_missing_python",
+  "about": "world.delete on a missing key is a ToolError",
+  "spec": [
+    "§6.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c56_delete_missing_python",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.unchanged:orders": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "boom",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": true
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

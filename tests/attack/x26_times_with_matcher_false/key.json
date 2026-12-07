@@ -1,0 +1,11 @@
+{
+  "id": "x26_times_with_matcher_false",
+  "about": "{present: false} nested via times is still exit 3",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

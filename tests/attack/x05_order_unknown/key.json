@@ -1,0 +1,13 @@
+{
+  "id": "x05_order_unknown",
+  "about": "calls_in_order names a tool not in tools",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "issue_refnd"
+  ],
+  "marker_absent": true
+}

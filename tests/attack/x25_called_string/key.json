@@ -1,0 +1,14 @@
+{
+  "id": "x25_called_string",
+  "about": "called as a string, not a list",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§8.1 shows called as a list; a bare string is keyed exit 3 (strictest)."
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

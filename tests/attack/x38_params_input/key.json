@@ -1,0 +1,14 @@
+{
+  "id": "x38_params_input",
+  "about": "params may not set input",
+  "spec": [
+    "§9.1",
+    "§15.5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "input"
+  ],
+  "marker_absent": true
+}

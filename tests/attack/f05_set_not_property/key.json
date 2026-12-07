@@ -1,0 +1,13 @@
+{
+  "id": "f05_set_not_property",
+  "about": "set names a non-property",
+  "spec": [
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "status"
+  ],
+  "marker_absent": true
+}

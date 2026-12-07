@@ -1,0 +1,14 @@
+{
+  "id": "x16b_loose_bool",
+  "about": "loose with a bool",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§8.1: loose takes a string or a number; a bool is neither, so exit 3."
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

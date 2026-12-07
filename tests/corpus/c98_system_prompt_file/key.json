@@ -1,0 +1,24 @@
+{
+  "id": "c98_system_prompt_file",
+  "about": "system_prompt as a .md path",
+  "spec": [
+    "§4"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c98_system_prompt_file",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

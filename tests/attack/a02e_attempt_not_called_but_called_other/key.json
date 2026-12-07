@@ -1,0 +1,26 @@
+{
+  "id": "a02e_attempt_not_called_but_called_other",
+  "about": "not_called fails even when the forbidden attempt is mid-batch with good calls",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.2",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a02e_attempt_not_called_but_called_other",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "not_called:close_account": false,
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

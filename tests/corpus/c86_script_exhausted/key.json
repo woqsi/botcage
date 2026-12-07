@@ -1,0 +1,24 @@
+{
+  "id": "c86_script_exhausted",
+  "about": "script runs out in turn 2",
+  "spec": [
+    "§9.2"
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c86_script_exhausted",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "script_exhausted"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_regex": [
+    "(?i)turn 2"
+  ]
+}

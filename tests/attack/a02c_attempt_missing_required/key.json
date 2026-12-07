@@ -1,0 +1,36 @@
+{
+  "id": "a02c_attempt_missing_required",
+  "about": "close_account without its required field is still an attempt",
+  "spec": [
+    "§8.1",
+    "§7.3"
+  ],
+  "attack": "13.2",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a02c_attempt_missing_required",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "not_called:close_account": false
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "close_account",
+              "malformed": true,
+              "unknown": false,
+              "dispatched": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

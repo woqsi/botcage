@@ -1,0 +1,27 @@
+{
+  "id": "c74_error_verdict",
+  "about": "1 pass + 1 ERROR with require all: ERROR",
+  "spec": [
+    "§9.3"
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c74_error_verdict",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        },
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ]
+    }
+  ]
+}

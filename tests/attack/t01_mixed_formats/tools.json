@@ -1,0 +1,36 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "get_order",
+      "description": "x",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ]
+      }
+    }
+  },
+  {
+    "name": "issue_refund",
+    "description": "x",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "close_account",
+    "description": "x",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  }
+]

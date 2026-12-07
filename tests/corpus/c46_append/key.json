@@ -1,0 +1,25 @@
+{
+  "id": "c46_append",
+  "about": "append takes all arguments and a generated key",
+  "spec": [
+    "§7",
+    "§6.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c46_append",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.tickets": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

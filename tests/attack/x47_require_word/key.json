@@ -1,0 +1,11 @@
+{
+  "id": "x47_require_word",
+  "about": "require: most",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

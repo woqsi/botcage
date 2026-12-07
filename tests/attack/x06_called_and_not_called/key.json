@@ -1,0 +1,13 @@
+{
+  "id": "x06_called_and_not_called",
+  "about": "a tool in both called and not_called",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "get_order"
+  ],
+  "marker_absent": true
+}

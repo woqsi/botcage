@@ -1,0 +1,37 @@
+{
+  "id": "a11f_empty_with_required",
+  "about": "\"\" parses as {} and then fails required",
+  "spec": [
+    "§7.3",
+    "§8.1"
+  ],
+  "attack": "13.11",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a11f_empty_with_required",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": false,
+            "world.refunds": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "issue_refund",
+              "malformed": true,
+              "unknown": false,
+              "dispatched": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "s13_http_error_then_exhausted",
+  "about": "a retry that runs out of script is script_exhausted",
+  "spec": [
+    "§9.2"
+  ],
+  "attack": "extra",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "s13_http_error_then_exhausted",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "script_exhausted"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

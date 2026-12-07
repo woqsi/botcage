@@ -1,0 +1,66 @@
+{
+  "id": "c71_alternating_scripts",
+  "about": "script list per repeat: P F P F",
+  "spec": [
+    "§9.2",
+    "§9.3"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c71_alternating_scripts",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          },
+          "index": 1
+        },
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": false
+          },
+          "index": 2
+        },
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          },
+          "index": 3
+        },
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": false
+          },
+          "index": 4
+        }
+      ],
+      "model_source": "scripted",
+      "pass_at_1": 0.5,
+      "pass_hat_k": {
+        "2": 0.16666666666666666,
+        "3": 0,
+        "4": 0
+      },
+      "pass_at_k": {
+        "1": 0.5,
+        "2": 0.8333333333333334,
+        "3": 1,
+        "4": 1
+      }
+    }
+  ],
+  "stdout_contains": [
+    "2 of 4 runs passed",
+    "k=2 0.17 · k=3 0.00 · k=4 0.00"
+  ]
+}

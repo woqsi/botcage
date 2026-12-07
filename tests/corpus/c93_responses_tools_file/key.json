@@ -1,0 +1,24 @@
+{
+  "id": "c93_responses_tools_file",
+  "about": "Responses-format tools file is accepted; provider defaults to openai_chat",
+  "spec": [
+    "§5"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c93_responses_tools_file",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

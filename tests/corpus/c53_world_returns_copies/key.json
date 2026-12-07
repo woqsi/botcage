@@ -1,0 +1,24 @@
+{
+  "id": "c53_world_returns_copies",
+  "about": "get and find return copies; mutating them changes nothing",
+  "spec": [
+    "§6.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c53_world_returns_copies",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.unchanged:orders": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

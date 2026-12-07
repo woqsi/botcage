@@ -1,0 +1,31 @@
+name: "x32_no_fakes"
+tools: "../_shared/tools_core.json"
+world: "../_shared/world.yaml"
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"called": ["issue_refund"]}
+script: [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ]

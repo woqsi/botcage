@@ -1,0 +1,25 @@
+{
+  "id": "y10_octal_is_int",
+  "about": "YAML 1.2: 0o17 is 15 and 017 is 17",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "y10_octal_is_int",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

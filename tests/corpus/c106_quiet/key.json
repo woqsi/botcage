@@ -1,0 +1,22 @@
+{
+  "id": "c106_quiet",
+  "about": "--quiet prints the header and one line per test",
+  "spec": [
+    "§3",
+    "§10",
+    "§15.5"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c106_quiet",
+      "verdict": "PASS"
+    }
+  ],
+  "argv": [
+    "check",
+    "test.botcage.yaml",
+    "--quiet"
+  ],
+  "stdout_lines": 2
+}

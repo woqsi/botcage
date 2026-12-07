@@ -1,0 +1,28 @@
+{
+  "id": "a01a_http5_not_called",
+  "about": "five 500s: not_called must not pass; ERROR",
+  "spec": [
+    "§8",
+    "§9.1"
+  ],
+  "attack": "13.1",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "a01a_http5_not_called",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "junit": {
+    "testcases": 1,
+    "errors": 1,
+    "failures": 0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "x48_tags_not_strings",
+  "about": "tags [1]",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

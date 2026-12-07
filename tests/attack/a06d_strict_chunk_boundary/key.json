@@ -1,0 +1,25 @@
+{
+  "id": "a06d_strict_chunk_boundary",
+  "about": "strict: an item can't move across a batch boundary",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.6",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a06d_strict_chunk_boundary",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

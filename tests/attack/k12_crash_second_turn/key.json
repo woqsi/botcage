@@ -1,0 +1,24 @@
+{
+  "id": "k12_crash_second_turn",
+  "about": "a crash in turn 2 still ends the run errored",
+  "spec": [
+    "§7.1",
+    "§6.1"
+  ],
+  "attack": "extra",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "k12_crash_second_turn",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "fake_crashed"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": []
+}

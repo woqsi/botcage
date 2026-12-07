@@ -1,0 +1,51 @@
+[
+  {
+    "type": "custom",
+    "name": "get_order",
+    "description": "x",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id"
+      ]
+    }
+  },
+  {
+    "type": "custom",
+    "name": "issue_refund",
+    "description": "x",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "order_id",
+        "amount"
+      ]
+    }
+  },
+  {
+    "type": "custom",
+    "name": "close_account",
+    "description": "x",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+]

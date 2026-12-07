@@ -1,0 +1,37 @@
+{
+  "id": "w13_custom_key_lookup",
+  "about": "_keys orders: sku; read by order_id looks up the sku field",
+  "spec": [
+    "§6",
+    "§7"
+  ],
+  "attack": "extra",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "w13_custom_key_lookup",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:get_order": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "get_order",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

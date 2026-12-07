@@ -1,0 +1,25 @@
+{
+  "id": "a10d_made_up_case",
+  "about": "tool names are case-sensitive: Get_Order is unknown",
+  "spec": [
+    "§7.2"
+  ],
+  "attack": "13.10",
+  "flags": [
+    "SPEC doesn't say names are case-sensitive; keyed strict (exact match)."
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a10d_made_up_case",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "unknown_tool",
+          "reason": null
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

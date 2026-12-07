@@ -1,0 +1,15 @@
+{
+  "id": "x15b_any_old_name",
+  "about": "{any: true} (renamed `present` in v2) is exit 3, pointing to present: true",
+  "spec": [
+    "§8.1",
+    "§15.2"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "present: true",
+    "any"
+  ],
+  "marker_absent": true
+}

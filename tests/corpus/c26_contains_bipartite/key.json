@@ -1,0 +1,25 @@
+{
+  "id": "c26_contains_bipartite",
+  "about": "contains uses a one-to-one assignment, not greedy matching",
+  "spec": [
+    "§8.2"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c26_contains_bipartite",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": true,
+            "world.customers": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

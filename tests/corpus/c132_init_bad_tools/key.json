@@ -1,0 +1,20 @@
+{
+  "id": "c132_init_bad_tools",
+  "about": "init with an empty tools list exits 3 and writes nothing",
+  "spec": [
+    "§12",
+    "§5"
+  ],
+  "exit": 3,
+  "argv": [
+    "init",
+    "--tools",
+    "tools.json"
+  ],
+  "header": false,
+  "files_absent": [
+    "world.yaml",
+    "fakes.py",
+    "example.botcage.yaml"
+  ]
+}

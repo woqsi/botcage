@@ -1,0 +1,27 @@
+{
+  "id": "c24_extra_fields_hint",
+  "about": "exact fails only on extra fields: the report suggests contains",
+  "spec": [
+    "§8.2"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c24_extra_fields_hint",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.refunds": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "use contains: to check only some fields"
+  ]
+}

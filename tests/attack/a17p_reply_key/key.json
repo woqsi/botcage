@@ -1,0 +1,13 @@
+{
+  "id": "a17p_reply_key",
+  "about": "reply_contain",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "reply_contain"
+  ],
+  "marker_absent": true
+}

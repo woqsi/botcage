@@ -1,0 +1,13 @@
+{
+  "id": "a17o_tool_call_key",
+  "about": "script tool call with 'arguments'",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "arguments"
+  ],
+  "marker_absent": true
+}

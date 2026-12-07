@@ -1,0 +1,27 @@
+{
+  "id": "c23a_count_line_singular",
+  "about": "count line: 'expected 1 row, got 2'",
+  "spec": [
+    "§8.2"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c23a_count_line_singular",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.refunds": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "world.refunds: expected 1 row, got 2"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "c96_clock_default",
+  "about": "world.now defaults to 2026-01-01T00:00:00Z",
+  "spec": [
+    "§4",
+    "§6.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c96_clock_default",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.events": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

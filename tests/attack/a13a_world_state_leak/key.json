@@ -1,0 +1,31 @@
+{
+  "id": "a13a_world_state_leak",
+  "about": "repeat 2: run 2 doesn't see run 1's refund",
+  "spec": [
+    "§6"
+  ],
+  "attack": "13.13",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a13a_world_state_leak",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.refunds": true
+          }
+        },
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.refunds": true
+          }
+        }
+      ]
+    }
+  ]
+}

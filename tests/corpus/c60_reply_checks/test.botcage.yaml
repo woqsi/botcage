@@ -1,0 +1,23 @@
+name: "c60_reply_checks"
+tools: "../_shared/tools_core.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "issue_refund": {
+      "python": "../_shared/fakes.py:issue_refund"
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {
+    "reply_contains": "refund",
+    "reply_not_contains": "denied",
+    "reply_regex": "on its way\\.$",
+    "reply_not_regex": "(?i)sorry"
+  }
+script: [{"text": "Your REFUND is on its way."}]

@@ -1,0 +1,35 @@
+{
+  "id": "c41_read_where",
+  "about": "read where",
+  "spec": [
+    "§7"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c41_read_where",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:list_orders": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "list_orders",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

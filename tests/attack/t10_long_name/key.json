@@ -1,0 +1,11 @@
+{
+  "id": "t10_long_name",
+  "about": "a 65-character tool name",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

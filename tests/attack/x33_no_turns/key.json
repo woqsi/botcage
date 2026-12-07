@@ -1,0 +1,13 @@
+{
+  "id": "x33_no_turns",
+  "about": "turns missing",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "turns"
+  ],
+  "marker_absent": true
+}

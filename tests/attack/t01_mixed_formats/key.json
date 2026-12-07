@@ -1,0 +1,11 @@
+{
+  "id": "t01_mixed_formats",
+  "about": "Chat and Anthropic formats in one file",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

@@ -1,0 +1,22 @@
+{
+  "id": "c109_exit_precedence",
+  "about": "FAIL + ERROR in one run exits 2",
+  "spec": [
+    "§3"
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c109_e",
+      "verdict": "ERROR"
+    },
+    {
+      "name": "c109_f",
+      "verdict": "FAIL"
+    }
+  ],
+  "argv": [
+    "check",
+    "."
+  ]
+}

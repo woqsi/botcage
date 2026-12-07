@@ -1,0 +1,13 @@
+{
+  "id": "c32_unchanged_and_form",
+  "about": "a table both in a form and in unchanged: exit 3 (§15.5)",
+  "spec": [
+    "§8.2",
+    "§15.5"
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "orders"
+  ],
+  "marker_absent": true
+}

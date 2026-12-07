@@ -1,0 +1,24 @@
+{
+  "id": "c95b_whitespace_args",
+  "about": "whitespace-only arguments parse as {}",
+  "spec": [
+    "§7.3"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c95b_whitespace_args",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:ping": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

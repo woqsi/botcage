@@ -1,0 +1,11 @@
+{
+  "id": "t02_empty_list",
+  "about": "an empty tools list",
+  "spec": [
+    "§5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true
+}

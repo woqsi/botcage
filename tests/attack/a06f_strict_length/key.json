@@ -1,0 +1,25 @@
+{
+  "id": "a06f_strict_length",
+  "about": "strict: total lengths must be equal",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.6",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a06f_strict_length",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

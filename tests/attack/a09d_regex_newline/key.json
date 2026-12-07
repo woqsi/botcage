@@ -1,0 +1,25 @@
+{
+  "id": "a09d_regex_newline",
+  "about": "fullmatch: a trailing newline isn't matched by $-less pattern",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.9",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a09d_regex_newline",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "args[0]": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "k10_init_stub",
+  "about": "a left-in init stub is fake_crashed, with a traceback into the fake (§7.1)",
+  "spec": [
+    "§7.1",
+    "§15.4"
+  ],
+  "attack": "extra",
+  "flags": [
+    "§15.4: the plain message plus a traceback line at the stub's line in the fakes file; keyed as the file name followed closely by a line number."
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "k10_init_stub",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "fake_crashed"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "stdout_contains": [
+    "boom",
+    "fakes_crash.py"
+  ],
+  "stdout_regex": [
+    "fakes_crash\\.py\\D{0,12}\\d+"
+  ]
+}

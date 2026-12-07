@@ -1,0 +1,34 @@
+{
+  "id": "c110_nearest_only",
+  "about": "only the nearest botcage.yaml applies (the outer one would cap rounds at 1)",
+  "spec": [
+    "§4"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c110_nearest_only",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        },
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ]
+    }
+  ],
+  "argv": [
+    "check",
+    "sub/test.botcage.yaml"
+  ]
+}

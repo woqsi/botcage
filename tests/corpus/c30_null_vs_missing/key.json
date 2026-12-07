@@ -1,0 +1,25 @@
+{
+  "id": "c30_null_vs_missing",
+  "about": "null is not a missing key in contains",
+  "spec": [
+    "§6",
+    "§8.2"
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c30_null_vs_missing",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

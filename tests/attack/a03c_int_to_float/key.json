@@ -1,0 +1,26 @@
+{
+  "id": "a03c_int_to_float",
+  "about": "40 -> 40.0 passes unchanged (numeric equality)",
+  "spec": [
+    "§8.2",
+    "§6"
+  ],
+  "attack": "13.3",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a03c_int_to_float",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.unchanged:orders": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

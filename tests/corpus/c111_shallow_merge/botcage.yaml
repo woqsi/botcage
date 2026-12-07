@@ -1,0 +1,1 @@
+limits: {max_tool_rounds_per_turn: 1, max_calls_per_run: 50}

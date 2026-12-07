@@ -1,0 +1,26 @@
+{
+  "id": "a07a_repeated_read_in_order",
+  "about": "get_order twice: in_order passes, max_calls 1 fails",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.7",
+  "exit": 1,
+  "tests": [
+    {
+      "name": "a07a_repeated_read_in_order",
+      "verdict": "FAIL",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": true,
+            "max_calls:get_order": false
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

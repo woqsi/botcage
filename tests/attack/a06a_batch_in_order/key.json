@@ -1,0 +1,25 @@
+{
+  "id": "a06a_batch_in_order",
+  "about": "a batch in reverse order doesn't break in_order",
+  "spec": [
+    "§8.1"
+  ],
+  "attack": "13.6",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "a06a_batch_in_order",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "calls_in_order": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

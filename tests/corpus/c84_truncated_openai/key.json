@@ -1,0 +1,21 @@
+{
+  "id": "c84_truncated_openai",
+  "about": "finish_reason length: errored/truncated",
+  "spec": [
+    "§9.1"
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "c84_truncated_openai",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "truncated"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

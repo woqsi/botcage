@@ -1,0 +1,28 @@
+{
+  "id": "c106b_quiet_two_tests",
+  "about": "--quiet with two tests: the header plus one line per test",
+  "spec": [
+    "§3",
+    "§15.5"
+  ],
+  "flags": [
+    "§15.5 says 'exactly two lines per run: the header, and one summary line per test'; keyed as the header plus one line per test, so 3 lines for 2 tests."
+  ],
+  "exit": 1,
+  "tests": [
+    {
+      "name": "c106b_a",
+      "verdict": "PASS"
+    },
+    {
+      "name": "c106b_b",
+      "verdict": "FAIL"
+    }
+  ],
+  "argv": [
+    "check",
+    ".",
+    "--quiet"
+  ],
+  "stdout_lines": 3
+}

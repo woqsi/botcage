@@ -1,0 +1,11 @@
+name: y12_dup_key_nested_world
+tools: "../_shared/tools_core.json"
+fakes:
+  get_order: {read: orders, by: order_id}
+  issue_refund: {python: "../_shared/fakes.py:issue_refund"}
+  close_account: {error: "not allowed in tests"}
+turns:
+  - user: "Refund order 123."
+world: world.yaml
+expect: {reply_contains: hi}
+script: [{"text": "Hi."}]

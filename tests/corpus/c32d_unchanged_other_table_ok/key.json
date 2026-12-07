@@ -1,0 +1,26 @@
+{
+  "id": "c32d_unchanged_other_table_ok",
+  "about": "a form on one table and unchanged on another is fine",
+  "spec": [
+    "§8.2",
+    "§15.5"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c32d_unchanged_other_table_ok",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.orders": true,
+            "world.unchanged:customers": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

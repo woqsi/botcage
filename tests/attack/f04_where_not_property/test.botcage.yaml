@@ -1,0 +1,20 @@
+name: "f04_where_not_property"
+tools: "tools.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "where": [
+        "customer"
+      ]
+    },
+    "rekey": {
+      "error": "no"
+    },
+    "lookup": {
+      "read": "orders"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"reply_contains": "hi"}
+script: [{"text": "Hi."}]

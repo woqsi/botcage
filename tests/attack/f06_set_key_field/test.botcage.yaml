@@ -1,0 +1,22 @@
+name: "f06_set_key_field"
+tools: "tools.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "rekey": {
+      "update": "orders",
+      "by": "order_id",
+      "set": [
+        "id"
+      ]
+    },
+    "lookup": {
+      "read": "orders"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"reply_contains": "hi"}
+script: [{"text": "Hi."}]

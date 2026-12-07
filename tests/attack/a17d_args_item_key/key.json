@@ -1,0 +1,13 @@
+{
+  "id": "a17d_args_item_key",
+  "about": "args item key 'mach'",
+  "spec": [
+    "§4"
+  ],
+  "attack": "13.17",
+  "exit": 3,
+  "stderr_contains": [
+    "mach"
+  ],
+  "marker_absent": true
+}

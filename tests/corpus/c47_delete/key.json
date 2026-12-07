@@ -1,0 +1,44 @@
+{
+  "id": "c47_delete",
+  "about": "append then delete",
+  "spec": [
+    "§7"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c47_delete",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "world.tickets": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "create_ticket",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            },
+            {
+              "index": 2,
+              "batch": 2,
+              "name": "delete_ticket",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

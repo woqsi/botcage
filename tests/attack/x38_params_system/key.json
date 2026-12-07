@@ -1,0 +1,14 @@
+{
+  "id": "x38_params_system",
+  "about": "params may not set system",
+  "spec": [
+    "§9.1",
+    "§15.5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "system"
+  ],
+  "marker_absent": true
+}

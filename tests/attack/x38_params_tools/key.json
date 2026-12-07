@@ -1,0 +1,14 @@
+{
+  "id": "x38_params_tools",
+  "about": "params may not set tools",
+  "spec": [
+    "§9.1",
+    "§15.5"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "tools"
+  ],
+  "marker_absent": true
+}

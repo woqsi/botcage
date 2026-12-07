@@ -1,0 +1,36 @@
+{
+  "id": "c50_error_fake",
+  "about": "the error fake is a dispatched call with error: true",
+  "spec": [
+    "§7",
+    "§8.1"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "c50_error_fake",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:close_account": true
+          },
+          "attempts": [
+            {
+              "index": 1,
+              "batch": 1,
+              "name": "close_account",
+              "malformed": false,
+              "unknown": false,
+              "dispatched": true,
+              "error": true
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "x37_system_prompt_missing",
+  "about": "system_prompt .md path that doesn't exist",
+  "spec": [
+    "§4"
+  ],
+  "attack": "extra",
+  "exit": 3,
+  "stderr_contains": [
+    "missing.md"
+  ],
+  "marker_absent": true
+}
