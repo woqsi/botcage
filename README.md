@@ -134,7 +134,7 @@ def test_refund():
 
 `assert_called_once_with` would catch this one. But your mock's `get_order` still says `delivered` after the refund, so turn 2 runs against a world that can't exist.
 
-Both files are in [`examples/double_refund/`](examples/double_refund/). botcage's own CI runs both: the mock test passes, and botcage fails with the line above.
+Both files are in [`examples/double_refund/`](https://github.com/woqsi/botcage/tree/v0.1.1/examples/double_refund/). botcage's own CI runs both: the mock test passes, and botcage fails with the line above.
 
 > [!IMPORTANT]
 > **What this does not test**
