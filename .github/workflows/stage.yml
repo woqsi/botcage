@@ -1,0 +1,131 @@
+# Stage a release privately (woqsi/ops#113). Runs only in woqsi/botcage-staging, never in the public repo.
+# For one version of the staging manifest (branch "train"), it:
+#   1. checks the staged commit (tag staged/vX.Y.Z): one parent, code == the gated commit,
+#      .github == its base's, the version, and the notes (release-notes/vX.Y.Z.md on "train");
+#   2. runs CI on that exact commit (dispatches ci.yml on the tag) and waits for green;
+#   3. builds the wheel and sdist once, checks them, installs the wheel in a fresh venv;
+#   4. puts the notes and both files on a release on staged/vX.Y.Z in this private repo;
+#   5. prints the files' SHA-256 to pin in the manifest.
+# Nothing here can write to the public repo.
+name: Stage
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to stage, e.g. 0.3.0"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.repository == 'woqsi/botcage-staging'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    outputs:
+      package: ${{ steps.check.outputs.package }}
+    env:
+      VERSION: ${{ inputs.version }}
+      PYPI_INDEX: pypi
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Read the manifest and notes from branch train
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "REFUSED: version '$VERSION'" >&2; exit 1; }
+          git fetch --quiet origin train
+          mkdir -p /tmp/train
+          git show origin/train:release-train.json > /tmp/train/manifest.json
+          git show "origin/train:release-notes/v${VERSION}.md" > /tmp/train/notes.md || true
+      - name: Check the staged commit
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGING_TOKEN: ${{ github.token }}
+        run: python .github/scripts/release_train.py check-staged --manifest /tmp/train/manifest.json --version "$VERSION" --notes /tmp/train/notes.md
+      - name: CI on the exact staged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.check.outputs.commit }}
+        run: |
+          # Only the run this step starts counts: never an older run on the same commit (say, a flaky red one).
+          before=$(gh run list --workflow ci.yml --commit "$COMMIT" --limit 100 --json databaseId --jq '[.[].databaseId] | map(tostring) | join(" ")')
+          gh workflow run ci.yml --ref "staged/v${VERSION}"
+          id=""
+          for i in $(seq 1 30); do
+            for cand in $(gh run list --workflow ci.yml --commit "$COMMIT" --event workflow_dispatch --limit 20 --json databaseId --jq '.[].databaseId'); do
+              case " $before " in *" $cand "*) ;; *) id=$cand; break;; esac
+            done
+            [ -n "$id" ] && break
+            sleep 10
+          done
+          [ -n "$id" ] || { echo "REFUSED: CI run did not start" >&2; exit 1; }
+          gh run watch "$id" --exit-status --interval 30
+      - name: Build once from the staged commit
+        env:
+          COMMIT: ${{ steps.check.outputs.commit }}
+        run: |
+          git worktree add /tmp/src "$COMMIT"
+          python -m pip install --quiet build twine
+          python -m build /tmp/src --outdir dist
+          twine check --strict dist/*
+          test "$(ls dist | wc -l)" -eq 2
+      - name: Put the notes and files on the private release staged/vX.Y.Z
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PKG: ${{ steps.check.outputs.package }}
+        run: |
+          tag="staged/v${VERSION}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --title "${PKG} ${VERSION} (staged)" --notes-file /tmp/train/notes.md
+            for a in $(gh release view "$tag" --json assets --jq '.assets[].name'); do gh release delete-asset "$tag" "$a" --yes; done
+            gh release upload "$tag" dist/*
+          else
+            gh release create "$tag" dist/* --verify-tag --title "${PKG} ${VERSION} (staged)" --notes-file /tmp/train/notes.md --latest=false
+          fi
+          gh release view "$tag" --json body > /tmp/train/release.json
+          {
+            echo "### Staged ${PKG} ${VERSION}"
+            echo
+            echo "Pin these in release-train.json on branch train, then ask Akhil to approve the manifest:"
+            echo '```'
+            python .github/scripts/release_train.py hashes dist/*
+            python -c "import json,hashlib; print(hashlib.sha256(json.load(open('/tmp/train/release.json'))['body'].encode()).hexdigest() + '  notes')"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # The install check runs dependency code from PyPI, so it gets its own job that can only read.
+  install-check:
+    needs: stage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ inputs.version }}
+      PKG: ${{ needs.stage.outputs.package }}
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install the staged wheel in a fresh venv
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "staged/v${VERSION}" -R "$GITHUB_REPOSITORY" --dir dist --pattern '*.whl'
+          python -m venv /tmp/v
+          /tmp/v/bin/pip install --quiet dist/*.whl
+          /tmp/v/bin/${PKG} --version | tee /tmp/ver
+          grep -qF "$VERSION" /tmp/ver

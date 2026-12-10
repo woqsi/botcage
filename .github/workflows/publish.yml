@@ -1,0 +1,328 @@
+# Publish botcage to PyPI with Trusted Publishing (no PyPI token stored). PyPI lists this
+# repository, workflow "publish.yml" and environment "pypi" as the trusted publisher.
+#
+# Release train (woqsi/ops#113): everything is staged privately ahead; this workflow only makes it
+# public. Ahead of the day, in the private staging repo (woqsi/botcage-staging, see stage.yml): the
+# release commit (tag staged/vX.Y.Z, CI green on that exact commit), a release there with the final
+# notes and the wheel and sdist, and branch "train" with release-train.json pinning the commit and
+# the files' SHA-256. Akhil's go: the variables LAUNCH_D0 and RELEASE_TRAIN_MANIFEST_SHA256 (the
+# approved manifest's hash).
+#
+# On the day, from 18:45 IST, with no build and no tests: check everything again, then push main
+# (fast-forward) and the tag in one atomic push, upload exactly the staged files to PyPI, publish
+# the GitHub Release with the staged notes and files, move v0, and start public CI on main.
+# A preflight at 12:05 IST checks the day's release early. Any mismatch: red run, nothing public.
+# RELEASE_TRAIN_HOLD pauses it. Manual plan runs are dry by default.
+#
+# By hand: a GitHub release published by hand uploads only if the variable MANUAL_RELEASE equals
+# its tag, so one click on a release can never reach PyPI by itself.
+name: Publish
+
+on:
+  release:
+    types: [published]
+  schedule:
+    # Cron is UTC; IST = UTC+05:30.
+    - cron: "35 6 * * *"            # 12:05 IST preflight
+    - cron: "5-55/10 13-16 * * *"   # 18:35, 18:45, ... 22:25 IST; off the hour; each tick re-plans
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check only; make nothing public"
+        type: boolean
+        default: true
+      preflight:
+        description: "Check today's release as if its slot had come"
+        type: boolean
+        default: false
+      now:
+        description: "Dry runs only: pretend it is this time (ISO with offset)"
+        type: string
+        default: ""
+      d0:
+        description: "Dry runs only: pretend LAUNCH_D0 is this date"
+        type: string
+        default: ""
+      pretend_unpublished:
+        description: "Dry runs only: treat the entry as not yet published"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # Live train runs never overlap. GitHub keeps one waiting run per group and cancels an older
+  # waiting one; harmless for ticks (each re-plans). Hand-made releases and dry runs get their own
+  # groups, so a tick can't cancel them and they can't displace a tick.
+  group: ${{ github.event_name == 'release' && format('publish-{0}', github.ref) || (github.event_name == 'workflow_dispatch' && inputs.dry_run) && 'release-train-dry' || 'release-train' }}
+  cancel-in-progress: false
+
+env:
+  STAGING_REPO: woqsi/botcage-staging
+  # Fixed per repo when this file is made from its template: real tools only ever use PyPI, the
+  # sandbox only ever uses TestPyPI. No variable can switch it.
+  PYPI_INDEX: pypi
+  # Refusals in this public log say only that the run refused, never which version (run the planner
+  # locally for the reason). Manual dry runs still print everything.
+  RELEASE_TRAIN_QUIET: "1"
+
+jobs:
+  # ------------------------------------------------------------------ by hand
+  build:
+    if: >-
+      github.repository == 'woqsi/botcage' && github.event_name == 'release' &&
+      vars.MANUAL_RELEASE != '' && vars.MANUAL_RELEASE == github.event.release.tag_name
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Use the files attached to the release, or build the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir -p dist
+          gh release download "$TAG" --dir dist --pattern '*.whl' --pattern '*.tar.gz' || true
+          if [ -z "$(ls dist)" ]; then
+            python -m pip install build
+            python -m build
+          fi
+          ls -l dist
+      - run: python -m pip install twine && twine check --strict dist/*
+      - name: The tag's source and the files agree on the version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          src=$(git show "HEAD:src/botcage/__init__.py" | sed -nE 's/^__version__ = "([^"]+)"/\1/p')
+          test "v${src}" = "$TAG" || { echo "REFUSED: ${TAG} points at source version ${src}" >&2; exit 1; }
+          for f in dist/*; do
+            case "$(basename "$f")" in *"-${TAG#v}-"*|*"-${TAG#v}.tar.gz") ;; *) echo "REFUSED: $f is not ${TAG#v}" >&2; exit 1;; esac
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: dist
+          path: dist/
+
+  pypi:
+    if: github.repository == 'woqsi/botcage' && github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/botcage
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          repository-url: https://upload.pypi.org/legacy/
+
+  # ------------------------------------------------------------------ the scheduled step
+  plan:
+    if: github.repository == 'woqsi/botcage' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      action: ${{ steps.plan.outputs.action }}
+      version: ${{ steps.plan.outputs.version }}
+      commit: ${{ steps.plan.outputs.commit }}
+      tag: ${{ steps.plan.outputs.tag }}
+      need_push: ${{ steps.plan.outputs.need_push }}
+      need_tag: ${{ steps.plan.outputs.need_tag }}
+      need_pypi: ${{ steps.plan.outputs.need_pypi }}
+      need_release: ${{ steps.plan.outputs.need_release }}
+      move_tags: ${{ steps.plan.outputs.move_tags }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Read the manifest from staging (only once armed)
+        if: vars.LAUNCH_D0 != '' && vars.RELEASE_TRAIN_MANIFEST_SHA256 != ''
+        env:
+          GH_TOKEN: ${{ secrets.STAGING_TOKEN }}
+        run: |
+          mkdir -p /tmp/train
+          gh api -H "Accept: application/vnd.github.raw" "repos/${STAGING_REPO}/contents/release-train.json?ref=train" > /tmp/train/manifest.json
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGING_TOKEN: ${{ secrets.STAGING_TOKEN }}
+          LAUNCH_D0: ${{ vars.LAUNCH_D0 }}
+          RELEASE_TRAIN_MANIFEST_SHA256: ${{ vars.RELEASE_TRAIN_MANIFEST_SHA256 }}
+          RELEASE_TRAIN_HOLD: ${{ vars.RELEASE_TRAIN_HOLD }}
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          IN_PREFLIGHT: ${{ inputs.preflight }}
+          IN_NOW: ${{ inputs.now }}
+          IN_D0: ${{ inputs.d0 }}
+          IN_PRETEND: ${{ inputs.pretend_unpublished }}
+        run: |
+          args=()
+          if [ "$CRON" = "35 6 * * *" ] || [ "$IN_PREFLIGHT" = "true" ]; then args+=(--preflight); fi
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$DRY_RUN" != "false" ]; then
+            args+=(--dry-run)
+            if [ -n "$IN_NOW" ]; then args+=(--now "$IN_NOW"); fi
+            if [ -n "$IN_D0" ]; then args+=(--d0 "$IN_D0"); fi
+            if [ "$IN_PRETEND" = "true" ]; then args+=(--pretend-unpublished); fi
+          elif [ -n "$IN_NOW$IN_D0" ] || [ "$IN_PRETEND" = "true" ]; then
+            echo "REFUSED: now, d0 and pretend_unpublished are for dry runs only" >&2; exit 1
+          fi
+          if [ ! -s /tmp/train/manifest.json ]; then
+            echo "action=none" >> "$GITHUB_OUTPUT"
+            echo "Not armed: LAUNCH_D0 and RELEASE_TRAIN_MANIFEST_SHA256 must both be set" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python .github/scripts/release_train.py plan --manifest /tmp/train/manifest.json --versions-out /tmp/train/versions "${args[@]}"
+      - name: The staged files and notes match the manifest (every release checked)
+        if: steps.plan.outputs.action == 'release' || steps.plan.outputs.action == 'preflight-ok'
+        env:
+          STAGING_TOKEN: ${{ secrets.STAGING_TOKEN }}
+        run: |
+          # Versions come from a file: GitHub prints every step's env in the public log.
+          for v in $(cat /tmp/train/versions); do
+            python .github/scripts/release_train.py fetch-files --manifest /tmp/train/manifest.json --version "$v" \
+              --dist "/tmp/train/dist-$v" --notes-out "/tmp/train/notes-$v.md"
+          done
+
+  publish:
+    needs: plan
+    if: >-
+      github.repository == 'woqsi/botcage' && needs.plan.outputs.action == 'release' &&
+      github.ref == 'refs/heads/main' && vars.RELEASE_TRAIN_HOLD == '' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false))
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/botcage
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      PKG: botcage
+      VERSION: ${{ needs.plan.outputs.version }}
+      COMMIT: ${{ needs.plan.outputs.commit }}
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Read the manifest again; it must still be the approved one
+        env:
+          GH_TOKEN: ${{ secrets.STAGING_TOKEN }}
+          RELEASE_TRAIN_MANIFEST_SHA256: ${{ vars.RELEASE_TRAIN_MANIFEST_SHA256 }}
+        run: |
+          mkdir -p /tmp/train
+          gh api -H "Accept: application/vnd.github.raw" "repos/${STAGING_REPO}/contents/release-train.json?ref=train" > /tmp/train/manifest.json
+          python .github/scripts/release_train.py check-approved --manifest /tmp/train/manifest.json
+      - name: Bring in the staged commit and its files
+        env:
+          STAGING_TOKEN: ${{ secrets.STAGING_TOKEN }}
+        run: |
+          basic=$(printf 'x-access-token:%s' "$STAGING_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=" -c "http.extraheader=" \
+            -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${basic}" fetch --quiet --no-tags \
+            "https://github.com/${STAGING_REPO}.git" "+refs/tags/staged/${TAG}:refs/staging/staged/${TAG}"
+          if [ "$(git rev-parse "refs/staging/staged/${TAG}^{commit}")" != "$COMMIT" ]; then echo "REFUSED: staged tag moved" >&2; exit 1; fi
+          python .github/scripts/release_train.py fetch-files --manifest /tmp/train/manifest.json --version "$VERSION" \
+            --dist dist --notes-out /tmp/train/notes.md
+      - name: Push main (fast-forward) and the tag in one atomic push
+        if: needs.plan.outputs.need_push == 'true' || needs.plan.outputs.need_tag == 'true'
+        env:
+          NEED_PUSH: ${{ needs.plan.outputs.need_push }}
+          NEED_TAG: ${{ needs.plan.outputs.need_tag }}
+        run: |
+          git config user.name "Woq"
+          git config user.email "hello@woq.si"
+          refs=()
+          if [ "$NEED_PUSH" = "true" ]; then
+            git fetch --quiet origin main
+            git merge-base --is-ancestor origin/main "$COMMIT" || { echo "REFUSED: not a fast-forward" >&2; exit 1; }
+            refs+=("${COMMIT}:refs/heads/main")
+          fi
+          if [ "$NEED_TAG" = "true" ]; then
+            git tag -a "$TAG" -m "${PKG} ${VERSION}" "$COMMIT"
+            refs+=("refs/tags/${TAG}")
+          fi
+          git push --atomic origin "${refs[@]}"
+      - name: Upload exactly the staged files to PyPI (no rebuild)
+        if: needs.plan.outputs.need_pypi == 'true'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          repository-url: https://upload.pypi.org/legacy/
+          skip-existing: true
+      - name: Publish the GitHub Release with the staged notes and files
+        if: needs.plan.outputs.need_release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" dist/* --verify-tag --title "${PKG} ${VERSION}" --notes-file /tmp/train/notes.md --latest
+      - name: Move the Action's major tag forward (never backwards or sideways)
+        if: needs.plan.outputs.move_tags != ''
+        env:
+          MOVE_TAGS: ${{ needs.plan.outputs.move_tags }}
+        run: |
+          for t in $MOVE_TAGS; do
+            [ "$t" = "v0" ] || { echo "REFUSED: may only move v0, got $t" >&2; exit 1; }
+            cur=$(git ls-remote --tags origin "refs/tags/${t}^{}" | cut -f1)
+            [ -z "$cur" ] && cur=$(git ls-remote --tags origin "refs/tags/${t}" | cut -f1)
+            if [ -n "$cur" ]; then
+              if git merge-base --is-ancestor "$COMMIT" "$cur"; then echo "$t already at or past ${COMMIT}"; continue; fi
+              git merge-base --is-ancestor "$cur" "$COMMIT" || { echo "REFUSED: $t on $cur is not behind ${COMMIT}" >&2; exit 1; }
+            fi
+            git push --force origin "${COMMIT}:refs/tags/${t}"
+          done
+
+  # After publishing: separate jobs, so no third-party code ever runs next to the push token or
+  # PyPI's OIDC (QA, woqsi/ops#113).
+  public-ci:
+    needs: publish
+    if: github.repository == 'woqsi/botcage' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start public CI on the released commit (a token push starts no workflows)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref main -R "$GITHUB_REPOSITORY"
+
+  smoke:
+    needs: [plan, publish]
+    if: github.repository == 'woqsi/botcage' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      PKG: botcage
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: After the fact, install from the index in a fresh venv
+        env:
+          INDEX: https://pypi.org/simple/
+        run: |
+          python -m venv /tmp/smoke
+          for i in $(seq 1 30); do
+            if /tmp/smoke/bin/pip install --quiet --no-cache-dir --index-url "$INDEX" --extra-index-url https://pypi.org/simple/ "${PKG}==${VERSION}"; then
+              /tmp/smoke/bin/${PKG} --version | tee /tmp/ver
+              grep -qF "$VERSION" /tmp/ver && exit 0
+              echo "FAILED: installed ${PKG} does not report ${VERSION}" >&2; exit 1
+            fi
+            sleep 10
+          done
+          echo "FAILED: ${PKG}==${VERSION} not installable after 5 minutes" >&2; exit 1

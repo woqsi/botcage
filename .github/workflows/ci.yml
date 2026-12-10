@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The release train starts CI by hand: on the exact staged commit in the staging repo, and on
+  # main after a release (a push made by the workflow token starts no workflows).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -42,6 +45,14 @@ jobs:
           code=$?
           cat out.txt
           test "$code" = 1 && grep -qF "world.refunds: expected 1 row, got 2" out.txt
+      - name: botcage compare runs the README's upgrade example
+        # compare arrived in 0.2.0; this one ci.yml serves every release from 0.1.1 on.
+        if: hashFiles('examples/upgrade/refund.botcage.yaml') != ''
+        working-directory: examples/upgrade
+        run: |
+          botcage compare refund.botcage.yaml --model scripted:old.json --model scripted:new.json > out.txt
+          cat out.txt
+          grep -qF "likely real  refund broken order · world.credits rows added" out.txt
 
   action:
     runs-on: ubuntu-latest
@@ -54,3 +65,13 @@ jobs:
         with:
           args: check examples/double_refund/ --model-backend scripted
       - run: test "${{ steps.bc.outputs.exit-code }}" = 1
+
+  release-train:
+    # The release train's planner and its tests (they no longer run in the scheduled step).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest && python -m pytest -q .github/scripts
