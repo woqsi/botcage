@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- New command, `botcage compare`: runs the same tests on two models (`--model A --model B`) or two system prompts (`--prompt A.md --prompt B.md`), K times each, plus a second run of side A (the A/A). It reports what each side did differently to the fake world, the calls it made, its check results and its run outcomes.
+- Each difference is labelled `likely real` or `can't tell`, from an exact Fisher test with Holm correction within each test, with an estimate of the runs per side that would tell.
+- Model values can name a provider (`anthropic_messages:<id>`, `openai_chat:<id>`) or a scripted side (`scripted:<file>` or `scripted:<folder>`).
+- A cost plan before running, a running estimate, and a required `--max-cost-usd` for live sides.
+- Text, `--quiet`, `--json`, `--markdown` and `--transcripts` output. compare reports only and never exits 1.
+- 0.1's commands and output are unchanged, apart from the version number and `compare` in `--help`.
+
 ## 0.1.1
 
 Fixes from the first live run.

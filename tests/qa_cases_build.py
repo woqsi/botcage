@@ -509,6 +509,9 @@ def write_shared(suite_dir: Path) -> None:
     (sh / "world.yaml").write_text(WORLD_YAML, encoding="utf-8")
     (sh / "fakes.py").write_text(FAKES_PY, encoding="utf-8")
     (sh / "fakes_crash.py").write_text(FAKES_CRASH_PY, encoding="utf-8")
+    from qa_cases_compare import CMP_FAKES_PY, CMP_TOOLS_JSON  # 0.2 compare fixtures
+    dump("tools_cmp.json", CMP_TOOLS_JSON)
+    (sh / "fakes_cmp.py").write_text(CMP_FAKES_PY, encoding="utf-8")
 
 
 def write_all() -> int:
@@ -549,6 +552,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(TESTS))
     import qa_cases_attack  # noqa: F401
     import qa_cases_build as B  # the same module object the case files import
+    import qa_cases_compare  # noqa: F401  (0.2 compare cases)
     import qa_cases_corpus  # noqa: F401  (registers cases)
     n = B.write_all()
     by = {}

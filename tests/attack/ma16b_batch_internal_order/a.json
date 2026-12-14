@@ -1,0 +1,266 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "args": {
+            "order_id": "123",
+            "amount": 40
+          }
+        }
+      ]
+    },
+    {
+      "text": "Refunded."
+    }
+  ]
+]

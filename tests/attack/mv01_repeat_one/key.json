@@ -1,0 +1,21 @@
+{
+  "id": "mv01_repeat_one",
+  "about": "--repeat 1 is exit 3",
+  "spec": [
+    "§2"
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--model",
+    "scripted:b.json",
+    "--repeat",
+    "1"
+  ],
+  "header": false
+}

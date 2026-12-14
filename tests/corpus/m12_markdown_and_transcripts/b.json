@@ -1,0 +1,34 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "a|b"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "a|b"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ]
+]

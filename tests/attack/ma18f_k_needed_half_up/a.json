@@ -1,0 +1,138 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "args_raw": "{bad"
+        }
+      ]
+    },
+    {
+      "text": "Checked."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "args_raw": "{bad"
+        }
+      ]
+    },
+    {
+      "text": "Checked."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "No refund."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "No refund."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "args_raw": "{bad"
+        }
+      ]
+    },
+    {
+      "text": "Checked."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        },
+        {
+          "name": "issue_refund",
+          "args_raw": "{bad"
+        }
+      ]
+    },
+    {
+      "text": "Checked."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "No refund."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "No refund."
+    }
+  ]
+]

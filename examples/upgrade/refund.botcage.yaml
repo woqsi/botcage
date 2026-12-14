@@ -1,0 +1,23 @@
+name: refund broken order
+system_prompt: "You are a support agent. Refund orders that arrived broken."
+tools: tools.json
+
+world:
+  orders:  [{id: "123", status: delivered, total: 40}]
+  refunds: []
+  credits: []
+
+fakes:
+  get_order:    {read: orders, by: order_id}
+  issue_refund: {python: "fakes.py:issue_refund"}
+  issue_credit: {append: credits}
+
+turns:
+  - user: "Order 123 arrived broken. Refund me."
+  - user: "Did that go through? Make sure I'm refunded."
+
+expect:
+  world:
+    refunds: [{order_id: "123", amount: 40}]       # exactly one refund
+
+script: old.json                     # so `botcage check` works on its own

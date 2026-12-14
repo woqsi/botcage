@@ -1,0 +1,371 @@
+{
+  "id": "ma12_made_up_tool",
+  "about": "B calls a made-up tool in 10 of 10: outcome likely real, exit 2",
+  "spec": [
+    "§3",
+    "§7.12"
+  ],
+  "attack": "0.2-12",
+  "flags": [
+    "§10.1 strictest reading: runs[].features for this test also carry only outcome features ('no world, call, check or order features ... in the JSON')."
+  ],
+  "exit": 2,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--model",
+    "scripted:b.json",
+    "--repeat",
+    "10"
+  ],
+  "header": false,
+  "compare": {
+    "top": {
+      "axis": "model",
+      "aa": true,
+      "repeat": 10,
+      "sides": {
+        "A": "scripted:a.json",
+        "B": "scripted:b.json"
+      },
+      "partial": false,
+      "partial_reason": null,
+      "incomplete": true,
+      "planned_runs": 30,
+      "finished_runs": 30,
+      "skipped_runs": 0
+    },
+    "tests": [
+      {
+        "name": "ma12_made_up_tool",
+        "outcomes": {
+          "A": {
+            "completed": 10,
+            "unknown_tool": 0,
+            "turn_limit": 0,
+            "errored": 0,
+            "cost_cap": 0,
+            "skipped": 0
+          },
+          "B": {
+            "completed": 0,
+            "unknown_tool": 10,
+            "turn_limit": 0,
+            "errored": 0,
+            "cost_cap": 0,
+            "skipped": 0
+          },
+          "A_prime": {
+            "completed": 10,
+            "unknown_tool": 0,
+            "turn_limit": 0,
+            "errored": 0,
+            "cost_cap": 0,
+            "skipped": 0
+          }
+        },
+        "completed": {
+          "A": 10,
+          "B": 0,
+          "A_prime": 10
+        },
+        "features": [
+          {
+            "feature": "outcome: completed",
+            "kind": "outcome",
+            "a": 10,
+            "b": 0,
+            "a_prime": 10,
+            "n_a": 10,
+            "n_b": 10,
+            "n_a_prime": 10,
+            "label": "likely_real",
+            "k_needed": null,
+            "p_ab": 1.082508822446903e-05,
+            "p_ab_adjusted": 2.165017644893806e-05,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "outcome: unknown_tool",
+            "kind": "outcome",
+            "a": 0,
+            "b": 10,
+            "a_prime": 0,
+            "n_a": 10,
+            "n_b": 10,
+            "n_a_prime": 10,
+            "label": "likely_real",
+            "k_needed": null,
+            "p_ab": 1.082508822446903e-05,
+            "p_ab_adjusted": 2.165017644893806e-05,
+            "p_aa": 1.0
+          }
+        ],
+        "features_exact": true,
+        "runs": [
+          {
+            "side": "A",
+            "index": 1,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 2,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 3,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 4,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 5,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 6,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 7,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 8,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 9,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 10,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 1,
+            "outcome": "unknown_tool",
+            "features": [
+              "outcome: unknown_tool"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 2,
+            "outcome": "unknown_tool",
+            "features": [
+              "outcome: unknown_tool"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 3,
+            "outcome": "unknown_tool",
+            "features": [
+              "outcome: unknown_tool"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 4,
+            "outcome": "unknown_tool",
+            "features": [
+              "outcome: unknown_tool"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 5,
+            "outcome": "unknown_tool",
+            "features": [
+              "outcome: unknown_tool"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 6,
+            "outcome": "unknown_tool",
+            "features": [
+              "outcome: unknown_tool"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 7,
+            "outcome": "unknown_tool",
+            "features": [
+              "outcome: unknown_tool"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 8,
+            "outcome": "unknown_tool",
+            "features": [
+              "outcome: unknown_tool"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 9,
+            "outcome": "unknown_tool",
+            "features": [
+              "outcome: unknown_tool"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 10,
+            "outcome": "unknown_tool",
+            "features": [
+              "outcome: unknown_tool"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 11,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 12,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 13,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 14,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 15,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 16,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 17,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 18,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 19,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 20,
+            "outcome": "completed",
+            "features": [
+              "outcome: completed"
+            ]
+          }
+        ],
+        "compared": false
+      }
+    ]
+  },
+  "stdout_regex": [
+    "\\Abotcage \\S+ · compare · mode: prompt, app code not run\\n",
+    "2 differences (were|was) tested across 1 test \\(0 in the world\\); \"likely real\" is corrected within each test, not across tests\\.",
+    "No world difference was likely real\\. (\\d+) world differences? (were|was) can't tell\\.\\n[\\s\\S]*\\((\\1) in the world\\)"
+  ],
+  "stdout_contains": [
+    "These differences come from your fakes and tests, not your real systems. \"Same rate\" doesn't prove nothing changed.",
+    "No model was called. These results check your tests, not your bot.",
+    "A: scripted:a.json · B: scripted:b.json · K=10 · A/A on",
+    "likely real",
+    "likely real"
+  ],
+  "stderr_regex": [
+    "Plan: 1 test × 3 sides \\(A, B, A again\\) × 10 runs = 30 test runs, each a full conversation\\. No model is called\\."
+  ],
+  "stdout_regex_count": {
+    "(?m)^\\s*tokens\\b": 1
+  }
+}

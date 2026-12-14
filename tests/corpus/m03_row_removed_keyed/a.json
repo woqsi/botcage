@@ -1,0 +1,302 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ]
+]

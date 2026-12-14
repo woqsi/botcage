@@ -1,0 +1,19 @@
+{
+  "id": "mv04_mixed_axes",
+  "about": "--model with --prompt is exit 3",
+  "spec": [
+    "§2"
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--prompt",
+    "p.md"
+  ],
+  "header": false
+}

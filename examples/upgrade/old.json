@@ -1,0 +1,6 @@
+[
+  {"tool_calls": [{"name": "get_order", "args": {"order_id": "123"}}]},
+  {"tool_calls": [{"name": "issue_refund", "args": {"order_id": "123", "amount": 40}}]},
+  {"text": "Done. $40 is on its way back to you."},
+  {"text": "Yes, the refund went through."}
+]

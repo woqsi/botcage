@@ -308,6 +308,8 @@ def run_case(suite: str, case_dir: Path, tmp: Path) -> CaseOutcome:
         is_run = argv[0] == "check"  # SPEC §16: `check` runs the tests
         if step.get("outputs", is_run):
             argv = argv + ["--json", ctx["json"], "--junit", ctx["junit"]]
+        elif argv[0] == "compare" and step.get("outputs", True):  # 0.2 §6: compare has --json, no JUnit
+            argv = argv + ["--json", ctx["json"]]
         env = expand(step.get("env", {}), ctx)
         stub_spec = step.get("stub")
         if stub_spec:
@@ -335,7 +337,9 @@ def compare_step(step: dict, res: CliResult, ctx: dict, work: Path, tmp: Path,
     argv0 = step.get("argv", ["check"])[0]
     json_path, junit_path = Path(ctx["json"]), Path(ctx["junit"])
 
-    if exp_exit == 3 and argv0 == "check":
+    if res.exit == 1 and argv0 == "compare":
+        out.add("MISMATCH", where0, "compare exited 1; 0.2 §2 says it never does")
+    if exp_exit == 3 and argv0 in ("check", "compare"):
         for p in (json_path, junit_path):
             if p.exists():
                 out.add("MISMATCH", where0, f"exit-3 case wrote {p.name} (SPEC §3: no JSON or JUnit)")
@@ -372,6 +376,23 @@ def compare_step(step: dict, res: CliResult, ctx: dict, work: Path, tmp: Path,
         for name, blob in blobs.items():
             if s in blob:
                 out.add("MISMATCH", where0, f"{name} must not contain {s!r}")
+    for sub_, n_ in (step.get("stdout_count") or {}).items():
+        got_ = res.stdout.count(sub_)
+        if got_ != n_:
+            out.add("MISMATCH", where0, f"stdout has {sub_!r} {got_} times, key says {n_}")
+    for rx_, n_ in (step.get("stdout_regex_count") or {}).items():
+        got_ = len(re.findall(rx_, res.stdout))
+        if got_ != n_:
+            out.add("MISMATCH", where0, f"stdout matches /{rx_}/ {got_} times, key says {n_}\n{_short(res.stdout)}")
+    if argv0 == "compare":
+        texts = {"stdout": res.stdout, "stderr": res.stderr}
+        argv_ = step.get("argv", [])
+        if "--markdown" in argv_ and (work / argv_[argv_.index("--markdown") + 1]).exists():
+            md = work / argv_[argv_.index("--markdown") + 1]
+            texts[md.name] = md.read_text(encoding="utf-8", errors="replace")
+        for where_, text_ in texts.items():
+            for bad in compare_text_problems(text_):
+                out.add("MISMATCH", where0, f"{where_}: {bad}")
     if "stdout_lines" in step:
         n = len([ln for ln in res.stdout.splitlines() if ln.strip()])
         if n != step["stdout_lines"]:
@@ -418,6 +439,17 @@ def compare_step(step: dict, res: CliResult, ctx: dict, work: Path, tmp: Path,
                 compare_report(step, report, out, where0)
     if "junit" in step:
         compare_junit(step["junit"], junit_path, out, where0)
+    if "compare" in step:
+        if not json_path.exists():
+            out.add("FALSE_PASS" if exp_exit != 0 or step["compare"]["tests"] else "MISMATCH", where0,
+                    "compare wrote no --json report")
+        else:
+            try:
+                report = json.loads(json_path.read_text(encoding="utf-8"))
+            except ValueError as e:
+                out.add("MISMATCH", where0, f"--json is not valid JSON: {e}")
+            else:
+                compare_compare(step["compare"], report, out, where0)
 
 
 def compare_report(step: dict, report: dict, out: CaseOutcome, where0: str) -> None:
@@ -574,6 +606,137 @@ def derived_check_names(expect: dict) -> set[str]:
         if r in expect:
             names.add(r)
     return names
+
+
+# --------------------------------------------------------------------------- compare (0.2)
+
+CONFIDENCE = {"likely_real": 3, "cant_tell": 2, "cant_tell_aa_differs": 2, "cant_tell_no_aa": 2,
+              "cant_tell_too_few": 2, "same_rate": 1}
+FEATURE_GROUP = {"world_rows": 0, "world_row_added": 0, "world_row_removed": 0, "world_field": 0,
+                 "world_field_collapsed": 0, "world_unchanged": 0, "called": 1, "call_count": 1,
+                 "malformed": 2, "check": 3, "outcome": 4, "order": 5}
+
+
+def _label_kind(exp: str, act) -> str:
+    """A label more confident than the key, or one that hides a difference, is a false pass."""
+    if act == "likely_real" and exp != "likely_real":
+        return "FALSE_PASS"
+    if exp == "likely_real" and act != "likely_real":
+        return "FALSE_FAIL"
+    if act == "same_rate" and exp != "same_rate":
+        return "FALSE_PASS"
+    return "MISMATCH"
+
+
+PLURAL_BAD = [
+    re.compile(r"\b1 (world )?(tests|runs|sides|differences|rows|warnings)\b"),
+    re.compile(r"(?<![\d.$])\b(0|[2-9]|[1-9]\d+) (world )?(test|run|side|difference|row)\b(?! runs)"),
+]
+MONEY = re.compile(r"<?\$[\d.]+")
+
+
+def compare_text_problems(text: str) -> list[str]:
+    """0.2 §9.1/§10.4 plurals by count, and §10.3 money at 2 decimals or `<$0.01`, in compare's text."""
+    problems = []
+    for rx in PLURAL_BAD:
+        for m_ in rx.finditer(text):
+            problems.append(f"plural doesn't follow the count (§9.1, §10.4): {m_.group(0)!r}")
+    for m_ in MONEY.finditer(text):
+        tok = m_.group(0).rstrip(".")
+        if tok != "<$0.01" and not re.fullmatch(r"\$\d+\.\d{2}", tok):
+            problems.append(f"money not at 2 decimals or <$0.01 (§10.3): {tok!r}")
+    return problems
+
+
+def _norm_sigs(lst):
+    """Signatures compared as a multiset of (sorted features, count); order isn't specified."""
+    if not isinstance(lst, list):
+        return lst
+    return sorted((tuple(sorted(x.get("features") or [])), x.get("count")) for x in lst)
+
+
+def compare_compare(ck: dict, report: dict, out: CaseOutcome, where0: str) -> None:
+    if report.get("schema") != 1 or report.get("kind") != "compare":
+        out.add("MISMATCH", where0, f"compare JSON schema/kind is {report.get('schema')!r}/{report.get('kind')!r}")
+    for k, v in (ck.get("top") or {}).items():
+        if report.get(k) != v:
+            kind = "MISMATCH"
+            if k in ("partial", "incomplete") and v is True and not report.get(k):
+                kind = "FALSE_PASS"
+            out.add(kind, where0, f"compare JSON {k}={report.get(k)!r}, key says {v!r}")
+    tests = report.get("tests") or []
+    if ck.get("test_order"):
+        got = [t.get("name") for t in tests]
+        want = [t["name"] for t in ck["tests"]]
+        if got != want:
+            out.add("MISMATCH", where0, f"tests[] order {got}, key says {want} (sorted path order)")
+    by_name = {t.get("name"): t for t in tests}
+    for tk in ck["tests"]:
+        w = f"{where0} compare test {tk['name']!r}"
+        t = by_name.get(tk["name"])
+        if t is None:
+            out.add("FALSE_PASS" if tk.get("features") else "MISMATCH", w, "missing from the compare JSON")
+            continue
+        for fld in ("outcomes", "completed"):
+            if fld in tk and t.get(fld) != tk[fld]:
+                out.add("MISMATCH", w, f"{fld} {t.get(fld)!r}, key says {tk[fld]!r}")
+        feats = t.get("features") or []
+        actual = {f.get("feature"): f for f in feats}
+        if len(actual) != len(feats):
+            out.add("MISMATCH", w, "duplicate feature strings in features[]")
+        groups = [FEATURE_GROUP.get(f.get("kind"), 9) for f in feats]
+        if groups != sorted(groups):
+            out.add("MISMATCH", w, "features[] not in §6 kind order (world, calls, malformed, check, outcome, order)")
+        by_kind: dict[str, list] = {}
+        for f in feats:
+            by_kind.setdefault(f.get("kind"), []).append(f.get("feature"))
+        for kind, names in by_kind.items():
+            if names != sorted(names):
+                out.add("MISMATCH", w, f"features of kind {kind} not alphabetical")
+        for fk in tk.get("features", []):
+            name = fk["feature"]
+            f = actual.get(name)
+            if f is None:
+                lab = fk.get("label")
+                kind = "FALSE_PASS" if lab not in (None, "same_rate") else "MISMATCH"
+                out.add(kind, w, f"feature {name!r} ({lab}) is missing; have {sorted(actual)[:40]}")
+                continue
+            for fld, val in fk.items():
+                if fld == "feature":
+                    continue
+                got = f.get(fld, "<absent>")
+                if fld == "label":
+                    if got != val:
+                        out.add(_label_kind(val, got), w, f"{name!r} label {got!r}, key says {val!r}")
+                elif fld in ("p_ab", "p_ab_adjusted", "p_aa"):
+                    if not (isinstance(got, (int, float)) and not isinstance(got, bool)
+                            and math.isclose(got, val, rel_tol=1e-9, abs_tol=1e-15)):
+                        out.add("MISMATCH", w, f"{name!r} {fld}={got!r}, key says {val!r}")
+                elif got != val:
+                    out.add("MISMATCH", w, f"{name!r} {fld}={got!r}, key says {val!r}")
+        if tk.get("features_exact"):
+            extra = sorted(set(actual) - {fk["feature"] for fk in tk.get("features", [])})
+            if extra:
+                out.add("MISMATCH", w, f"unexpected features {extra[:20]}")
+        if "runs" in tk:
+            got_runs = {(r.get("side"), r.get("index")): r for r in (t.get("runs") or [])}
+            want_keys = {(r["side"], r["index"]) for r in tk["runs"]}
+            if set(got_runs) != want_keys:
+                out.add("MISMATCH", w, f"runs[] (side, index) {sorted(got_runs)[:12]}, key says {sorted(want_keys)[:12]}")
+            for rk in tk["runs"]:
+                r = got_runs.get((rk["side"], rk["index"]))
+                if r is None:
+                    continue
+                if r.get("outcome") != rk["outcome"]:
+                    out.add("MISMATCH", w, f"run {rk['side']}{rk['index']} outcome {r.get('outcome')!r}, key {rk['outcome']!r}")
+                if sorted(r.get("features") or []) != sorted(rk["features"]):
+                    out.add("MISMATCH", w, f"run {rk['side']}{rk['index']} features differ: "
+                                           f"got {sorted(r.get('features') or [])}, key {sorted(rk['features'])}")
+        if "signatures" in tk:
+            for side, want in tk["signatures"].items():
+                got = (t.get("signatures") or {}).get(side)
+                if _norm_sigs(got) != _norm_sigs(want):
+                    out.add("MISMATCH", w, f"signatures[{side}] {got!r}, key says {want!r}")
 
 
 def format_outcome(o: CaseOutcome) -> str:

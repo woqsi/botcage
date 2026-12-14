@@ -1,0 +1,152 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "delete_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Deleted."
+    }
+  ]
+]

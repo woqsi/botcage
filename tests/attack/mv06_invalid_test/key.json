@@ -1,0 +1,21 @@
+{
+  "id": "mv06_invalid_test",
+  "about": "an invalid test file is exit 3 and nothing runs",
+  "spec": [
+    "§2"
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "expect has no checks; add at least one"
+  ],
+  "marker_absent": true,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--model",
+    "scripted:b.json"
+  ],
+  "header": false
+}

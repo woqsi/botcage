@@ -1,0 +1,21 @@
+{
+  "id": "mv03_three_sides",
+  "about": "three --model values is exit 3",
+  "spec": [
+    "§2"
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--model",
+    "scripted:b.json",
+    "--model",
+    "scripted:a.json"
+  ],
+  "header": false
+}

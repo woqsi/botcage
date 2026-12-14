@@ -1,0 +1,23 @@
+{
+  "id": "ma11_prompt_on_scripted",
+  "about": "--prompt on a test with a script is exit 3 (attack 11)",
+  "spec": [
+    "§2",
+    "§7.11"
+  ],
+  "attack": "0.2-11",
+  "exit": 3,
+  "stderr_contains": [
+    "a prompt compare needs a live model: the scripted model ignores the system prompt."
+  ],
+  "marker_absent": true,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--prompt",
+    "p1.md",
+    "--prompt",
+    "p2.md"
+  ],
+  "header": false
+}

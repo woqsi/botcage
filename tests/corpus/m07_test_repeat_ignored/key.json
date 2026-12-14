@@ -1,0 +1,668 @@
+{
+  "id": "m07_test_repeat_ignored",
+  "about": "the test's own repeat and require are ignored by compare",
+  "spec": [
+    "§2"
+  ],
+  "exit": 0,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--model",
+    "scripted:b.json",
+    "--repeat",
+    "5"
+  ],
+  "header": false,
+  "compare": {
+    "top": {
+      "axis": "model",
+      "aa": true,
+      "repeat": 5,
+      "sides": {
+        "A": "scripted:a.json",
+        "B": "scripted:b.json"
+      },
+      "partial": false,
+      "partial_reason": null,
+      "incomplete": false,
+      "planned_runs": 15,
+      "finished_runs": 15,
+      "skipped_runs": 0
+    },
+    "tests": [
+      {
+        "name": "m07_test_repeat_ignored",
+        "outcomes": {
+          "A": {
+            "completed": 5,
+            "unknown_tool": 0,
+            "turn_limit": 0,
+            "errored": 0,
+            "cost_cap": 0,
+            "skipped": 0
+          },
+          "B": {
+            "completed": 5,
+            "unknown_tool": 0,
+            "turn_limit": 0,
+            "errored": 0,
+            "cost_cap": 0,
+            "skipped": 0
+          },
+          "A_prime": {
+            "completed": 5,
+            "unknown_tool": 0,
+            "turn_limit": 0,
+            "errored": 0,
+            "cost_cap": 0,
+            "skipped": 0
+          }
+        },
+        "completed": {
+          "A": 5,
+          "B": 5,
+          "A_prime": 5
+        },
+        "features": [
+          {
+            "feature": "world.customers: unchanged",
+            "kind": "world_unchanged",
+            "a": 5,
+            "b": 5,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.events: unchanged",
+            "kind": "world_unchanged",
+            "a": 5,
+            "b": 5,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.orders: unchanged",
+            "kind": "world_unchanged",
+            "a": 0,
+            "b": 5,
+            "a_prime": 0,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "cant_tell",
+            "k_needed": 6,
+            "p_ab": 0.007936507936507936,
+            "p_ab_adjusted": 0.07142857142857142,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+            "kind": "world_field",
+            "a": 5,
+            "b": 0,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "cant_tell",
+            "k_needed": 6,
+            "p_ab": 0.007936507936507936,
+            "p_ab_adjusted": 0.07142857142857142,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "world.products: unchanged",
+            "kind": "world_unchanged",
+            "a": 5,
+            "b": 5,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+            "kind": "world_row_added",
+            "a": 5,
+            "b": 0,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "cant_tell",
+            "k_needed": 6,
+            "p_ab": 0.007936507936507936,
+            "p_ab_adjusted": 0.07142857142857142,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "world.refunds: +1 row",
+            "kind": "world_rows",
+            "a": 5,
+            "b": 0,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "cant_tell",
+            "k_needed": 6,
+            "p_ab": 0.007936507936507936,
+            "p_ab_adjusted": 0.07142857142857142,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "world.refunds: unchanged",
+            "kind": "world_unchanged",
+            "a": 0,
+            "b": 5,
+            "a_prime": 0,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "cant_tell",
+            "k_needed": 6,
+            "p_ab": 0.007936507936507936,
+            "p_ab_adjusted": 0.07142857142857142,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "world.tickets: unchanged",
+            "kind": "world_unchanged",
+            "a": 5,
+            "b": 5,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "called get_order",
+            "kind": "called",
+            "a": 5,
+            "b": 5,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "called get_order ×1",
+            "kind": "call_count",
+            "a": 5,
+            "b": 5,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "called issue_refund",
+            "kind": "called",
+            "a": 5,
+            "b": 0,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "cant_tell",
+            "k_needed": 6,
+            "p_ab": 0.007936507936507936,
+            "p_ab_adjusted": 0.07142857142857142,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "called issue_refund ×1",
+            "kind": "call_count",
+            "a": 5,
+            "b": 0,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "cant_tell",
+            "k_needed": 6,
+            "p_ab": 0.007936507936507936,
+            "p_ab_adjusted": 0.07142857142857142,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "check called:get_order: pass",
+            "kind": "check",
+            "a": 5,
+            "b": 5,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "outcome: completed",
+            "kind": "outcome",
+            "a": 5,
+            "b": 5,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "order: get_order",
+            "kind": "order",
+            "a": 0,
+            "b": 5,
+            "a_prime": 0,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "cant_tell",
+            "k_needed": 6,
+            "p_ab": 0.007936507936507936,
+            "p_ab_adjusted": 0.07142857142857142,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "order: get_order → issue_refund",
+            "kind": "order",
+            "a": 5,
+            "b": 0,
+            "a_prime": 5,
+            "n_a": 5,
+            "n_b": 5,
+            "n_a_prime": 5,
+            "label": "cant_tell",
+            "k_needed": 6,
+            "p_ab": 0.007936507936507936,
+            "p_ab_adjusted": 0.07142857142857142,
+            "p_aa": 1.0
+          }
+        ],
+        "features_exact": true,
+        "runs": [
+          {
+            "side": "A",
+            "index": 1,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "called issue_refund",
+              "called issue_refund ×1",
+              "check called:get_order: pass",
+              "order: get_order → issue_refund",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 2,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "called issue_refund",
+              "called issue_refund ×1",
+              "check called:get_order: pass",
+              "order: get_order → issue_refund",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 3,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "called issue_refund",
+              "called issue_refund ×1",
+              "check called:get_order: pass",
+              "order: get_order → issue_refund",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 4,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "called issue_refund",
+              "called issue_refund ×1",
+              "check called:get_order: pass",
+              "order: get_order → issue_refund",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 5,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "called issue_refund",
+              "called issue_refund ×1",
+              "check called:get_order: pass",
+              "order: get_order → issue_refund",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 1,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "check called:get_order: pass",
+              "order: get_order",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: unchanged",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 2,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "check called:get_order: pass",
+              "order: get_order",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: unchanged",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 3,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "check called:get_order: pass",
+              "order: get_order",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: unchanged",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 4,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "check called:get_order: pass",
+              "order: get_order",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: unchanged",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 5,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "check called:get_order: pass",
+              "order: get_order",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: unchanged",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 6,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "called issue_refund",
+              "called issue_refund ×1",
+              "check called:get_order: pass",
+              "order: get_order → issue_refund",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 7,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "called issue_refund",
+              "called issue_refund ×1",
+              "check called:get_order: pass",
+              "order: get_order → issue_refund",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 8,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "called issue_refund",
+              "called issue_refund ×1",
+              "check called:get_order: pass",
+              "order: get_order → issue_refund",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 9,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "called issue_refund",
+              "called issue_refund ×1",
+              "check called:get_order: pass",
+              "order: get_order → issue_refund",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 10,
+            "outcome": "completed",
+            "features": [
+              "called get_order",
+              "called get_order ×1",
+              "called issue_refund",
+              "called issue_refund ×1",
+              "check called:get_order: pass",
+              "order: get_order → issue_refund",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          }
+        ],
+        "signatures": {
+          "A": [
+            {
+              "features": [
+                "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 5
+            }
+          ],
+          "B": [
+            {
+              "features": [],
+              "count": 5
+            }
+          ],
+          "A_prime": [
+            {
+              "features": [
+                "world.orders[\"123\"].status: \"delivered\" → \"refunded\"",
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 5
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "stdout_regex": [
+    "\\Abotcage \\S+ · compare · mode: prompt, app code not run\\n",
+    "9 differences (were|was) tested across 1 test \\(3 in the world\\); \"likely real\" is corrected within each test, not across tests\\.",
+    "No world difference was likely real\\. (\\d+) world differences? (were|was) can't tell\\.\\n[\\s\\S]*\\((\\1) in the world\\)"
+  ],
+  "stdout_contains": [
+    "These differences come from your fakes and tests, not your real systems. \"Same rate\" doesn't prove nothing changed.",
+    "No model was called. These results check your tests, not your bot.",
+    "A: scripted:a.json · B: scripted:b.json · K=5 · A/A on",
+    "if these rates hold, about 6 runs per side could tell (about 1.2× this compare)",
+    "can't tell",
+    "if these rates hold, about 6 runs per side could tell (about 1.2× this compare)",
+    "can't tell",
+    "if these rates hold, about 6 runs per side could tell (about 1.2× this compare)",
+    "can't tell",
+    "if these rates hold, about 6 runs per side could tell (about 1.2× this compare)",
+    "if these rates hold, about 6 runs per side could tell (about 1.2× this compare)",
+    "can't tell",
+    "if these rates hold, about 6 runs per side could tell (about 1.2× this compare)",
+    "can't tell",
+    "if these rates hold, about 6 runs per side could tell (about 1.2× this compare)",
+    "can't tell",
+    "if these rates hold, about 6 runs per side could tell (about 1.2× this compare)",
+    "can't tell",
+    "if these rates hold, about 6 runs per side could tell (about 1.2× this compare)"
+  ],
+  "stderr_regex": [
+    "Plan: 1 test × 3 sides \\(A, B, A again\\) × 5 runs = 15 test runs, each a full conversation\\. No model is called\\."
+  ],
+  "stdout_regex_count": {
+    "(?m)^\\s*tokens\\b": 1
+  }
+}

@@ -261,7 +261,8 @@ def test_generated_files_match_generator(tmp_path):
     src = TESTS_DIR
     work = tmp_path / "tests"
     work.mkdir()
-    for f in ("qa_cases_build.py", "qa_cases_corpus.py", "qa_cases_attack.py"):
+    for f in ("qa_cases_build.py", "qa_cases_corpus.py", "qa_cases_attack.py", "qa_cases_compare.py",
+              "qa_compare_oracle.py"):
         shutil.copy(src / f, work / f)
     p = subprocess.run([sys.executable, str(work / "qa_cases_build.py")], capture_output=True, text=True)
     assert p.returncode == 0, p.stderr

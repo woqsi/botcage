@@ -21,8 +21,8 @@ class _Parser(argparse.ArgumentParser):
         if message.startswith("argument "):
             # a bad option value: one line, no usage block (e.g. "botcage: --repeat must be 1 or more.")
             opt, _, why = message[len("argument "):].partition(": ")
-            if why == "must be 1 or more":
-                self.exit(EXIT_USAGE, f"botcage: {opt.split('/')[0]} must be 1 or more.\n")
+            if why in ("must be 1 or more", _TWO):
+                self.exit(EXIT_USAGE, f"botcage: {opt.split('/')[0]} {why}.\n")
             self.exit(EXIT_USAGE, f"botcage: {opt.split('/')[0]}: {why}\n")
         self.print_usage(sys.stderr)
         self.exit(EXIT_USAGE, f"{self.prog}: error: {message}\n")
@@ -35,6 +35,19 @@ def _positive_int(s: str) -> int:
         raise argparse.ArgumentTypeError("must be 1 or more") from None
     if v < 1:
         raise argparse.ArgumentTypeError("must be 1 or more")
+    return v
+
+
+_TWO = "must be 2 or more for compare; one run per side can't show a rate"
+
+
+def _two_or_more(s: str) -> int:
+    try:
+        v = int(s)
+    except ValueError:
+        raise argparse.ArgumentTypeError(_TWO) from None
+    if v < 2:
+        raise argparse.ArgumentTypeError(_TWO)
     return v
 
 
@@ -74,6 +87,26 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("validate", help="check that test files are valid; runs nothing",
                        description="Check that test files are valid. Nothing is run and no model is called.")
     c.add_argument("paths", nargs="+", metavar="PATH")
+
+    cp = sub.add_parser(
+        "compare", help="run the tests on two models or prompts and show what changed in the world",
+        description="Run the same tests on two sides (A and B) K times each, plus A again (the A/A), and label each "
+        "difference in the fake world. Reports only: it never fails a build on differences.")
+    cp.add_argument("paths", nargs="+", metavar="PATH", help="a test file, or a folder to search for *.botcage.yaml")
+    cp.add_argument("--model", action="append", default=[], metavar="MODEL",
+                    help="give twice: A, then B. A model id; or openai_chat:<id> / anthropic_messages:<id>; "
+                    "or scripted:<file|folder>")
+    cp.add_argument("--prompt", action="append", default=[], metavar="FILE",
+                    help="give twice: A, then B. A system prompt file; both sides use the test's live model")
+    cp.add_argument("--repeat", type=_two_or_more, default=10, metavar="K", help="runs per side (default 10, at least 2)")
+    cp.add_argument("--no-aa", action="store_true", help="don't run side A a second time (every difference is then "
+                    "can't tell)")
+    cp.add_argument("--max-cost-usd", type=_money, metavar="X",
+                    help="required when a side is live: stop starting live runs once the estimated cost reaches X")
+    cp.add_argument("--json", metavar="OUT.json", help="write the JSON report")
+    cp.add_argument("--markdown", metavar="OUT.md", help="write the report as Markdown")
+    cp.add_argument("--transcripts", metavar="DIR", help="write one transcript per run")
+    cp.add_argument("--quiet", action="store_true", help="print only the header, notices, one line per test and the ending")
 
     i = sub.add_parser("init", help="write a starter world, fakes and test from your tool schemas")
     i.add_argument("--tools", required=True, metavar="TOOLS.json", help="your tool schemas (OpenAI or Anthropic format)")
@@ -152,6 +185,42 @@ def cmd_validate(args) -> int:
     return 0
 
 
+def cmd_compare(args) -> int:
+    from botcage import compare as cm
+    from botcage import compare_report as cr
+
+    if args.model and args.prompt:
+        print("botcage: compare: use --model twice or --prompt twice, not both. To change both, run two compares: the "
+              "model first, then the prompt.", file=sys.stderr)
+        return EXIT_USAGE
+    if not args.model and not args.prompt:
+        print("botcage: compare: give the two sides: --model A --model B, or --prompt A.md --prompt B.md.", file=sys.stderr)
+        return EXIT_USAGE
+    axis = "model" if args.model else "prompt"
+    values = args.model or args.prompt
+    if len(values) == 1:
+        print(f"botcage: compare: --{axis} needs two values, A then B; got 1.", file=sys.stderr)
+        return EXIT_USAGE
+    if len(values) > 2:
+        print(f"botcage: compare: --{axis} takes exactly two values, A then B; got {len(values)}.", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        cmp = cm.build(args.paths, axis, values, args.repeat, not args.no_aa, args.max_cost_usd)
+    except cm._Many as e:
+        _print_errors(e.errors)
+        return EXIT_USAGE
+    print(cm.plan_line(cmp), file=sys.stderr)
+    cm.run_compare(cmp)
+    print_safe(cr.text_report(cmp, quiet=args.quiet))
+    if args.json:
+        cr.write_json(cmp, args.json)
+    if args.markdown:
+        cr.write_markdown(cmp, args.markdown)
+    if args.transcripts:
+        cr.write_transcripts(cmp, args.transcripts)
+    return cm.exit_code(cmp)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     argv = sys.argv[1:] if argv is None else argv
@@ -167,6 +236,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_check(args)
         if args.command == "validate":
             return cmd_validate(args)
+        if args.command == "compare":
+            return cmd_compare(args)
         if args.command == "init":
             from botcage.init_cmd import cmd_init
 

@@ -1,0 +1,19 @@
+{
+  "id": "mv05_missing_script",
+  "about": "a scripted:<file> that doesn't exist is exit 3",
+  "spec": [
+    "§2"
+  ],
+  "exit": 3,
+  "stderr_contains": [],
+  "marker_absent": true,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:nope.json",
+    "--model",
+    "scripted:b.json"
+  ],
+  "header": false
+}

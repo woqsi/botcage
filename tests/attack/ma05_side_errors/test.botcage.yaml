@@ -1,0 +1,38 @@
+name: "ma05_side_errors"
+tools: "../_shared/tools_cmp.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "issue_refund": {
+      "python": "../_shared/fakes_cmp.py:issue_refund"
+    },
+    "cancel_order": {
+      "update": "orders",
+      "by": "order_id",
+      "const": {
+        "status": "cancelled"
+      }
+    },
+    "delete_order": {
+      "delete": "orders",
+      "by": "order_id"
+    },
+    "set_note": {
+      "update": "orders",
+      "by": "order_id",
+      "set": [
+        "note"
+      ]
+    },
+    "set_zip": {
+      "python": "../_shared/fakes_cmp.py:set_zip"
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"called": ["get_order"]}

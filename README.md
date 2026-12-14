@@ -55,7 +55,7 @@ def issue_refund(world, order_id, amount):
 
 ```console
 $ uvx botcage check double_refund.botcage.yaml
-botcage 0.1.1 · mode: prompt, app code not run
+botcage 0.2.0 · mode: prompt, app code not run
 
 FAIL  double refund
       model: scripted (not called)
@@ -134,7 +134,7 @@ def test_refund():
 
 `assert_called_once_with` would catch this one. But your mock's `get_order` still says `delivered` after the refund, so turn 2 runs against a world that can't exist.
 
-Both files are in [`examples/double_refund/`](https://github.com/woqsi/botcage/tree/v0.1.1/examples/double_refund/). botcage's own CI runs both: the mock test passes, and botcage fails with the line above.
+Both files are in [`examples/double_refund/`](https://github.com/woqsi/botcage/tree/v0.2.0/examples/double_refund/). botcage's own CI runs both: the mock test passes, and botcage fails with the line above.
 
 > [!IMPORTANT]
 > **What this does not test**
@@ -193,6 +193,52 @@ A scripted run checks your tests and fakes, not your model. The report says so.
 
 **botcage** is for when you want the bot's tool calls and their effects checked in CI with no adapter: a built-in world, exact checks on what changed, and pass^k over repeats.
 
+### Upgrading models?
+
+`botcage compare` runs the same tests on your current model and the new one, 10 times each. It also runs your current model a second time, to show how much it varies on its own. Then it shows what each side did differently **to the world**, and labels each difference `likely real` or `can't tell`.
+
+Try it free with two scripted "models" in [`examples/upgrade/`](https://github.com/woqsi/botcage/tree/v0.2.0/examples/upgrade/):
+- `old.json` refunds the broken order once.
+- `new.json` also gives $10 store credit every time, and refunds twice in 4 of its 10 runs.
+
+```console
+$ cd examples/upgrade
+$ botcage compare refund.botcage.yaml --model scripted:old.json --model scripted:new.json
+Plan: 1 test × 3 sides (A, B, A again) × 10 runs = 30 test runs, each a full conversation. No model is called.
+botcage 0.2.0 · compare · mode: prompt, app code not run
+A: scripted:old.json · B: scripted:new.json · K=10 · A/A on
+
+Summary
+  likely real  refund broken order · world.credits rows added
+               scripted:old.json 0/10 · scripted:new.json +1 in 10/10 · scripted:old.json again 0/10
+  likely real  refund broken order · world.credits: + {"amount":10,"order_id":"123"}
+               scripted:old.json 0/10 · scripted:new.json 10/10 · scripted:old.json again 0/10
+  can't tell   refund broken order · world.refunds rows added
+               scripted:old.json +1 in 10/10 · scripted:new.json +1 in 6/10, +2 in 4/10 · scripted:old.json again +1 in 10/10
+               if these rates hold, about 19 runs per side could tell (about 1.9× this compare)
+
+13 differences were tested across 1 test (4 in the world); "likely real" is corrected within each test, not across tests.
+
+… then, per test: outcomes, checks, world differences, call changes and each side's world signatures; then tokens per side
+
+These differences come from your fakes and tests, not your real systems. "Same rate" doesn't prove nothing changed.
+No model was called. These results check your tests, not your bot.
+```
+
+**The store credit is likely real:** 10 of 10 runs against 0 of 10. **The double refund, in 4 of 10 runs, is too rare to call at 10 runs per side.** botcage says so, and says how many runs might settle it.
+
+- **It reports and never fails a build.** Exit 0 means the report is complete. Exit 2 means it's partial: the cost cap was hit, or a side couldn't run. There's no exit 1.
+- **These differences come from your fakes and tests, not your real systems.** "Same rate" doesn't prove nothing changed.
+- **On your real models:**
+
+  ```bash
+  botcage compare tests/ --model <current model id> --model <new model id> --max-cost-usd 20
+  ```
+
+  With the second run of your current model on (the default), that's **3 × 10 × your tests** test runs: 10 tests is 300 runs, each a full conversation. `--max-cost-usd` is required. botcage prints the plan before it starts, then its running estimate after the first few runs.
+- **Another provider:** `--model anthropic_messages:<id>` or `--model openai_chat:<id>`. botcage converts the tool schemas. `params` go as they are, so remove any the other provider rejects.
+- **A prompt change:** `--prompt old.md --prompt new.md`, on a live model; the scripted model ignores the prompt. To change the model *and* the prompt, run two compares: the model first, then the prompt.
+
 ---
 
 ## Reference
@@ -206,10 +252,11 @@ A scripted run checks your tests and fakes, not your model. The report says so.
 - [Repeats and pass^k](#repeats-and-passk)
 - [Live runs: providers, keys and cost](#live-runs-providers-keys-and-cost)
 - [Command line](#command-line)
+- [compare](#compare)
 - [Reports](#reports)
 - [pytest](#pytest)
 - [GitHub Action](#github-action)
-- [Not in 0.1.0](#not-in-010)
+- [Not in 0.2.0](#not-in-020)
 
 ### Install
 
@@ -423,6 +470,37 @@ botcage init --tools TOOLS.json [--provider openai_chat|anthropic_messages] [--o
 | 2 | a test had an error (a limit, a crash, a provider error) |
 | 3 | a usage error or an invalid file; nothing ran |
 
+### compare
+
+```
+botcage compare PATH... (--model A --model B | --prompt A.md --prompt B.md)
+                [--repeat K] [--no-aa] [--max-cost-usd X]
+                [--json OUT.json] [--markdown OUT.md] [--transcripts DIR] [--quiet]
+```
+
+Runs every test on side A and side B, K times each (default 10), plus side A a second time ("A again", the A/A), interleaved run by run. Then it compares what each side did to the world, the calls it made, its check results and its run outcomes.
+
+| `--model` value | Meaning |
+|---|---|
+| `<id>` | a live model, on the test's provider. Any id works, colons included, such as fine-tuned ids |
+| `openai_chat:<id>` or `anthropic_messages:<id>` | a live model on that provider. botcage converts the tool schemas; `params` go as they are |
+| `scripted:<file>` | the scripted model, for one test. The file holds a list of steps, or a list of scripts (one per run) |
+| `scripted:<folder>` | for each test, the script in `<folder>/<test-slug>.json` |
+
+`--prompt A.md --prompt B.md` swaps the system prompt and keeps the test's live model; the scripted model ignores the prompt, so a prompt compare on a scripted test stops with exit 3. The test file's own `repeat` and `require` are ignored; its `limits`, `params`, `clock`, world, fakes and checks apply to both sides. Paths in `--model` and `--prompt` are relative to the current folder.
+
+**Labels.** Each difference gets an exact two-sided Fisher test between A and B, corrected with Holm within each test. It's `likely real` only if that corrected p is under 0.05 and A doesn't differ from A again. Otherwise it's `can't tell`, with the reason in brackets when there is one, and for a plain `can't tell` botcage estimates how many runs per side would tell, if the rates held. Equal rates read `same rate`, which isn't proof that nothing changed.
+
+**Cost.** A live side needs `--max-cost-usd` and `pricing`. The plan goes to stderr before anything runs, and a running estimate once every live side, A again included, has finished a run. Scripted runs never count against the cap.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | the report is complete |
+| 2 | the report is partial or incomplete: the cost cap was hit, a side couldn't run, or a test has fewer than 2 completed runs on a side |
+| 3 | a usage error or an invalid file; nothing ran |
+
+compare never exits 1: differences don't fail a build. `--json` writes every feature with its counts, p-values, label and runs needed, plus each run's features; `--markdown` writes the report as tables for a PR comment; `--transcripts` writes `<test-slug>.<A|B|Aprime>.<run>.json`.
+
 ### Reports
 
 - **Text**, on stdout. Its first line is always `botcage <version> · mode: prompt, app code not run`. When no test called a model, it ends with "No model was called".
@@ -448,7 +526,7 @@ Each `*.botcage.yaml` becomes a pytest test: FAIL is a failure, ERROR is an erro
 
 For live runs, pass the key with `env:` on the step, never in `args`.
 
-### Not in 0.1.0
+### Not in 0.2.0
 
 Running your app's own code (in-app mode), streaming, the OpenAI Responses API as a provider, recording real tool responses, serving the world over HTTP or MCP, LLM judges and simulated users.
 

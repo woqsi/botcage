@@ -964,7 +964,8 @@ LOCAL_OK = {"get_order": {"read": "orders", "by": "order_id"}, "rekey": {"error"
 
 def _fakes_doc(n, fakes, expect=None, script=None, tools="tools.json"):
     return {"name": n, "tools": tools, "world": "../_shared/world.yaml", "fakes": fakes,
-            "turns": [U1], "expect": expect or {"reply_contains": "hi"}, "script": script or [text("Hi.")]}
+            "turns": [U1], "expect": {"reply_contains": "hi"} if expect is None else expect,
+            "script": [text("Hi.")] if script is None else script}
 
 
 def _fake_bad(n, about, fakes, stderr=(), files=None, flags=None):
@@ -1032,7 +1033,7 @@ case(S, n, "the test folder is on sys.path while the fakes module imports", ["§
 
 def _crash(n, fn, about, stdout=(), script=None, flags=None):
     case(S, n, about, ["§7.1", "§6.1"], attack="extra",
-         doc=crash(n, fn, {"called": ["boom"]}, script or [calls(bm()), text("ok")]),
+         doc=crash(n, fn, {"called": ["boom"]}, [calls(bm()), text("ok")] if script is None else script),
          key=one(n, "ERROR", outcome="errored", reason="fake_crashed", stdout_contains=list(stdout)), flags=flags)
 
 

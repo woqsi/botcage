@@ -1,0 +1,162 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "x"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "x"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "x"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "x"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "x"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "x"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "x"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "x"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "x"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "set_note",
+          "args": {
+            "order_id": "123",
+            "note": "x"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Noted."
+    }
+  ]
+]

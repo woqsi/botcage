@@ -1,0 +1,23 @@
+{
+  "id": "ma20a_live_without_cap",
+  "about": "a live side with a scripted side and no --max-cost-usd is exit 3 (attack 20)",
+  "spec": [
+    "§2",
+    "§7.20"
+  ],
+  "attack": "0.2-20",
+  "exit": 3,
+  "stderr_contains": [
+    "--max-cost-usd"
+  ],
+  "marker_absent": true,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--model",
+    "gpt-stub"
+  ],
+  "header": false
+}

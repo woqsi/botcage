@@ -44,6 +44,8 @@ def run(case: Path, argv: list[str], env: dict | None = None, outputs: bool = Tr
     full = list(argv)
     if outputs and argv[0] == "check":
         full += ["--json", str(jpath), "--junit", str(out / "report.xml")]
+    elif outputs and argv[0] == "compare":  # 0.2 §6: compare writes --json, and has no JUnit
+        full += ["--json", str(jpath)]
     if transcripts:
         full += ["--transcripts", str(out / "transcripts")]
     res = run_cli(full, case, env)

@@ -1,0 +1,21 @@
+{
+  "id": "mv09_scripted_dir_missing",
+  "about": "scripted:<dir> missing <slug>.json for a test is exit 3, naming the test",
+  "spec": [
+    "§2"
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "mv09"
+  ],
+  "marker_absent": true,
+  "argv": [
+    "compare",
+    ".",
+    "--model",
+    "scripted:sa",
+    "--model",
+    "scripted:sb"
+  ],
+  "header": false
+}

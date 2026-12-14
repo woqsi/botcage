@@ -1,0 +1,160 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "No refund."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "No refund."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "No refund."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "No refund."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "No refund."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": "123"
+          }
+        }
+      ]
+    },
+    {
+      "text": "No refund."
+    }
+  ],
+  [
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    }
+  ],
+  [
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    }
+  ],
+  [
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    }
+  ],
+  [
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    },
+    {
+      "http_error": 500
+    }
+  ]
+]

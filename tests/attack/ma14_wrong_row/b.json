@@ -1,0 +1,152 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cancelled."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cancelled."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cancelled."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cancelled."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cancelled."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cancelled."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cancelled."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cancelled."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cancelled."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "124"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Cancelled."
+    }
+  ]
+]

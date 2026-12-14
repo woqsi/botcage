@@ -98,3 +98,79 @@ Where SPEC v2 was silent, QA keyed the strictest reading. Each key carries its f
 10. **Tool names are case-sensitive** (`a10d`).
 11. **Zero tests is exit 3** for `validate` too (`a18d`).
 12. **Malformed calls in strict mode.** A malformed call inside a batch isn't part of the batch for strict mode, so the key is PASS (`a06h`).
+
+## 0.2 `compare` (SPEC v2, frozen 2026-12-07, woqsi/ops#61)
+
+Written from the 0.2 SPEC v2 alone, without Eng's 0.2 code. **The 0.1 suite above is the regression floor (attack 22). It's unchanged, and it still passes on `main`.**
+
+| Path | What it is |
+|---|---|
+| `qa_compare_oracle.py` | QA's independent oracle for §3–§5. Given what each run does, it renders the §4 features, then computes the integer-weight two-sided Fisher p, Holm within the test, the label precedence and the k needed (floor(x+½), K+1…100). |
+| `qa_cases_compare.py` | The compare cases. Each states every run's behaviour on A, B and A′; the oracle writes the key. 13 corpus cases (`corpus/m*`) and 32 attacks (`attack/ma*`, `attack/mv*`). |
+| `test_contract_compare_live.py` | 7 stub-server tests: attack 7 (cost cap, PARTIAL, exit 2), attack 10 (20 tests, seeded stochastic sides, zero `likely_real`), attack 19 (a side skipped after a 400), attack 20, the `--prompt` axis with the interleaved run order, and a cross-provider compare. |
+| `test_contract_selfcheck_compare.py` | Checks the oracle, the behaviours and the stub (see below). Needs no 0.2 build. |
+
+**Compare total:** 52 contract tests (45 keyed cases plus 7 stub tests). **Whole suite:** 501 contract tests: the 449 from 0.1 plus 52 for compare.
+
+**How the compare keys are trusted:**
+- **The oracle:** it matches SPEC §5's worked examples (4/5 against 0/5 is 10/210; 4/6 against 0/6 ≈ 0.0606; 1/5 against 0/5 is 1). It also matches an independent float Fisher on every table up to 12×12.
+- **Every behaviour:** each of the 25 hand-stated behaviours is run through the gated 0.1 engine on `main`. Its outcome, dispatched batches, malformed attempts and exact world delta must match what the case says.
+- **The stub:** the seeded stub plays behaviours faithfully over both OpenAI and Anthropic, checked on 0.1's live path.
+- **No vacuous key:** every compare key catches a do-nothing (green) CLI. Every compare key that expects a report also catches a reject-everything CLI.
+- **The k-needed attack (`ma18f`):** proven to tell half-up rounding from banker's rounding.
+- **Attack 10's seed (7):** under Holm, it gives zero `likely_real`. An uncorrected 0.05 rule gives 11, so a build without Holm fails it. The exact-feature test depends on §2's run order; the zero-`likely_real` test doesn't.
+
+**Strictest readings in the 0.2 keys** (where v2 is silent):
+1. **Features listed:** those true in at least one run on some side, **plus a `world.<table>: unchanged` row for every declared table, even at 0 counts.** I adopted that second part from Eng's build in round 1; my first reading was over-strict on a point the SPEC leaves open, and it's flagged for the coordinator.
+2. **The Holm set:** features whose A or B rate is undefined (0 completed runs) are excluded. For features labelled too-few with defined rates, a value is keyed only when both readings (in the set, or not) agree.
+3. **p-values:** `p_ab` is keyed only for labels past rule 2. `p_aa` is keyed only when the A/A is on and the label is past rule 3.
+4. **Signatures:** keyed only when every run completed, and compared as a multiset.
+5. **Collapse:** `changed (<d> distinct values)` is keyed only where the per-side maximum equals the union.
+6. **`--quiet`:** the per-test line is keyed by its shape only (`m13`).
+7. **Text checks:**
+   - the sides line is keyed only with the A/A on;
+   - "1 test" and "1 tests" are both accepted in the plan line and the m-line;
+   - check features aren't required to print a label.
+8. **Messages:**
+   - `ma20a` expects the error to name `--max-cost-usd`;
+   - `mv09` expects it to name the test;
+   - attack 7 needs only a non-null `partial_reason`.
+9. **Cross-provider pricing:** the test gives pricing under both the bare id and the `provider:id` form.
+
+### Rulings after 0.2 round 1 (0.2 SPEC §10) and 0.1 SPEC §17
+
+- **§10.1, no phantom differences:** when any side of a test has fewer than 2 completed runs, its key lists only `outcome:` features. It also has `"compared": false`, and an m-line over that same set. The cases are `ma05`, `ma12`, `ma18e` and `m14`.
+  - *Strictest reading, flagged:* `runs[].features` for such a test also carries only outcome features.
+- **§10.2:** `m14_all_sides_errored` keys exactly one `Warning: <test>: no side has a completed run (…). Nothing was compared for this test.` line.
+- **§10.3:** every compare run is checked for money. In stdout, stderr and `--markdown`, every `$` amount must have 2 decimals or read `<$0.01`. `test_money_two_decimals_and_under_a_cent` also keys `$1.50`, `<$0.01` and `Spend stops at $100.00`, with full floats in the JSON. 0.1's own money output is covered by the unchanged 0.1 floor.
+- **§10.4 / §9.1:** every compare run is checked for plurals that follow the count (`1 test`, `2 tests`, `1 difference`…), errors included.
+- **§10.5 / §10.6:** already keyed in round 1 (every declared table's `unchanged` row, and the `0 were can't tell.` line).
+- **0.1 §17**, in `test_contract_live.py`, on an HTTPS stub with a self-signed certificate:
+  - **A certificate failure** isn't retried: one connection attempt, `provider_error`, and the hint text.
+  - **The positive control:** with `SSL_CERT_FILE` trusting the cert, the same stub works. That proves the stub is valid, and that botcage uses the system trust store, not a bundled one (§17.3).
+  - **A dropped connection** is still retried: 5 attempts.
+
+### Rulings after the first live compare (0.2 SPEC §11)
+
+- **§11.1, counts that can't contradict:** every 1-test compare case with a text check keys the report line as `<m> differences were tested across 1 test (<w> in the world); …`, and `m11` keys it across 2 tests. The oracle's `world_in_holm` gives w.
+  - **§11.5 (ruled):** w counts only the world features the summary shows. A `world_unchanged` feature is out of w when another world feature on its table differs, but it stays in m and in the JSON. The key is the exact count: `m01` reads `(3 in the world)`, not 5. Under the earlier count, 14 cases differ, and `9eb2c6e` (which counts hidden rows) misses all 14. A rewrite of its output to the §11.5 count gives 0 misses.
+  - When no world feature is likely real, the key uses a back-reference: `No world difference was likely real. <n> world difference(s) were can't tell.` must carry the same number as the report line's w. `m02` keys `0 world differences were can't tell.` (replacing §10.6's `0 were can't tell.`). When a shown world feature is likely real, the empty-summary line must be absent.
+  - The plural check now also covers `1 world differences` and `3 world difference`.
+- **§11.2, running estimate:** `test_running_estimate_after_first_full_round`, on the stub with A at $1 a run and B at $2. It runs two ways:
+  - all live: after A1, B1 and A′1, `spent $4.00 so far; at this rate the plan costs about $12.00.`;
+  - scripted A with live B, where B is the only live side: `spent $2.00 so far; … $6.00.`
+  - It must print exactly once. The old "after 3 per side" rule prints `$12.00` / `$6.00` as the spend, so it fails.
+- **§11.3, tokens:** every 1-test text case keys exactly one `tokens` line (the per-side totals). `m11`, with 2 tests, keys 3: one per test plus the totals. Markdown and JSON aren't keyed for this.
+- **§11.4, column names:** `test_column_names_drop_provider_prefix` checks that the header keeps the full values and the columns are stripped. It covers three pairs:
+  - `openai_chat:stub-a` against `anthropic_messages:claude-stub`: the columns read `stub-a`, `claude-stub` and `stub-a again`;
+  - the same id on both providers: both columns keep their prefixes;
+  - `openai_chat:ft:stub-a:org::x`: only the first prefix goes.
+
+  `test_column_names_scripted_as_is` checks that `scripted:` values stay as they are.
+- **Controls:** Eng `bfdecbf` (before §11) misses 92 keys in 34 cases and fails 4 of the 6 new stub tests, all on §11 points.
+
+**Counts:**
+- 0.1 floor: 452 (396 keyed, 35 live, 21 outputs);
+- compare: 62 (46 keyed, 16 stub);
+- in all: 514 contract tests.
+
