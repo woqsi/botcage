@@ -756,6 +756,9 @@ def test_public_output_names_no_future_version(tmp_path, monkeypatch, capsys):
     p.write_text(json.dumps(TRAIN))
     w = FakeWorld()
     monkeypatch.setattr(rt, "World", lambda *a, **k: w)
+    # A fixed "now" before the first slot, never the real clock (woqsi/ops#128): a non-dry run
+    # takes no --now, and with the real clock this case turned into a missed-slot refusal.
+    monkeypatch.setattr(rt, "parse_now", lambda raw: ist(0, "12:00"))
     h = rt.sha256_file(str(p))
     assert rt.main(["plan", "--manifest", str(p), "--d0", "2026-12-11", "--approved-sha256", h]) == 0
     out = capsys.readouterr().out
@@ -862,8 +865,10 @@ def test_quiet_refusal_names_no_version(tmp_path, monkeypatch, capsys):
     p.write_text(json.dumps(TRAIN))
     w = FakeWorld()
     del w.staged["staged/v0.3.0"]
-    d0 = dt.datetime.now(rt.IST).date() - dt.timedelta(days=2)  # today is D+2, 0.3.0's day
-    w.d0_upload = d0
+    d0 = D0
+    # 12:05 on D+2, 0.3.0's day, never the real clock (woqsi/ops#128): after 19:25 IST the real
+    # clock made this a missed-slot refusal instead of the missing staged tag it tests.
+    monkeypatch.setattr(rt, "parse_now", lambda raw: ist(2, "12:05"))
     monkeypatch.setattr(rt, "World", lambda *a, **k: w)
     h = rt.sha256_file(str(p))
     assert rt.main(["plan", "--manifest", str(p), "--d0", d0.isoformat(), "--approved-sha256", h, "--preflight"]) == 1
@@ -871,4 +876,5 @@ def test_quiet_refusal_names_no_version(tmp_path, monkeypatch, capsys):
     assert "REFUSED" in err and "0.3.0" not in err and "staged" not in err
     monkeypatch.delenv("RELEASE_TRAIN_QUIET")
     assert rt.main(["plan", "--manifest", str(p), "--d0", d0.isoformat(), "--approved-sha256", h, "--preflight"]) == 1
-    assert "0.3.0" in capsys.readouterr().err  # without the switch, the reason is shown
+    err = capsys.readouterr().err
+    assert "0.3.0" in err and "has no tag staged/v0.3.0" in err  # without the switch, the reason is shown
