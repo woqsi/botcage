@@ -1,0 +1,20 @@
+{
+  "id": "ra08_reserved_instructions",
+  "about": "params.instructions is reserved on openai_responses: exit 3, scripted too (attack 8)",
+  "spec": [
+    "§2",
+    "§9.8"
+  ],
+  "attack": "0.3-8",
+  "flags": [
+    "§2: the message is keyed as naming `params.<key>`; for store, the SPEC's example text is keyed exactly."
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "params.instructions"
+  ],
+  "marker_absent": true,
+  "stderr_regex": [
+    "(?<![\\w])test\\.botcage\\.yaml:\\d+"
+  ]
+}

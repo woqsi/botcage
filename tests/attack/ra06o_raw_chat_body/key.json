@@ -1,0 +1,22 @@
+{
+  "id": "ra06o_raw_chat_body",
+  "about": "a raw step holding a Chat Completions body doesn't parse as a Responses body: provider_error",
+  "spec": [
+    "§6"
+  ],
+  "attack": "0.3-6",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "ra06o_raw_chat_body",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

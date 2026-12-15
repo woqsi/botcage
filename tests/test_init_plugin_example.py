@@ -176,7 +176,7 @@ def test_example_botcage_catches_double_refund(monkeypatch):
     code, out, _ = cli("check", "examples/double_refund/")
     assert code == 1
     lines = out.splitlines()
-    assert lines[0] == "botcage 0.2.0 · mode: prompt, app code not run"
+    assert lines[0] == "botcage 0.3.0 · mode: prompt, app code not run"
     assert "      model: scripted (not called)" in lines
     assert "        FAIL world.refunds: expected 1 row, got 2" in lines
     assert lines[-1] == "No model was called. These results check your tests, not your bot."

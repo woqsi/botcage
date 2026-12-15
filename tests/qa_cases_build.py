@@ -554,6 +554,7 @@ if __name__ == "__main__":
     import qa_cases_build as B  # the same module object the case files import
     import qa_cases_compare  # noqa: F401  (0.2 compare cases)
     import qa_cases_corpus  # noqa: F401  (registers cases)
+    import qa_cases_responses  # noqa: F401  (0.3 openai_responses cases; moves x35)
     n = B.write_all()
     by = {}
     for c in B.CASES:

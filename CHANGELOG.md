@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+- New provider, `openai_responses`: OpenAI's Responses API, for `check`, `validate`, `init` and `compare` (`--model openai_responses:<id>`). Reasoning models can run with reasoning on.
+- Stateless: every request sends the whole conversation with `store: false`, and passes every output item back unchanged, including encrypted reasoning.
+- A reply that isn't `completed` ends the run: `truncated` at `max_output_tokens`, otherwise `provider_error`. Its tool calls are recorded and never run.
+- Reasoning tokens are shown in the tokens line and in `--json` usage, for `openai_responses` only. Cost is unchanged: they're already part of output tokens.
+- `model_params` in `botcage.yaml`: params per model, keyed by `<id>` or `<provider>:<id>`, merged over the test's `params`.
+- Reserved `params` are checked per provider, and the other API's reasoning key (`reasoning_effort` on Responses, `reasoning` on Chat) is exit 3.
+- `init` writes `provider: openai_responses` for a Responses-format tools file; `validate` notes a Responses-format file that runs on `openai_chat`. The default provider is unchanged.
+- The scripted model renders Responses bodies, with a `reasoning` step key for this provider.
+- `compare`: the cap is shown as typed when rounding would change it (`$0.004`), and a side skipped entirely in a test is left out of that test's text rates and shows `skipped` in Markdown.
+- `openai_chat` and `anthropic_messages` output is unchanged, apart from the version number, a provider error message that now lists `openai_responses`, and the two `compare` edge cases above.
+
 ## 0.2.0
 
 - New command, `botcage compare`: runs the same tests on two models (`--model A --model B`) or two system prompts (`--prompt A.md --prompt B.md`), K times each, plus a second run of side A (the A/A). It reports what each side did differently to the fake world, the calls it made, its check results and its run outcomes.

@@ -17,6 +17,8 @@ EMPTY_PARAMS = {"type": "object", "properties": {}}
 
 FORMAT_LABEL = {"chat": "OpenAI Chat", "responses": "OpenAI Responses", "anthropic": "Anthropic"}
 DEFAULT_PROVIDER = {"chat": "openai_chat", "responses": "openai_chat", "anthropic": "anthropic_messages"}
+# 0.3 SPEC §4: the loader's default stays above; init writes provider: openai_responses for a Responses-format file.
+INIT_PROVIDER = {"chat": "openai_chat", "responses": "openai_responses", "anthropic": "anthropic_messages"}
 
 
 @dataclass
@@ -68,6 +70,17 @@ class ToolSet:
                 if t.strict is not None:
                     fn["strict"] = t.strict
                 out.append({"type": "function", "function": fn})
+            elif provider == "openai_responses":
+                if self.format == "responses":  # 0.3 SPEC §4: sent verbatim
+                    out.append(copy.deepcopy(t.original))
+                    continue
+                item_r: dict = {"type": "function", "name": t.name}
+                if t.description is not None:
+                    item_r["description"] = t.description
+                item_r["parameters"] = copy.deepcopy(t.parameters) if t.parameters is not None else dict(EMPTY_PARAMS)
+                if t.strict is not None:  # only when the source sets it
+                    item_r["strict"] = t.strict
+                out.append(item_r)
             else:
                 if self.format == "anthropic":
                     out.append(copy.deepcopy(t.original))

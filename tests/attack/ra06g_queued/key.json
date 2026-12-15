@@ -1,0 +1,23 @@
+{
+  "id": "ra06g_queued",
+  "about": "Response status 'queued' (None) is provider_error, with the next step unused (attack 6)",
+  "spec": [
+    "§3",
+    "§9.6"
+  ],
+  "attack": "0.3-6",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "ra06g_queued",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

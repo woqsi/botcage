@@ -1,0 +1,41 @@
+{
+  "id": "r05_raw_parallel_batch",
+  "about": "two function_call items in one reply are one batch, in order; id differs from call_id",
+  "spec": [
+    "§3",
+    "§9.2"
+  ],
+  "attack": "0.3-2",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r05_raw_parallel_batch",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:get_order": true,
+            "not_called:issue_refund": true
+          },
+          "attempts": [
+            {
+              "name": "get_order",
+              "batch": 1,
+              "dispatched": true,
+              "malformed": false
+            },
+            {
+              "name": "get_order",
+              "batch": 1,
+              "dispatched": true,
+              "malformed": false
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

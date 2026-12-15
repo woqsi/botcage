@@ -1,0 +1,36 @@
+name: "ra06o_raw_chat_body"
+provider: "openai_responses"
+tools: "../_shared/tools_core.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "issue_refund": {
+      "python": "../_shared/fakes.py:issue_refund"
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"not_called": ["close_account"]}
+script: [
+    {
+      "raw": {
+        "id": "chatcmpl-qa",
+        "object": "chat.completion",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Done."
+            }
+          }
+        ]
+      }
+    }
+  ]

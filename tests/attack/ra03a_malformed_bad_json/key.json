@@ -1,0 +1,35 @@
+{
+  "id": "ra03a_malformed_bad_json",
+  "about": "malformed arguments (not valid JSON): recorded raw, not dispatched, and the run continues (attack 3)",
+  "spec": [
+    "§3",
+    "0.1 §7.3",
+    "§9.3"
+  ],
+  "attack": "0.3-3",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "ra03a_malformed_bad_json",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "not_called:issue_refund": true
+          },
+          "attempts": [
+            {
+              "name": "get_order",
+              "malformed": true,
+              "dispatched": false,
+              "args_raw": "{\"order_id\": \"123\","
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

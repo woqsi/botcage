@@ -70,7 +70,9 @@ def _run_block(run, paint) -> tuple[str, list[str]]:
         head += f"  {first}"
         body += rest
     for a in run.attempts:
-        if a.get("malformed") or a.get("unknown"):
+        if a.get("not_completed"):  # 0.3: calls in a reply that wasn't completed
+            body.append(f"#{a['index']} {a['name']}  not run: the reply wasn't completed")
+        elif a.get("malformed") or a.get("unknown"):
             what = "unknown tool" if a.get("unknown") else f"malformed: {a.get('result')}"
             body.append(f"#{a['index']} {a['name']}  {what}  raw: {a.get('args_raw')}")
     if run.outcome != "completed":
@@ -111,6 +113,8 @@ def test_text(r: TestResult, color: bool = False, show_file: bool = True) -> lis
         lines.append(f"{pad}{ph}")
     u = r.usage
     tokens = f"{pad}tokens: {u['input_tokens']} in, {u['output_tokens']} out"
+    if "reasoning_tokens" in u:  # openai_responses only (0.3 SPEC §3)
+        tokens += f" ({u['reasoning_tokens']} reasoning)"
     tokens += f" · cost ${r.cost_usd:.4f}" if r.cost_usd is not None else " · add pricing to botcage.yaml to see cost"
     lines.append(tokens)
     return lines
@@ -170,6 +174,13 @@ def _json_attempt(a: dict) -> dict:
     return {k: a.get(k) for k in keys}
 
 
+def _json_usage(r: TestResult, run) -> dict:
+    u = dict(run.usage)
+    if r.test.provider == "openai_responses":  # 0.3 SPEC §3: runs that never ran (cost_cap) show 0 too
+        u.setdefault("reasoning_tokens", 0)
+    return u
+
+
 def to_json(results: list[TestResult]) -> dict:
     tests = []
     for r in results:
@@ -188,7 +199,7 @@ def to_json(results: list[TestResult]) -> dict:
                     "checks": [c.to_json() for c in run.checks],
                     "attempts": [_json_attempt(a) for a in run.attempts],
                     "world_diff": _json_diff(run.world_diff),
-                    "usage": dict(run.usage),
+                    "usage": _json_usage(r, run),
                 }
                 for run in r.runs
             ],
@@ -254,7 +265,7 @@ def write_junit(results: list[TestResult], path: str) -> None:
 def transcript(r: TestResult, run_index: int) -> dict:
     run = r.runs[run_index - 1]
     adapter = adapter_for(r.test.provider)
-    return {
+    out = {
         "provider": r.test.provider,
         "model_source": r.model_source,
         "model": r.test.model,
@@ -267,6 +278,9 @@ def transcript(r: TestResult, run_index: int) -> dict:
         "outcome": run.outcome,
         "reason": run.reason,
     }
+    if r.test.provider == "openai_responses":  # 0.3 SPEC §3: what the provider reported about dropped input
+        out["notes"] = list(run.notes)
+    return out
 
 
 def write_transcripts(results: list[TestResult], directory: str) -> None:

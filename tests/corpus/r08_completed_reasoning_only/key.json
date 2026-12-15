@@ -1,0 +1,29 @@
+{
+  "id": "r08_completed_reasoning_only",
+  "about": "a completed reply holding only reasoning is an empty final text, and the run completes",
+  "spec": [
+    "§3",
+    "0.1 §8.3"
+  ],
+  "flags": [
+    "§3 says only `completed` continues; a completed reply with no calls and no text is read as 0.1 §8.3's empty final text (\"\")."
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r08_completed_reasoning_only",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "not_called:close_account": true,
+            "reply_regex": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -110,7 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     i = sub.add_parser("init", help="write a starter world, fakes and test from your tool schemas")
     i.add_argument("--tools", required=True, metavar="TOOLS.json", help="your tool schemas (OpenAI or Anthropic format)")
-    i.add_argument("--provider", choices=("openai_chat", "anthropic_messages"))
+    i.add_argument("--provider", choices=("openai_chat", "anthropic_messages", "openai_responses"))
     i.add_argument("--out", default=".", metavar="DIR", help="where to write the files (default: .)")
     return p
 
@@ -173,13 +173,20 @@ def cmd_validate(args) -> int:
         return EXIT_USAGE
     width = max(len(t.name) for t in tests)
     live = 0
+    notes: list[str] = []
     for t in tests:
+        via = " via openai_responses" if t.provider == "openai_responses" else ""
         if t.scripts is not None:
-            src = "scripted"
+            src = "scripted" + ("," + via if via else "")
         else:
             live += 1
-            src = f"live, {t.model or '(no model set)'} (needs {KEY_ENV[t.provider]})"
+            src = f"live, {t.model or '(no model set)'}{via} (needs {KEY_ENV[t.provider]})"
         print_safe(f"valid  {t.name.ljust(width)}  {src}\n")
+        if t.provider == "openai_chat" and t.toolset.format == "responses":  # 0.3 SPEC §4
+            notes.append(f"note: {t.name}: tools are in Responses format but run on openai_chat; set provider: "
+                         "openai_responses to use the Responses API.\n")
+    for n in notes:  # after the per-test lines (PRODUCT.md §3.4); never changes the exit code
+        print_safe(n)
     print_safe(f"{len(tests)} test{'s' if len(tests) != 1 else ''} valid. {live} will call a live model.\n")
     print_safe("Nothing was run. This only checks that your test files are valid.\n")
     return 0

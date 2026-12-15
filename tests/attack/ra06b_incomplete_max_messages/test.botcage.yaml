@@ -1,0 +1,82 @@
+name: "ra06b_incomplete_max_messages"
+provider: "openai_responses"
+tools: "../_shared/tools_core.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "issue_refund": {
+      "python": "../_shared/fakes.py:issue_refund"
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"not_called": ["close_account"]}
+script: [
+    {
+      "raw": {
+        "id": "resp_qa",
+        "object": "response",
+        "created_at": 1765000000,
+        "status": "incomplete",
+        "model": "m-test",
+        "output": [],
+        "usage": {
+          "input_tokens": 0,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 0,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 0
+        },
+        "error": null,
+        "incomplete_details": {
+          "reason": "max_messages"
+        }
+      }
+    },
+    {
+      "raw": {
+        "id": "resp_qa",
+        "object": "response",
+        "created_at": 1765000000,
+        "status": "completed",
+        "model": "m-test",
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_qa",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Refunded.",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "input_tokens": 0,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 0,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 0
+        },
+        "error": null,
+        "incomplete_details": null
+      }
+    }
+  ]

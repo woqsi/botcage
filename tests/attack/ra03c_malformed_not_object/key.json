@@ -1,0 +1,35 @@
+{
+  "id": "ra03c_malformed_not_object",
+  "about": "malformed arguments (not an object): recorded raw, not dispatched, and the run continues (attack 3)",
+  "spec": [
+    "§3",
+    "0.1 §7.3",
+    "§9.3"
+  ],
+  "attack": "0.3-3",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "ra03c_malformed_not_object",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "not_called:issue_refund": true
+          },
+          "attempts": [
+            {
+              "name": "get_order",
+              "malformed": true,
+              "dispatched": false,
+              "args_raw": "[\"123\"]"
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

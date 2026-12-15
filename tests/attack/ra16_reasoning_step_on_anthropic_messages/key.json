@@ -1,0 +1,14 @@
+{
+  "id": "ra16_reasoning_step_on_anthropic_messages",
+  "about": "the `reasoning` step key on anthropic_messages is exit 3 (attack 16)",
+  "spec": [
+    "§6",
+    "§9.16"
+  ],
+  "attack": "0.3-16",
+  "exit": 3,
+  "stderr_contains": [
+    "reasoning"
+  ],
+  "marker_absent": true
+}

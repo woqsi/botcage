@@ -1,0 +1,17 @@
+{
+  "id": "ra13_reasoning_on_chat",
+  "about": "reasoning on openai_chat is exit 3, naming reasoning_effort",
+  "spec": [
+    "§2",
+    "§9.13"
+  ],
+  "attack": "0.3-13",
+  "exit": 3,
+  "stderr_contains": [
+    "reasoning_effort"
+  ],
+  "marker_absent": true,
+  "stderr_regex": [
+    "(?<![\\w])test\\.botcage\\.yaml:\\d+"
+  ]
+}

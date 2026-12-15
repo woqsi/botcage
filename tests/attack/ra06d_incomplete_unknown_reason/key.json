@@ -1,0 +1,23 @@
+{
+  "id": "ra06d_incomplete_unknown_reason",
+  "about": "Response status 'incomplete' (qa_new_reason) is provider_error, with the next step unused (attack 6)",
+  "spec": [
+    "§3",
+    "§9.6"
+  ],
+  "attack": "0.3-6",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "ra06d_incomplete_unknown_reason",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

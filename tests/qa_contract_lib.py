@@ -175,7 +175,7 @@ class StubServer:
                                           "raw": raw, "body": body})
                     resp = stub.responses.pop(0) if stub.responses else {
                         "status": 500, "body": {"error": {"message": "stub queue empty"}}}
-                if "status" not in resp:  # a bare response body (oa_msg / an_msg): HTTP 200
+                if not isinstance(resp.get("status"), int):  # a bare body (oa_msg / an_msg / a Responses body): HTTP 200
                     resp = {"status": 200, "body": resp}
                 payload = resp.get("body", {})
                 data = payload.encode() if isinstance(payload, str) else json.dumps(payload).encode()

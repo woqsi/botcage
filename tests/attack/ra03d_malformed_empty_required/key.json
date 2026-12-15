@@ -1,0 +1,35 @@
+{
+  "id": "ra03d_malformed_empty_required",
+  "about": "malformed arguments (empty parses as {}, then `required` fails): recorded raw, not dispatched, and the run continues (attack 3)",
+  "spec": [
+    "§3",
+    "0.1 §7.3",
+    "§9.3"
+  ],
+  "attack": "0.3-3",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "ra03d_malformed_empty_required",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "not_called:issue_refund": true
+          },
+          "attempts": [
+            {
+              "name": "get_order",
+              "malformed": true,
+              "dispatched": false,
+              "args_raw": ""
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

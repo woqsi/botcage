@@ -1,0 +1,18 @@
+{
+  "id": "r11_validate_names_provider",
+  "about": "validate names the provider for a live openai_responses test",
+  "spec": [
+    "§4"
+  ],
+  "attack": "0.3-12",
+  "exit": 0,
+  "argv": [
+    "validate",
+    "test.botcage.yaml"
+  ],
+  "header": false,
+  "stdout_contains": [
+    "valid  r11_validate_names_provider  live, m-live via openai_responses (needs OPENAI_API_KEY)",
+    "Nothing was run. This only checks that your test files are valid."
+  ]
+}

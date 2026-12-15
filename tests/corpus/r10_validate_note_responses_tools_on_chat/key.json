@@ -1,0 +1,19 @@
+{
+  "id": "r10_validate_note_responses_tools_on_chat",
+  "about": "validate notes a Responses-format tools file running on the default openai_chat (attack 12)",
+  "spec": [
+    "§4",
+    "§9.12"
+  ],
+  "attack": "0.3-12",
+  "exit": 0,
+  "argv": [
+    "validate",
+    "test.botcage.yaml"
+  ],
+  "header": false,
+  "stdout_contains": [
+    "note: r10_validate_note_responses_tools_on_chat: tools are in Responses format but run on openai_chat; set provider: openai_responses to use the Responses API.",
+    "Nothing was run. This only checks that your test files are valid."
+  ]
+}

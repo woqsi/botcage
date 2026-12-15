@@ -1,0 +1,22 @@
+{
+  "id": "r10b_no_note_when_opted_in",
+  "about": "no validate note when the test opts in to openai_responses",
+  "spec": [
+    "§4"
+  ],
+  "attack": "0.3-12",
+  "exit": 0,
+  "argv": [
+    "validate",
+    "test.botcage.yaml"
+  ],
+  "header": false,
+  "stdout_contains": [
+    "valid  r10b_no_note_when_opted_in  scripted, via openai_responses",
+    "Nothing was run. This only checks that your test files are valid."
+  ],
+  "stdout_not_contains": [
+    "note:",
+    "Responses format"
+  ]
+}

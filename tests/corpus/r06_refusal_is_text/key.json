@@ -1,0 +1,27 @@
+{
+  "id": "r06_refusal_is_text",
+  "about": "a refusal part is the reply text (attack 7)",
+  "spec": [
+    "§3",
+    "§9.7"
+  ],
+  "attack": "0.3-7",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r06_refusal_is_text",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "reply_contains": true,
+            "not_called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

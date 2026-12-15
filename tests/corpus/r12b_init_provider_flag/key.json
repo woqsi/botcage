@@ -1,0 +1,27 @@
+{
+  "id": "r12b_init_provider_flag",
+  "about": "init accepts --provider openai_responses and writes it",
+  "spec": [
+    "§4"
+  ],
+  "attack": "0.3-12",
+  "exit": 0,
+  "argv": [
+    "init",
+    "--tools",
+    "tools.json",
+    "--provider",
+    "openai_responses",
+    "--out",
+    "out"
+  ],
+  "header": false,
+  "files_exist": [
+    "out/example.botcage.yaml"
+  ],
+  "file_regex": {
+    "out/example.botcage.yaml": [
+      "^provider:\\s*[\\\"']?openai_responses[\\\"']?\\s*$"
+    ]
+  }
+}

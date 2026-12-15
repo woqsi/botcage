@@ -1,0 +1,18 @@
+{
+  "id": "ra13_reasoning_effort_on_responses",
+  "about": "reasoning_effort on openai_responses is exit 3, naming reasoning: {effort: …}",
+  "spec": [
+    "§2",
+    "§9.13"
+  ],
+  "attack": "0.3-13",
+  "exit": 3,
+  "stderr_contains": [
+    "reasoning_effort",
+    "reasoning"
+  ],
+  "marker_absent": true,
+  "stderr_regex": [
+    "(?<![\\w])test\\.botcage\\.yaml:\\d+"
+  ]
+}

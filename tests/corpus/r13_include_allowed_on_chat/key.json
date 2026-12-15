@@ -1,0 +1,25 @@
+{
+  "id": "r13_include_allowed_on_chat",
+  "about": "params.include is not reserved on openai_chat (§2 table: unchanged from 0.1)",
+  "spec": [
+    "§2"
+  ],
+  "attack": "0.3-8",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r13_include_allowed_on_chat",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

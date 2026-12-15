@@ -1,0 +1,25 @@
+{
+  "id": "r15_model_params_allowed",
+  "about": "model_params for the test's model merges in and the scripted run passes",
+  "spec": [
+    "§5"
+  ],
+  "attack": "0.3-13",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r15_model_params_allowed",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

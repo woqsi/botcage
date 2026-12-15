@@ -1,0 +1,23 @@
+{
+  "id": "ra06n_failed_retries_run_out",
+  "about": "failed (server_error) five times: retries run out, provider_error",
+  "spec": [
+    "§3",
+    "0.1 §9.1"
+  ],
+  "attack": "0.3-6",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "ra06n_failed_retries_run_out",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

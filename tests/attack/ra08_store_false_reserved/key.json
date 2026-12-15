@@ -1,0 +1,16 @@
+{
+  "id": "ra08_store_false_reserved",
+  "about": "params.store: false is still reserved on openai_responses (botcage sends it itself)",
+  "spec": [
+    "§2"
+  ],
+  "attack": "0.3-8",
+  "exit": 3,
+  "stderr_contains": [
+    "params.store"
+  ],
+  "marker_absent": true,
+  "stderr_regex": [
+    "(?<![\\w])test\\.botcage\\.yaml:\\d+"
+  ]
+}

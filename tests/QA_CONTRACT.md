@@ -174,3 +174,54 @@ Written from the 0.2 SPEC v2 alone, without Eng's 0.2 code. **The 0.1 suite abov
 - compare: 62 (46 keyed, 16 stub);
 - in all: 514 contract tests.
 
+
+## 0.3 `openai_responses` (SPEC v2, frozen 2026-12-08, woqsi/ops#84)
+
+Written from the 0.3 SPEC v2 and the decisions comment alone. Eng's 0.3 worktree and branch weren't opened. Attack numbers below are 0.3 SPEC §9.
+
+| File | What it is |
+|---|---|
+| `qa_cases_responses.py` | **75 keyed cases**: 26 in `corpus/` (`r01`–`r16`) and 49 in `attack/` (48 `ra03`–`ra16` cases, plus `x35` moved). They're scripted. Raw Responses bodies drive status, parsing, malformed arguments and usage. Load-time cases cover reserved params, wrong-API reasoning keys, `model_params`, the `reasoning` step key, the `validate` note and `init`. |
+| `qa_responses.py` | Body and item builders. `oracle_parse` is QA's own reading of §3: status, calls, text, retry. `chat_view` is QA's reading of §6's mapping into Chat shape. |
+| `test_contract_responses.py` | **38 tests**, on scripted transcripts or a local stub. They cover the rendered items and ids (§6), the wire format, pass-back of every item across turns (1, 2, 15), malformed pass-back (3), status over HTTP with retries (4–6, 9), calls never dispatched (5), usage (10), strict (11), `model_params` precedence and cross-provider `compare` (13), `--prompt` into `instructions` (14), prefixes, column names and the strict note (§4), and the §7 fixes (17). |
+| `test_contract_selfcheck_responses.py` | Replays every Responses case through QA's §3 reading. Also checks the oracle against the SPEC's table, coverage of attacks 1–19, and `x35`. |
+| `live_attack_03.py` | **Attack 19, the live run.** It isn't collected by pytest and runs in Phase 2 only. It drives real OpenAI calls: the double-refund example on `gpt-6.2-sol` and `gpt-6-luna` with reasoning on via `model_params`, a 3-run `compare` of those two models, and the launch comparison of `gpt-4o` against `gpt-6-luna`. It makes one direct call to confirm the usage accounting, and scans for a dropped-input signal. It is **never capped or skipped for cost**: `compare` gets a $200 cap it can't reach, and the summary reports the real spend. The key is `OPENAI_API_KEY` in the env file that `BOTCAGE_ENV_FILE` names (unset: the script prints a SKIPPED line and exits 0). It is passed only to the child process and is never printed. `SSL_CERT_FILE` points at certifi. |
+
+**Attack 18 (regression):** the 0.1 and 0.2 suites stay as the floor. The one named exception in QA's suite is **`x35_provider_responses`**, which moves from exit 3 to PASS. On local `main` (0.2.0), every other 0.1 and 0.2 case and test still passes. The new cases that 0.2 already passes are exactly the unchanged behaviours: no note for Chat tools, the default stays `openai_chat`, the Responses-only params aren't reserved on `openai_chat`, and the `reasoning` step key is exit 3 elsewhere. `ra13_reasoning_on_chat` is a deliberate 0.3 change: 0.2 accepts `params.reasoning` on `openai_chat`, and 0.3 rejects it.
+
+**Strictest readings (flagged; coordinator please confirm):**
+1. **§6 scripted ids:** a function call's `id` is `fc_N` with the same N as its `call_N`. `msg_N` is keyed by pattern only.
+2. **§6 `messages`:** a reply with calls and no text maps to `content: null`, as 0.1's Chat transcripts do. A reply's text and calls form one assistant message.
+3. **§3:** a `completed` reply holding only reasoning is the empty final text (0.1 §8.3), and the run completes (`r08`).
+4. **§3 and 0.1 §9.2:** a scripted raw `failed` step that is retried (`server_error`, `rate_limit_exceeded`) uses up one step per attempt, as `http_error` does.
+5. **§3 text tokens:** plain digits, per §10.2 (`1000 in, 200 out (150 reasoning)`). The JSON run `usage` is keyed as exactly `input_tokens`, `output_tokens` and `reasoning_tokens`.
+6. **§2 messages:** keyed as naming `params.<key>`. The `store` message is keyed word for word, from the SPEC's example. `params.store: false` is reserved too. Per §10.5, a key from the test file's `params` also needs `test.botcage.yaml:<line>`. A key from `model_params` needs `model_params.`, the entry's key, the param and `botcage.yaml:<line>`. The entry and the param are keyed separately, because the SPEC doesn't fix how a quoted `provider:id` entry is written.
+7. **§3 errors:** "naming the reason / status / `error.message`" is keyed as that text appearing in stdout or the JSON. The truncation hint is keyed loosely, as `max_output_tokens` in the output.
+8. **§7.2 skipped side:**
+   - In the text, no rate line in that test names the skipped side, there's no `0/0`, and there's no `outcome: completed` row.
+   - In Markdown (§11.2), the `outcome: completed` row stays, with `skipped` in B's column. There's no `0/0`.
+   - In the JSON, the zeros stay.
+9. **A raw step that isn't a Responses body** (a Chat body, or no `output`) gives `provider_error`.
+10. **Not keyed:** the dropped-input note (§3 gives no exact form), which case 19 checks live; and the README copy (§8, Product's).
+
+**Controls run on 2026-12-08, before any Eng build:**
+- **The self-checks:** 1304 passed (0.1/0.2) and 55 passed (0.3). Both dummy CLIs, the always-PASS one and the reject-everything one, are caught by every new key.
+- **The gate on `main` (0.2.0):** 64 cases miss there. They are all 0.3 cases plus `x35`, and no other 0.1/0.2 case misses.
+- **`test_contract_responses.py` on `main`:** 30 fail and 5 pass. The 5 are the unchanged behaviours.
+
+**§10 clarifications (2026-12-08):** tokens use plain digits (`r09`, stub); `validate` prints `valid  <test>  scripted, via openai_responses` (`r10b`); the strict note appears only when exactly one side is Responses (a both-Responses test, plus the `--prompt` test); merged-param errors name their source and line (`ra08`, `ra13`). The README line (§10.1) is Product's.
+
+**Round 1 against Eng `8ee1ed2` (2026-12-08):**
+- QA's own errors, now fixed:
+  - the `ra03` malformed cases used `not_called` on the malformed tool, but 0.1 §8.1 counts malformed attempts, so those keys now use `issue_refund`;
+  - the stub took a Responses body's string `status` for its `{status, body}` wrapper;
+  - the explicit-id test had the wrong `expect`;
+  - an Anthropic tools item had no `input_schema`.
+- **§5 `model_params` precedence:** ruled in §11.1 as Eng's reading: one whole entry per run (`provider:id` if present, else `id`), shallow-merged over the test's params, with entries never combining. `test_model_params_precedence_shallow` keys the exact params sent in three cases: with a `provider:id` entry (the `id` entry's `temperature` isn't sent), with an `id` entry only, and with neither.
+- **§11.2:** Markdown keeps the skipped side's outcome row, with `skipped` in B's cell. It's keyed by column.
+- **Live run (attack 19):** `live_attack_03.py` now also counts the reasoning items that were passed back, and `live_probe_tool_reasoning_03.py` checks whether tool-call replies carry a reasoning item.
+
+**Counts:**
+- keyed cases: 516 (350 attack, 166 corpus), of which 75 are 0.3 cases (74 new, plus `x35` moved);
+- contract tests: **626**. That's the 516 keyed cases, 35 live, 21 outputs, 16 compare-stub and 38 responses tests;
+- plus case 19, the live attack, which runs in Phase 2.

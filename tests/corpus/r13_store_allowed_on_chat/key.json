@@ -1,0 +1,26 @@
+{
+  "id": "r13_store_allowed_on_chat",
+  "about": "params.store is allowed on openai_chat (attack 8)",
+  "spec": [
+    "§2",
+    "§9.8"
+  ],
+  "attack": "0.3-8",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r13_store_allowed_on_chat",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

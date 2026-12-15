@@ -202,6 +202,7 @@ def test_case_builders_never_replace_empty_values():
     """
     import re
     rx = re.compile(r"\b(expect|turns|script|world|limits)\s+or\s+[\[{]")
-    for f in ("qa_cases_build.py", "qa_cases_corpus.py", "qa_cases_attack.py", "qa_cases_compare.py"):
+    for f in ("qa_cases_build.py", "qa_cases_corpus.py", "qa_cases_attack.py", "qa_cases_compare.py",
+              "qa_cases_responses.py", "qa_responses.py"):
         for i, line in enumerate((TESTS_DIR / f).read_text().splitlines(), 1):
             assert not rx.search(line), f"{f}:{i}: falsy default replaces an explicit empty value: {line.strip()}"

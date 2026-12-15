@@ -88,7 +88,7 @@ def test_error_has_file_and_line(proj):
     ({"expect": {"world": {"refunds": [{"amount": {"range": [1, 2]}}]}}}, "matchers aren't allowed in 0.1.0"),
     ({"params": {"tools": []}}, "params.tools: botcage sets tools itself. Remove it from params."),
     ({"params": {"stream": True}}, "params.stream: botcage sets stream itself."),
-    ({"provider": "openai_responses"}, "provider: must be one of openai_chat, anthropic_messages"),
+    ({"provider": "openai_assistants"}, "provider: must be one of openai_chat, anthropic_messages, openai_responses"),
     ({"system_prompt": "prompts/missing.md"},
      "system_prompt: prompts/missing.md doesn't exist (paths are relative to this test file)."),
     ({"tools": None}, "tools: required."),

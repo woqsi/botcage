@@ -1,0 +1,25 @@
+{
+  "id": "ra08_model_params_other_provider_not_applied",
+  "about": "model_params keyed openai_chat:<id> doesn't apply to an openai_responses test",
+  "spec": [
+    "§5"
+  ],
+  "attack": "0.3-13",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "ra08_model_params_other_provider_not_applied",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "r09_usage_no_double_count",
+  "about": "usage: input 1000 (cached 400), output 200 (reasoning 150) gives 1000 in, 200 out, 150 reasoning, and cost from the totals only (attack 10)",
+  "spec": [
+    "§3",
+    "§9.10"
+  ],
+  "attack": "0.3-10",
+  "flags": [
+    "JSON run usage is keyed as exactly input_tokens, output_tokens and reasoning_tokens."
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r09_usage_no_double_count",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "not_called:close_account": true
+          },
+          "usage": {
+            "input_tokens": 1000,
+            "output_tokens": 200,
+            "reasoning_tokens": 150
+          }
+        }
+      ],
+      "model_source": "scripted",
+      "cost_usd": 0.004
+    }
+  ],
+  "stdout_regex": [
+    "\\b1000 in, 200 out \\(150 reasoning\\)"
+  ]
+}

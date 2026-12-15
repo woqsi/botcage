@@ -55,7 +55,7 @@ def issue_refund(world, order_id, amount):
 
 ```console
 $ uvx botcage check double_refund.botcage.yaml
-botcage 0.2.0 · mode: prompt, app code not run
+botcage 0.3.0 · mode: prompt, app code not run
 
 FAIL  double refund
       model: scripted (not called)
@@ -134,7 +134,7 @@ def test_refund():
 
 `assert_called_once_with` would catch this one. But your mock's `get_order` still says `delivered` after the refund, so turn 2 runs against a world that can't exist.
 
-Both files are in [`examples/double_refund/`](https://github.com/woqsi/botcage/tree/v0.2.0/examples/double_refund/). botcage's own CI runs both: the mock test passes, and botcage fails with the line above.
+Both files are in [`examples/double_refund/`](https://github.com/woqsi/botcage/tree/v0.3.0/examples/double_refund/). botcage's own CI runs both: the mock test passes, and botcage fails with the line above.
 
 > [!IMPORTANT]
 > **What this does not test**
@@ -142,6 +142,7 @@ Both files are in [`examples/double_refund/`](https://github.com/woqsi/botcage/t
 > - Context your app adds per request, such as the user's id, retrieved docs or today's date. The model sees only your system prompt.
 > - Your real APIs. Fakes are your guess at how they behave, and a kinder fake gives a kinder result.
 > - The model itself, in scripted mode.
+> - Where your system prompt sits. On OpenAI Responses, botcage sends it as `instructions`; your app may send it as a developer message.
 >
 > Every report and JUnit file says `mode: prompt, app code not run`.
 
@@ -197,7 +198,7 @@ A scripted run checks your tests and fakes, not your model. The report says so.
 
 `botcage compare` runs the same tests on your current model and the new one, 10 times each. It also runs your current model a second time, to show how much it varies on its own. Then it shows what each side did differently **to the world**, and labels each difference `likely real` or `can't tell`.
 
-Try it free with two scripted "models" in [`examples/upgrade/`](https://github.com/woqsi/botcage/tree/v0.2.0/examples/upgrade/):
+Try it free with two scripted "models" in [`examples/upgrade/`](https://github.com/woqsi/botcage/tree/v0.3.0/examples/upgrade/):
 - `old.json` refunds the broken order once.
 - `new.json` also gives $10 store credit every time, and refunds twice in 4 of its 10 runs.
 
@@ -205,7 +206,7 @@ Try it free with two scripted "models" in [`examples/upgrade/`](https://github.c
 $ cd examples/upgrade
 $ botcage compare refund.botcage.yaml --model scripted:old.json --model scripted:new.json
 Plan: 1 test × 3 sides (A, B, A again) × 10 runs = 30 test runs, each a full conversation. No model is called.
-botcage 0.2.0 · compare · mode: prompt, app code not run
+botcage 0.3.0 · compare · mode: prompt, app code not run
 A: scripted:old.json · B: scripted:new.json · K=10 · A/A on
 
 Summary
@@ -236,7 +237,7 @@ No model was called. These results check your tests, not your bot.
   ```
 
   With the second run of your current model on (the default), that's **3 × 10 × your tests** test runs: 10 tests is 300 runs, each a full conversation. `--max-cost-usd` is required. botcage prints the plan before it starts, then its running estimate after the first few runs.
-- **Another provider:** `--model anthropic_messages:<id>` or `--model openai_chat:<id>`. botcage converts the tool schemas. `params` go as they are, so remove any the other provider rejects.
+- **Another provider:** `--model anthropic_messages:<id>`, `--model openai_chat:<id>` or `--model openai_responses:<id>`. botcage converts the tool schemas. `params` go as they are, so put settings that only one model accepts in `model_params` (see "OpenAI Responses and reasoning models").
 - **A prompt change:** `--prompt old.md --prompt new.md`, on a live model; the scripted model ignores the prompt. To change the model *and* the prompt, run two compares: the model first, then the prompt.
 
 ---
@@ -251,12 +252,13 @@ No model was called. These results check your tests, not your bot.
 - [The scripted model](#the-scripted-model)
 - [Repeats and pass^k](#repeats-and-passk)
 - [Live runs: providers, keys and cost](#live-runs-providers-keys-and-cost)
+- [OpenAI Responses and reasoning models](#openai-responses-and-reasoning-models)
 - [Command line](#command-line)
 - [compare](#compare)
 - [Reports](#reports)
 - [pytest](#pytest)
 - [GitHub Action](#github-action)
-- [Not in 0.2.0](#not-in-020)
+- [Not in 0.3.0](#not-in-030)
 
 ### Install
 
@@ -272,7 +274,7 @@ One test per file, named `*.botcage.yaml`. Paths are relative to the test file.
 
 ```yaml
 name: double refund                  # required; unique in the run
-provider: openai_chat                # openai_chat | anthropic_messages; defaults from the tools file's format
+provider: openai_chat                # openai_chat | openai_responses | anthropic_messages; Anthropic-format tools default to anthropic_messages, others to openai_chat
 model: <model id>                    # required for live runs
 system_prompt: prompts/support.md    # a string; if it ends in .md or .txt it's a file, which must exist
 tools: tools.json                    # required: your tool schemas
@@ -297,7 +299,7 @@ botcage is strict, so a typo can't turn into a test that always passes:
 
 **Tool schemas.** `tools` is a JSON file holding the list your app sends, or `{"tools": [...]}`. OpenAI Chat, OpenAI Responses and Anthropic formats all work, and botcage converts them to the test's provider. botcage reads only each tool's name, its top-level `properties` and its `required` list.
 
-**`botcage.yaml`.** Settings shared by many tests go in the nearest `botcage.yaml` above the test file: `provider`, `model`, `params`, `limits`, `pricing`, `repeat`, `require` and `clock`. A test file's own value replaces the whole key.
+**`botcage.yaml`.** Settings shared by many tests go in the nearest `botcage.yaml` above the test file: `provider`, `model`, `params`, `model_params`, `limits`, `pricing`, `repeat`, `require` and `clock`. A test file's own value replaces the whole key. `model_params` is merged over `params` per model (see "OpenAI Responses and reasoning models").
 
 ### The world
 
@@ -420,7 +422,7 @@ script:
     usage: {input_tokens: 1200, output_tokens: 40}
 ```
 
-- Steps: `text`, `tool_calls` (each `{name, args}` or `{name, args_raw}`, plus an optional `id`), `http_error`, `raw` (a literal provider response) and `usage`.
+- Steps: `text`, `tool_calls` (each `{name, args}` or `{name, args_raw}`, plus an optional `id`), `http_error`, `raw` (a literal provider response) and `usage`. On `openai_responses`, `reasoning: "<summary>"` adds a reasoning item with a stand-in `encrypted_content`, so you can check it's passed back.
 - Each step is turned into the provider's own response format and read by the same code as a live reply.
 - A list of scripts gives one per repeat: run *i* uses script *i*, wrapping around.
 - Running out of steps, or steps left over at the end, is an ERROR, because the script and the conversation don't line up.
@@ -435,6 +437,7 @@ script:
 |---|---|---|
 | `openai_chat` | `OPENAI_API_KEY` | `OPENAI_BASE_URL` (with `/v1`), default `https://api.openai.com/v1` |
 | `anthropic_messages` | `ANTHROPIC_API_KEY` | `ANTHROPIC_BASE_URL` (host only), default `https://api.anthropic.com` |
+| `openai_responses` | `OPENAI_API_KEY` | `OPENAI_BASE_URL` (with `/v1`); botcage posts to `/responses` |
 
 - Compatible endpoints work through the base URL.
 - Requests aren't streamed. `params` go to the provider exactly as given, for example `tool_choice` or `reasoning_effort`, in that provider's own format. Check what your model accepts: newer models often reject sampling settings such as `temperature`, and the provider's error says which one. Anthropic gets `max_tokens: 4096` unless you set it.
@@ -450,6 +453,47 @@ pricing:
 
 `--max-cost-usd 5` stops starting live runs once the estimated cost reaches $5. It can overshoot by one run.
 
+### OpenAI Responses and reasoning models
+
+OpenAI's newer reasoning models call tools only through the Responses API, or on Chat Completions only with reasoning turned off. To test them the way they'll really run, use the `openai_responses` provider:
+
+```yaml
+provider: openai_responses           # in the test file, or in botcage.yaml
+```
+
+- **Set it yourself.** A tools file in Responses format still defaults to `openai_chat`.
+  - `botcage init` writes `provider:` for you.
+  - `botcage validate` reminds you when a Responses-format file runs on Chat.
+- **In compare,** use `--model openai_responses:<model id>`.
+
+**Reasoning effort, per model.** Settings that belong to one model go in `model_params` in `botcage.yaml`, keyed like `pricing`. botcage merges them over the test's `params`, so one compare can give each side what it needs:
+
+```yaml
+model_params:
+  <model id>: {reasoning: {effort: low}}                      # Responses form
+  "openai_chat:<model id>": {reasoning_effort: none}          # Chat Completions form
+```
+
+- **One entry per run:** `provider:<model id>` if there is one, otherwise `<model id>`. Entries don't combine, so put everything that model needs in the entry it will use. That entry is merged over the test's `params`.
+- **Each API takes its own form:** `reasoning: {effort: …}` on Responses, `reasoning_effort` on Chat Completions. botcage stops with exit 3 if you use the other API's form.
+
+**What botcage sends.** Every request carries the whole conversation; botcage keeps no state on OpenAI's side.
+- botcage asks OpenAI not to store responses (`store: false`).
+- It passes the model's reasoning back to it unchanged, in the encrypted form OpenAI returns.
+- It never uses `previous_response_id`, conversations, saved prompts or background mode. So `params` can't set those, or `store` and `include`.
+
+**What to know:**
+- **Your system prompt goes in `instructions`.** If your app sends it as a developer message instead, the model may weigh it differently.
+- **`truncation` and `context_management`** are allowed in `params`. Both let OpenAI drop or compact earlier history, so the model may not see the whole conversation botcage sent.
+- **Strict schemas:** OpenAI Responses applies strict tool schemas when it can, so malformed-argument differences between Chat and Responses sides may come from that. A Responses-format tools file is sent exactly as written. A converted one keeps `strict` only where your file sets it.
+- **Reasoning tokens** are part of output tokens, and are priced as output. The report shows them separately: `tokens: 1200 in, 3400 out (2900 reasoning)`.
+- **Transcripts:**
+  - `provider_messages` include OpenAI's encrypted reasoning (`encrypted_content`). It's opaque, botcage never decodes it, and it can make transcripts large. Keep that in mind before committing transcripts or uploading them as CI artifacts.
+  - The judgeproof view (`messages`) leaves reasoning out.
+- **A reply that isn't `completed` ends the run as an ERROR,** and its tool calls are recorded but never run.
+  - Hitting `max_output_tokens` is `truncated`. Raise `max_output_tokens` in `params`; it counts reasoning tokens too.
+  - Anything else (a content filter, a failed or cancelled reply) is `provider_error`, with the reason.
+
 ### Command line
 
 ```
@@ -457,7 +501,7 @@ botcage check PATH... [--repeat N] [--model-backend auto|scripted|live]
                     [--junit OUT.xml] [--json OUT.json] [--transcripts DIR]
                     [--max-cost-usd X] [--quiet]
 botcage validate PATH...
-botcage init --tools TOOLS.json [--provider openai_chat|anthropic_messages] [--out DIR]
+botcage init --tools TOOLS.json [--provider openai_chat|openai_responses|anthropic_messages] [--out DIR]
 ```
 
 - `--model-backend auto` (the default) uses a test's script when it has one, and the live model otherwise. `scripted` runs scripts only; `live` always calls the model.
@@ -483,7 +527,7 @@ Runs every test on side A and side B, K times each (default 10), plus side A a s
 | `--model` value | Meaning |
 |---|---|
 | `<id>` | a live model, on the test's provider. Any id works, colons included, such as fine-tuned ids |
-| `openai_chat:<id>` or `anthropic_messages:<id>` | a live model on that provider. botcage converts the tool schemas; `params` go as they are |
+| `openai_chat:<id>`, `openai_responses:<id>` or `anthropic_messages:<id>` | a live model on that provider. botcage converts the tool schemas; `params` go as they are |
 | `scripted:<file>` | the scripted model, for one test. The file holds a list of steps, or a list of scripts (one per run) |
 | `scripted:<folder>` | for each test, the script in `<folder>/<test-slug>.json` |
 
@@ -506,7 +550,7 @@ compare never exits 1: differences don't fail a build. `--json` writes every fea
 - **Text**, on stdout. Its first line is always `botcage <version> · mode: prompt, app code not run`. When no test called a model, it ends with "No model was called".
 - **`--json`**: verdicts, every run's checks, attempts, world diff and token usage, plus pass@1, pass^k and pass@k.
 - **`--junit`**: one test case per test, with the properties `botcage.mode` and `botcage.model_source`.
-- **`--transcripts DIR`**: one file per run. Each holds the messages in OpenAI Chat shape, which [judgeproof](https://github.com/woqsi/judgeproof) reads, plus the messages exactly as sent and the world before and after.
+- **`--transcripts DIR`**: one file per run. Each holds the messages in OpenAI Chat shape, which [judgeproof](https://github.com/woqsi/judgeproof) reads, plus the messages exactly as sent and the world before and after. With openai_responses, provider_messages include OpenAI's encrypted reasoning; see "OpenAI Responses and reasoning models".
 
 ### pytest
 
@@ -526,9 +570,9 @@ Each `*.botcage.yaml` becomes a pytest test: FAIL is a failure, ERROR is an erro
 
 For live runs, pass the key with `env:` on the step, never in `args`.
 
-### Not in 0.2.0
+### Not in 0.3.0
 
-Running your app's own code (in-app mode), streaming, the OpenAI Responses API as a provider, recording real tool responses, serving the world over HTTP or MCP, LLM judges and simulated users.
+Running your app's own code (in-app mode), streaming, OpenAI's built-in tools (web search, file search and the like), server-side conversation state, background mode, recording real tool responses, serving the world over HTTP or MCP, LLM judges and simulated users.
 
 ## License
 

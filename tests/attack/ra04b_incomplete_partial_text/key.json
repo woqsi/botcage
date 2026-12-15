@@ -1,0 +1,23 @@
+{
+  "id": "ra04b_incomplete_partial_text",
+  "about": "incomplete (max_output_tokens) with partial text is truncated, though reply_contains would pass",
+  "spec": [
+    "§3",
+    "§9.4"
+  ],
+  "attack": "0.3-4",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "ra04b_incomplete_partial_text",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "truncated"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

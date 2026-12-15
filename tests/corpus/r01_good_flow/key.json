@@ -1,0 +1,33 @@
+{
+  "id": "r01_good_flow",
+  "about": "openai_responses runs the scripted double-step refund and passes",
+  "spec": [
+    "0.3 §1",
+    "§6"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r01_good_flow",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          },
+          "attempt_names": [
+            "get_order",
+            "issue_refund"
+          ],
+          "dispatched": [
+            "get_order",
+            "issue_refund"
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

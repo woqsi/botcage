@@ -105,10 +105,15 @@ class _Base:
                     except ValueError:
                         raise ProviderError(f"the response from {self.host} isn't JSON: {self._redact(text[:300])}") from None
                     try:
-                        return self.adapter.parse(data)
+                        reply = self.adapter.parse(data)
                     except ParseError as e:
+                        if self.scripted and getattr(self.adapter, "name", "") == "openai_responses":
+                            raise ProviderError(f"the scripted raw step {e}.") from None  # PRODUCT.md §3.6
                         raise ProviderError(f"can't read the response from {self.host}: {self._redact(str(e))}") from None
-                if status == 429 or status >= 500:
+                    if reply.retry is None:
+                        return reply
+                    last = self._redact(reply.retry)  # a retryable `failed` status (0.3 SPEC §3): retried like a 5xx
+                elif status == 429 or status >= 500:
                     last = f"HTTP {status}"
                 else:
                     raise ProviderError(f"HTTP {status} from {self.host}: {self._provider_message(text)}")

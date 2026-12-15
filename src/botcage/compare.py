@@ -26,7 +26,18 @@ from botcage.compare_features import (
     sort_key,
     world_features,
 )
-from botcage.config import KEY_ENV, PROVIDERS, Test, _validate_steps, load_tests, slug
+from botcage.config import (
+    KEY_ENV,
+    PROVIDERS,
+    Test,
+    _validate_steps,
+    effective_params,
+    load_tests,
+    param_error,
+    params_problems,
+    script_provider_problem,
+    slug,
+)
 from botcage.engine import RunResult, model_source, run_cost, run_once
 from botcage.errors import LoadError
 from botcage.values import strict_loads
@@ -58,7 +69,7 @@ class Side:
         return self.value
 
 
-_SHORTENED = ("openai_chat:", "anthropic_messages:")
+_SHORTENED = ("openai_chat:", "anthropic_messages:", "openai_responses:")
 
 
 def _short(side: Side) -> str:
@@ -123,17 +134,34 @@ def side_test(test: Test, side: Side, n_tests: int) -> Test:
                             str(test.file))
         return dataclasses.replace(test, system=side.prompt_text)
     if side.kind == "live":
-        return dataclasses.replace(test, model=side.model, provider=side.provider or test.provider, scripts=None)
+        provider = side.provider or test.provider
+        return _with_params(dataclasses.replace(test, model=side.model, provider=provider, scripts=None), side.name)
     assert side.script_path is not None
     if side.script_path.is_dir():
         f = side.script_path / f"{slug(test.name)}.json"
         if not f.is_file():
             raise LoadError(f'--model {side.value}: no script for "{test.name}"; expected {f}.')
-        return dataclasses.replace(test, scripts=_load_script_value(f))
-    if n_tests != 1:
-        raise LoadError(f"--model {side.value}: a script file works for one test, and {n_tests} tests were found. "
-                        "Use scripted:<folder>/ with one <test-slug>.json per test.")
-    return dataclasses.replace(test, scripts=_load_script_value(side.script_path))
+        scripts = _load_script_value(f)
+        where = str(f)
+    else:
+        if n_tests != 1:
+            raise LoadError(f"--model {side.value}: a script file works for one test, and {n_tests} tests were found. "
+                            "Use scripted:<folder>/ with one <test-slug>.json per test.")
+        scripts = _load_script_value(side.script_path)
+        where = str(side.script_path)
+    problem = script_provider_problem(scripts, test.provider)
+    if problem:
+        raise LoadError(problem[0], where)
+    return dataclasses.replace(test, scripts=scripts)
+
+
+def _with_params(t: Test, side: str) -> Test:
+    """0.3 SPEC §5: each live side merges model_params for its own model and provider, then checks the result."""
+    base = t.base_params if t.base_params is not None else t.params
+    params = effective_params(base, t.model_params, t.provider, t.model)
+    for k, msg in params_problems(t.provider, params):
+        raise param_error(k, msg, t.model_params, t.provider, t.model, t.params_file or t.file, t.config_file, side)
+    return dataclasses.replace(t, params=params)
 
 
 # ---- runs ---------------------------------------------------------------------------------------
@@ -350,11 +378,18 @@ def money(x: float | None) -> str:
     return f"${x:.2f}"
 
 
+def cap_text(cap: float | None) -> str:
+    """0.3 SPEC §7.1: the cap as typed (Python's :g) when rounding it to 2 decimals would change it."""
+    if cap is not None and round(cap, 2) != cap:
+        return f"${cap:g}"
+    return money(cap)
+
+
 def plan_line(cmp: Compare) -> str:
     t = len(cmp.tests)
     names = "A, B, A again" if cmp.aa else "A, B"
     s = len(cmp.side_keys)
-    tail = f"Spend stops at {money(cmp.cap)} (--max-cost-usd)." if cmp.any_live else "No model is called."
+    tail = f"Spend stops at {cap_text(cmp.cap)} (--max-cost-usd)." if cmp.any_live else "No model is called."
     return (f"Plan: {t} test{'s' if t != 1 else ''} × {s} sides ({names}) × {cmp.k} runs = {cmp.planned} test runs, "
             f"each a full conversation. {tail}")
 
@@ -511,4 +546,8 @@ def side_usage(cmp: Compare, tests: list[TestCompare] | None = None) -> dict[str
                 if c is not None:
                     cost = (cost or 0.0) + c
         out[s] = {"input_tokens": inp, "output_tokens": outp, "cost_usd": cost}
+        if any(tc.tests[s].provider == "openai_responses" for tc in tests):  # 0.3 SPEC §3
+            out[s] = {"input_tokens": inp, "output_tokens": outp,
+                      "reasoning_tokens": sum(r.usage.get("reasoning_tokens", 0) for tc in tests for r in tc.runs[s]),
+                      "cost_usd": cost}
     return out

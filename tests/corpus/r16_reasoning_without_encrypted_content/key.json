@@ -1,0 +1,34 @@
+{
+  "id": "r16_reasoning_without_encrypted_content",
+  "about": "a reasoning item with no encrypted_content is accepted and the run passes (attack 15)",
+  "spec": [
+    "§3",
+    "§9.15"
+  ],
+  "attack": "0.3-15",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r16_reasoning_without_encrypted_content",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          },
+          "attempt_names": [
+            "get_order",
+            "issue_refund"
+          ],
+          "dispatched": [
+            "get_order",
+            "issue_refund"
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

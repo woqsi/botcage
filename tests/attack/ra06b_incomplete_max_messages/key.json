@@ -1,0 +1,23 @@
+{
+  "id": "ra06b_incomplete_max_messages",
+  "about": "Response status 'incomplete' (max_messages) is provider_error, with the next step unused (attack 6)",
+  "spec": [
+    "§3",
+    "§9.6"
+  ],
+  "attack": "0.3-6",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "ra06b_incomplete_max_messages",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

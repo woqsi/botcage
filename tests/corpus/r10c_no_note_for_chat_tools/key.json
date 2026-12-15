@@ -1,0 +1,21 @@
+{
+  "id": "r10c_no_note_for_chat_tools",
+  "about": "no validate note for a Chat-format tools file on openai_chat (0.1 output unchanged)",
+  "spec": [
+    "§4",
+    "§9.18"
+  ],
+  "attack": "0.3-12",
+  "exit": 0,
+  "argv": [
+    "validate",
+    "test.botcage.yaml"
+  ],
+  "header": false,
+  "stdout_contains": [
+    "Nothing was run. This only checks that your test files are valid."
+  ],
+  "stdout_not_contains": [
+    "note:"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "r02_reasoning_steps",
+  "about": "a `reasoning` step key on openai_responses renders a reasoning item and the run passes",
+  "spec": [
+    "§6"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r02_reasoning_steps",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          },
+          "attempt_names": [
+            "get_order",
+            "issue_refund"
+          ],
+          "dispatched": [
+            "get_order",
+            "issue_refund"
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

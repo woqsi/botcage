@@ -1,0 +1,25 @@
+{
+  "id": "r07_text_parts_joined",
+  "about": "every output_text and refusal part across all message items, in order, joined with \\n",
+  "spec": [
+    "§3"
+  ],
+  "attack": "0.3-7",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r07_text_parts_joined",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "reply_regex": true
+          }
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

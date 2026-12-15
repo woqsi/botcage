@@ -1,0 +1,34 @@
+{
+  "id": "r03_text_and_calls",
+  "about": "a step with text and calls: the calls run, the text stays in the history",
+  "spec": [
+    "§6",
+    "0.1 §9.2"
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "r03_text_and_calls",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true,
+            "reply_contains": true
+          },
+          "attempt_names": [
+            "get_order",
+            "issue_refund"
+          ],
+          "dispatched": [
+            "get_order",
+            "issue_refund"
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

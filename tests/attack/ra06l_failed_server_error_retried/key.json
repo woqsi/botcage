@@ -1,0 +1,38 @@
+{
+  "id": "ra06l_failed_server_error_retried",
+  "about": "failed with error.code server_error is retried like a 5xx: the next step answers and the run passes",
+  "spec": [
+    "§3",
+    "0.1 §9.1",
+    "0.1 §9.2"
+  ],
+  "attack": "0.3-6",
+  "flags": [
+    "0.1 §9.2: a retried response uses up one scripted step per attempt, as http_error does."
+  ],
+  "exit": 0,
+  "tests": [
+    {
+      "name": "ra06l_failed_server_error_retried",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "called:issue_refund": true
+          },
+          "attempt_names": [
+            "get_order",
+            "issue_refund"
+          ],
+          "dispatched": [
+            "get_order",
+            "issue_refund"
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

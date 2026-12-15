@@ -37,6 +37,7 @@ class RunResult:
     messages: list[dict] = field(default_factory=list)  # provider format, without the system prompt
     final_text: str = ""
     model_called: bool = False
+    notes: list[str] = field(default_factory=list)  # 0.3: e.g. reasoning input the provider withheld
 
     @property
     def verdict(self) -> str:
@@ -62,10 +63,13 @@ class TestResult:
 
     @property
     def usage(self) -> dict:
-        return {
+        out = {
             "input_tokens": sum(r.usage["input_tokens"] for r in self.runs),
             "output_tokens": sum(r.usage["output_tokens"] for r in self.runs),
         }
+        if self.test.provider == "openai_responses":
+            out["reasoning_tokens"] = sum(r.usage.get("reasoning_tokens", 0) for r in self.runs)
+        return out
 
     def pass_at_1(self) -> float:
         return self.passed / len(self.runs) if self.runs else 0.0
@@ -141,6 +145,9 @@ def run_once(test: Test, index: int, source: str) -> RunResult:
     max_calls = test.limits["max_calls_per_run"]
     batch_no = 0
     final_text = ""
+    notes: list[str] = []
+    if test.provider == "openai_responses":
+        result.usage["reasoning_tokens"] = 0  # 0.3 SPEC §3: JSON usage gains reasoning_tokens, for this provider only
 
     def end(outcome: str, reason: str | None, detail: str = "") -> None:
         result.outcome, result.reason, result.detail = outcome, reason, detail
@@ -160,9 +167,24 @@ def run_once(test: Test, index: int, source: str) -> RunResult:
                 except ProviderError as e:
                     end("errored", "provider_error", str(e))
                     break
-                for k in ("input_tokens", "output_tokens"):
+                for k in result.usage:
                     result.usage[k] += reply.usage.get(k, 0)
-                messages.append(reply.assistant_message)
+                if reply.history is not None:
+                    messages.extend(reply.history)
+                else:
+                    messages.append(reply.assistant_message)
+                if reply.dropped:  # 0.3 SPEC §3, PRODUCT.md §3.5
+                    reasons = ", ".join(dict.fromkeys(reply.dropped))
+                    notes.append(f"note: OpenAI dropped part of the input in turn {turn_no} ({reasons}). The model may "
+                                 "not have seen its earlier reasoning.")
+                if reply.stop is not None:  # 0.3 SPEC §3: only a completed reply continues; its calls never run
+                    batch_no += 1 if reply.calls else 0
+                    for c in reply.calls:
+                        a = _attempt(len(attempts) + 1, batch_no, c, dispatched=False)
+                        a["not_completed"] = True
+                        attempts.append(a)
+                    end("errored", *reply.stop)
+                    break
                 if reply.truncated:
                     end("errored", "truncated", "the model's reply hit its length limit. Raise max_tokens in params.")
                     break
@@ -253,6 +275,9 @@ def run_once(test: Test, index: int, source: str) -> RunResult:
             f"the run finished with {backend.leftover} script step(s) left (steps {backend.pos + 1}–{len(backend.steps)}). "
             "The script and the conversation don't line up.")
 
+    if notes:  # 0.3 SPEC §3: e.g. reasoning input the provider withheld
+        result.notes = notes
+        result.detail = "\n".join(([result.detail] if result.detail else []) + notes)
     result.attempts = attempts
     result.messages = messages
     result.final_text = final_text

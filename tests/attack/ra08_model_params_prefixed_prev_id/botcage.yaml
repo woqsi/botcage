@@ -1,0 +1,2 @@
+model_params:
+  "openai_responses:m-test": {previous_response_id: resp_qa}

@@ -1,0 +1,29 @@
+{
+  "id": "ra04a_incomplete_reasoning_only",
+  "about": "incomplete (max_output_tokens) holding only reasoning is truncated, never completed: its not_called check would otherwise pass (attack 4)",
+  "spec": [
+    "§3",
+    "§9.4"
+  ],
+  "attack": "0.3-4",
+  "flags": [
+    "§3's hint wording is given in quotes; keyed loosely as `max_output_tokens` in the output."
+  ],
+  "exit": 2,
+  "tests": [
+    {
+      "name": "ra04a_incomplete_reasoning_only",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "truncated"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ],
+  "output_contains": [
+    "max_output_tokens"
+  ]
+}

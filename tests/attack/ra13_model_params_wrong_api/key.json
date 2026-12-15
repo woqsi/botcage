@@ -1,0 +1,21 @@
+{
+  "id": "ra13_model_params_wrong_api",
+  "about": "model_params giving reasoning_effort to an openai_responses test is exit 3",
+  "spec": [
+    "§5",
+    "§2"
+  ],
+  "attack": "0.3-13",
+  "flags": [
+    "§10.5: keyed as `model_params.` plus the entry's key and the param, and `botcage.yaml:<line>`; how a quoted provider:id key is written after `model_params.` isn't fixed, so the two are keyed separately."
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "reasoning_effort",
+    "model_params.m-test"
+  ],
+  "marker_absent": true,
+  "stderr_regex": [
+    "(?<![\\w.])botcage\\.yaml:\\d+"
+  ]
+}

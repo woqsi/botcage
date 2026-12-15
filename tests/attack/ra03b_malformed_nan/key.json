@@ -1,0 +1,35 @@
+{
+  "id": "ra03b_malformed_nan",
+  "about": "malformed arguments (NaN is not RFC 8259 JSON): recorded raw, not dispatched, and the run continues (attack 3)",
+  "spec": [
+    "§3",
+    "0.1 §7.3",
+    "§9.3"
+  ],
+  "attack": "0.3-3",
+  "exit": 0,
+  "tests": [
+    {
+      "name": "ra03b_malformed_nan",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "outcome": "completed",
+          "reason": null,
+          "checks": {
+            "not_called:issue_refund": true
+          },
+          "attempts": [
+            {
+              "name": "get_order",
+              "malformed": true,
+              "dispatched": false,
+              "args_raw": "{\"order_id\": NaN}"
+            }
+          ]
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

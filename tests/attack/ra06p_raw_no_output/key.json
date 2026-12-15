@@ -1,0 +1,22 @@
+{
+  "id": "ra06p_raw_no_output",
+  "about": "a raw step holding a Responses body without `output` doesn't parse as a Responses body: provider_error",
+  "spec": [
+    "§6"
+  ],
+  "attack": "0.3-6",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "ra06p_raw_no_output",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "provider_error"
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+model_params:
+  "openai_chat:m-test": {store: true, reasoning_effort: none}

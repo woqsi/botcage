@@ -1,0 +1,31 @@
+{
+  "id": "ra05a_incomplete_with_call",
+  "about": "a valid call inside an incomplete reply is recorded and never dispatched (attack 5)",
+  "spec": [
+    "§3",
+    "§9.5"
+  ],
+  "attack": "0.3-5",
+  "exit": 2,
+  "tests": [
+    {
+      "name": "ra05a_incomplete_with_call",
+      "verdict": "ERROR",
+      "runs": [
+        {
+          "outcome": "errored",
+          "reason": "truncated",
+          "attempts": [
+            {
+              "name": "issue_refund",
+              "dispatched": false
+            }
+          ],
+          "dispatched": [],
+          "world_diff_tables": []
+        }
+      ],
+      "model_source": "scripted"
+    }
+  ]
+}

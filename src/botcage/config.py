@@ -18,24 +18,43 @@ from botcage.values import is_number, non_json_path, strict_loads
 from botcage.world import DEFAULT_KEY, valid_key
 from botcage.yamlio import Doc, load_file
 
-PROVIDERS = ("openai_chat", "anthropic_messages")
-KEY_ENV = {"openai_chat": "OPENAI_API_KEY", "anthropic_messages": "ANTHROPIC_API_KEY"}
+PROVIDERS = ("openai_chat", "anthropic_messages", "openai_responses")
+KEY_ENV = {"openai_chat": "OPENAI_API_KEY", "anthropic_messages": "ANTHROPIC_API_KEY", "openai_responses": "OPENAI_API_KEY"}
 DEFAULT_CLOCK = "2026-01-01T00:00:00Z"
 DEFAULT_LIMITS = {"max_tool_rounds_per_turn": 8, "max_calls_per_run": 50}
 RESERVED_PARAMS = ("model", "messages", "input", "system", "tools", "stream")
+# 0.3 SPEC §2: what openai_responses reserves, each with its reason (PRODUCT.md §3.1).
+RESPONSES_RESERVED = {
+    "store": "botcage sends store: false itself, so transcripts stay complete. Remove it.",
+    "include": 'botcage sends include: ["reasoning.encrypted_content"] itself, so the model\'s reasoning can be passed '
+               "back. Remove it.",
+    "previous_response_id": "botcage sends the whole conversation itself and keeps no state on OpenAI's side, so every "
+                            "run is complete and repeatable. Remove it.",
+    "conversation": "botcage sends the whole conversation itself and keeps no state on OpenAI's side. Remove it.",
+    "prompt": "saved prompt templates live on OpenAI's side; botcage sends your system_prompt as instructions instead. "
+              "Remove it.",
+    "background": "botcage waits for each reply; background mode isn't supported. Remove it.",
+    "instructions": "botcage sends your system_prompt as instructions. Set system_prompt instead.",
+    "input": "botcage builds the conversation from turns. Remove it.",
+    "messages": "botcage builds the conversation from turns. Remove it.",
+    "system": "botcage sends your system_prompt as instructions on this provider. Set system_prompt instead.",
+    "model": "set the model with model: (or --model in compare), not in params.",
+    "tools": "botcage sets tools itself. Remove it from params.",
+    "stream": "botcage doesn't stream replies. Remove it.",
+}
 
 TOP_KEYS = (
     "name", "provider", "model", "system_prompt", "tools", "world", "clock", "fakes", "turns", "expect",
     "repeat", "require", "limits", "script", "params", "description", "tags",
 )
-CONFIG_KEYS = ("provider", "model", "params", "limits", "pricing", "repeat", "require", "clock")
+CONFIG_KEYS = ("provider", "model", "params", "limits", "pricing", "repeat", "require", "clock", "model_params")
 EXPECT_KEYS = (
     "called", "not_called", "calls_in_order", "calls_order", "max_calls", "args", "world",
     "reply_contains", "reply_not_contains", "reply_regex", "reply_not_regex",
 )
 ORDER_MODES = ("in_order", "strict", "any_order")
 MATCHERS = ("regex", "range", "present", "loose")
-STEP_KEYS = ("text", "tool_calls", "http_error", "raw", "usage")
+STEP_KEYS = ("text", "tool_calls", "http_error", "raw", "usage", "reasoning")
 
 
 @dataclass
@@ -92,6 +111,10 @@ class Test:
     pricing: dict
     description: str | None = None
     tags: list[str] = field(default_factory=list)
+    base_params: dict | None = None  # the test's own params, before model_params (0.3 SPEC §5); None = params
+    model_params: dict = field(default_factory=dict)  # botcage.yaml's model_params
+    params_file: Any = None  # the file base_params came from (for error locations)
+    config_file: Any = None  # the botcage.yaml this test used, if any
 
     @property
     def tool_names(self) -> list[str]:
@@ -223,11 +246,11 @@ def _validate_limits(v: _V, value: Any, keys: tuple) -> dict:
     return out
 
 
-def _validate_params(v: _V, value: Any, keys: tuple) -> dict:
+def _validate_params(v: _V, value: Any, keys: tuple, provider: str | None = None) -> dict:
+    """Reserved and wrong-API keys. Without a provider (botcage.yaml with no provider:), 0.1's reserved keys only."""
     v.mapping(value, keys)
-    for k in value:
-        if k in RESERVED_PARAMS:
-            raise v.err(f"{v.path(keys + (k,))}: botcage sets {k} itself. Remove it from params.", keys + (k,))
+    for k, msg in params_problems(provider, value):
+        raise v.err(f"{v.path(keys + (k,))}: {msg}", keys + (k,))
     return value
 
 
@@ -240,6 +263,88 @@ def _validate_pricing(v: _V, value: Any, keys: tuple) -> dict:
             if not is_number(x) or x < 0:
                 raise v.err(f"{v.path(keys + (model, k))}: must be a number >= 0", keys + (model, k))
     return value
+
+
+def _validate_model_params(v: _V, value: Any, keys: tuple) -> dict:
+    """Shape only. The keys are checked once merged, for the provider each run uses (0.3 SPEC §5)."""
+    if not isinstance(value, dict):
+        raise v.err("model_params: must map a model id to its params, like <model id>: {reasoning: {effort: low}}.", keys)
+    for model, p in value.items():
+        if not isinstance(model, str) or not model:
+            raise v.err("model_params: must map a model id to its params, like <model id>: {reasoning: {effort: low}}.",
+                        keys)
+        if not isinstance(p, dict):
+            raise v.err(f"model_params.{model}: must be a mapping of params, like {{reasoning: {{effort: low}}}}.",
+                        keys + (model,))
+        bad = non_json_path(p)
+        if bad is not None:  # pragma: no cover - YAML already checked
+            raise v.err(f"{v.path(keys + (model,))}: {bad} is not a JSON value", keys + (model,))
+    return value
+
+
+def model_params_key(model_params: dict, provider: str, model: str | None) -> str | None:
+    """The model_params entry a run uses: the most specific match, provider:id before id (0.3 SPEC §5).
+
+    Only that one entry applies. Layering id under provider:id would break the SPEC's own example: the openai_chat
+    side would get both reasoning (from the id entry) and reasoning_effort, and reasoning is a wrong-API key there.
+    """
+    if not model:
+        return None
+    for key in (f"{provider}:{model}", model):
+        if isinstance(model_params.get(key), dict):
+            return key
+    return None
+
+
+def effective_params(params: dict, model_params: dict, provider: str, model: str | None) -> dict:
+    """0.3 SPEC §5: the matching model_params entry, shallow-merged over the test's params."""
+    out = dict(params)
+    key = model_params_key(model_params, provider, model)
+    if key is not None:
+        out.update(model_params[key])
+    return out
+
+
+def _shown(x: Any) -> str:
+    return x if isinstance(x, str) else json.dumps(x, ensure_ascii=False)
+
+
+def params_problems(provider: str | None, params: dict) -> list[tuple[str, str]]:
+    """(key, message) for each param the provider can't take: reserved keys (0.1 §9.1, 0.3 SPEC §2) and the other
+    API's reasoning key. openai_chat and anthropic_messages keep 0.1's reserved keys and message."""
+    out: list[tuple[str, str]] = []
+    for k, x in params.items():
+        if provider == "openai_responses":
+            if k in RESPONSES_RESERVED:
+                out.append((k, RESPONSES_RESERVED[k]))
+            elif k == "reasoning_effort":
+                out.append((k, f"openai_responses takes reasoning: {{effort: {_shown(x)}}}, not reasoning_effort."))
+            continue
+        if k in RESERVED_PARAMS:
+            out.append((k, f"botcage sets {k} itself. Remove it from params."))
+        elif provider == "openai_chat" and k == "reasoning":
+            effort = x.get("effort") if isinstance(x, dict) else None
+            shown = _shown(effort) if effort is not None else "<effort>"
+            out.append((k, f"openai_chat takes reasoning_effort: {shown}, not reasoning: {{effort: …}}."))
+    return out
+
+
+def param_error(k: str, msg: str, model_params: dict, provider: str, model: str | None,
+                params_file: Any, cfg_path: Any, side: str = "") -> LoadError:
+    """Where a bad merged param came from (PRODUCT.md §3): the model_params entry, else the file that set params."""
+    key = model_params_key(model_params, provider, model)
+    if key is not None and k in model_params[key] and cfg_path:
+        keys: tuple = ("model_params", key, k)
+        where = cfg_path
+    else:
+        keys = ("params", k)
+        where = params_file
+    label = ".".join(str(x) for x in keys)
+    text = f"{label}: {msg}" + (f" (side {side})" if side else "")
+    try:
+        return load_file(pathlib.Path(where)).error(text, keys)
+    except LoadError:  # pragma: no cover - the file loaded a moment ago
+        return LoadError(text, str(where))
 
 
 def load_config(path: pathlib.Path) -> dict:
@@ -255,11 +360,13 @@ def load_config(path: pathlib.Path) -> dict:
     if "model" in data:
         out["model"] = v.string(data["model"], ("model",))
     if "params" in data:
-        out["params"] = _validate_params(v, data["params"], ("params",))
+        out["params"] = _validate_params(v, data["params"], ("params",), data.get("provider"))
     if "limits" in data:
         out["limits"] = _validate_limits(v, data["limits"], ("limits",))
     if "pricing" in data:
         out["pricing"] = _validate_pricing(v, data["pricing"], ("pricing",))
+    if "model_params" in data:
+        out["model_params"] = _validate_model_params(v, data["model_params"], ("model_params",))
     if "repeat" in data:
         out["repeat"] = v.int_min(data["repeat"], ("repeat",), 1)
     if "require" in data:
@@ -634,6 +741,8 @@ def _validate_steps(steps: Any, where: str, err) -> list[dict]:
                 raise err(f"{w}.raw: must be a provider response body (a mapping)")
         if "text" in step and not isinstance(step["text"], str):
             raise err(f"{w}.text: must be a string")
+        if "reasoning" in step and not isinstance(step["reasoning"], str):
+            raise err(f"{w}.reasoning: must be a string (the reasoning summary)")
         if "usage" in step:
             u = step["usage"]
             if not isinstance(u, dict) or set(u) - {"input_tokens", "output_tokens"}:
@@ -663,6 +772,20 @@ def _validate_steps(steps: Any, where: str, err) -> list[dict]:
                 if "id" in c and (not isinstance(c["id"], str) or not c["id"]):
                     raise err(f"{wc}.id: must be a non-empty string")
     return steps
+
+
+def script_provider_problem(scripts: list[list[dict]], provider: str) -> tuple[str, tuple] | None:
+    """0.3 SPEC §6: the reasoning step key is for openai_responses only. Returns (message, key path)."""
+    if provider == "openai_responses":
+        return None
+    for j, steps in enumerate(scripts):
+        for i, step in enumerate(steps):
+            if "reasoning" in step:
+                where: tuple = ("script", i) if len(scripts) == 1 else ("script", j, i)
+                label = "script" + "".join(f"[{x}]" for x in where[1:])
+                return (f"{label}.reasoning: only openai_responses scripts can hold reasoning; this test runs on "
+                        f"{provider}.", where)
+    return None
 
 
 def _load_script_file(path: pathlib.Path) -> Any:
@@ -733,8 +856,7 @@ def load_test(path: pathlib.Path) -> Test:
 
     provider = merged.get("provider", DEFAULT_PROVIDER[toolset.format])
     if provider not in PROVIDERS:
-        raise v.err(f"provider: must be one of {', '.join(PROVIDERS)} (the OpenAI Responses API isn't supported in 0.1.0)",
-                    ("provider",))
+        raise v.err(f"provider: must be one of {', '.join(PROVIDERS)}", ("provider",))
     model = merged.get("model")
     if model is not None and "model" in data:
         v.string(model, ("model",))
@@ -776,8 +898,18 @@ def load_test(path: pathlib.Path) -> Test:
     repeat = v.int_min(merged["repeat"], ("repeat",), 1) if "repeat" in data else merged.get("repeat", 1)
     require = _validate_require(v, data["require"], ("require",)) if "require" in data else merged.get("require", "all")
     limits = _validate_limits(v, data["limits"], ("limits",)) if "limits" in data else merged.get("limits", dict(DEFAULT_LIMITS))
-    params = _validate_params(v, data["params"], ("params",)) if "params" in data else merged.get("params", {})
+    params = _validate_params(v, data["params"], ("params",), provider) if "params" in data else merged.get("params", {})
     scripts = _load_scripts(v, data["script"], base) if "script" in data else None
+    if scripts is not None:
+        problem = script_provider_problem(scripts, provider)
+        if problem:
+            raise v.err(problem[0], ("script",))
+    model_params = cfg.get("model_params", {})
+    base_params = params
+    params_file = path if "params" in data else cfg_path
+    params = effective_params(base_params, model_params, provider, model)
+    for k, msg in params_problems(provider, params):
+        raise param_error(k, msg, model_params, provider, model, params_file, cfg_path)
 
     description = v.string(data["description"], ("description",), nonempty=False) if "description" in data else None
     tags = v.str_list(data["tags"], ("tags",)) if "tags" in data else []
@@ -790,7 +922,8 @@ def load_test(path: pathlib.Path) -> Test:
         file=path, name=name, provider=provider, model=model, system=system, toolset=toolset, tables=tables,
         keys=keymap, clock=clock, fakes=fakes, turns=turns, expect=expect, repeat=repeat, require=require,
         limits=limits, scripts=scripts, params=params, pricing=cfg.get("pricing", {}),
-        description=description, tags=tags,
+        description=description, tags=tags, base_params=base_params, model_params=model_params,
+        params_file=params_file, config_file=cfg_path,
     )
 
 

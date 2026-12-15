@@ -1,0 +1,23 @@
+{
+  "id": "ra08_model_params_store",
+  "about": "model_params by model id sets store: the merged params are checked, exit 3, naming botcage.yaml's model_params entry and line (§5, §10.5)",
+  "spec": [
+    "§5",
+    "§2",
+    "§10.5"
+  ],
+  "attack": "0.3-8",
+  "flags": [
+    "§10.5: keyed as `model_params.` plus the entry's key and the param, and `botcage.yaml:<line>`; how a quoted provider:id key is written after `model_params.` isn't fixed, so the two are keyed separately."
+  ],
+  "exit": 3,
+  "stderr_contains": [
+    "model_params.",
+    "m-test",
+    "store"
+  ],
+  "marker_absent": true,
+  "stderr_regex": [
+    "(?<![\\w.])botcage\\.yaml:\\d+"
+  ]
+}

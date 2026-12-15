@@ -9,7 +9,7 @@ import pathlib
 import sys
 
 from botcage.errors import LoadError
-from botcage.schemas import DEFAULT_PROVIDER, load_tools
+from botcage.schemas import INIT_PROVIDER, load_tools
 
 GUESSES = (
     (("get_", "list_", "find_"), "read"),
@@ -156,7 +156,7 @@ def cmd_init(args) -> int:
         print(f"botcage: {e}", file=sys.stderr)
         print("botcage: 1 problem; nothing ran.", file=sys.stderr)
         return 3
-    provider = args.provider or DEFAULT_PROVIDER[toolset.format]
+    provider = args.provider or INIT_PROVIDER[toolset.format]
     out = pathlib.Path(args.out)
     names = ("world.yaml", "fakes.py", "example.botcage.yaml")
     existing = [n for n in names if (out / n).exists()]

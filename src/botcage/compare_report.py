@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+from fractions import Fraction
 
 from botcage import __version__
 from botcage import compare_stats as st
@@ -25,6 +26,18 @@ def _rel(p: pathlib.Path) -> str:
         return os.path.relpath(p)
     except ValueError:
         return str(p)
+
+
+STRICT_NOTE = ("note: OpenAI Responses applies strict tool schemas when it can; malformed-argument differences between "
+               "Chat and Responses sides may come from that.")
+
+
+def header_notes(cmp: Compare) -> list[str]:
+    """0.3 SPEC §4: the strict note, when exactly one side runs on openai_responses (PRODUCT.md §5 note 4)."""
+    for tc in cmp.tests:
+        if (tc.tests["A"].provider == "openai_responses") != (tc.tests["B"].provider == "openai_responses"):
+            return [STRICT_NOTE]
+    return []
 
 
 def sides_line(cmp: Compare) -> str:
@@ -141,8 +154,28 @@ def _sub_name(row: FeatureRow) -> str:
     return row.feature.split(": ", 1)[1]
 
 
-def _side_rates(cmp: Compare, row: FeatureRow) -> str:
-    return " · ".join(f"{cmp.side_label(s)} {row.rate_text(s)}" for s in cmp.side_keys)
+def _side_rates(cmp: Compare, row: FeatureRow, skip: frozenset = frozenset()) -> str:
+    return " · ".join(f"{cmp.side_label(s)} {row.rate_text(s)}" for s in cmp.side_keys if s not in skip)
+
+
+def skipped_in(cmp: Compare, tc: TestCompare) -> frozenset:
+    """0.3 SPEC §7.2: the sides skipped entirely in this test (every run of theirs is `skipped`)."""
+    return frozenset(s for s in cmp.side_keys if tc.runs.get(s) and all(r.outcome == "skipped" for r in tc.runs[s]))
+
+
+def _rate(row: FeatureRow, s: str):
+    n = row.n.get(s, 0)
+    return Fraction(row.counts.get(s, 0), n) if n else None
+
+
+def _outcome_rows(cmp: Compare, tc: TestCompare) -> tuple[list[FeatureRow], frozenset]:
+    """Differing outcome rows for the text, leaving out any whose only difference is a skipped side (§7.2)."""
+    skip = skipped_in(cmp, tc)
+    rows = [r for r in tc.analysis.rows if r.kind == "outcome" and _differs(r)]
+    if skip:
+        rest = [s for s in cmp.side_keys if s not in skip]
+        rows = [r for r in rows if len({_rate(r, s) for s in rest}) > 1]
+    return rows, skip
 
 
 def world_groups(cmp: Compare, a) -> list[Group]:
@@ -185,8 +218,8 @@ def _group_lines(cmp: Compare, tc: TestCompare, g: Group) -> list[str]:
     return lines
 
 
-def _plain_groups(cmp: Compare, rows: list[FeatureRow]) -> list[Group]:
-    return [Group(r.feature, _side_rates(cmp, r), [r], False) for r in rows]
+def _plain_groups(cmp: Compare, rows: list[FeatureRow], skip: frozenset = frozenset()) -> list[Group]:
+    return [Group(r.feature, _side_rates(cmp, r, skip), [r], False) for r in rows]
 
 
 def _outcomes_line(cmp: Compare, tc: TestCompare) -> str:
@@ -279,6 +312,8 @@ def _tokens_line(cmp: Compare, usage: dict, priced_hint: bool) -> str:
     for s in cmp.side_keys:
         u = usage[s]
         part = f"{cmp.side_label(s)} {u['input_tokens']} in, {u['output_tokens']} out"
+        if "reasoning_tokens" in u:  # openai_responses sides only (0.3 SPEC §3)
+            part += f" ({u['reasoning_tokens']} reasoning)"
         if u["cost_usd"] is not None:
             part += f" · {money(u['cost_usd'])}"
         parts.append(part)
@@ -293,7 +328,7 @@ def _call_rows(a) -> list[FeatureRow]:
 
 
 def text_report(cmp: Compare, quiet: bool = False) -> str:
-    out = [HEADER, sides_line(cmp)]
+    out = [HEADER, sides_line(cmp)] + header_notes(cmp)
     nts = notices(cmp)
     if quiet:
         out += nts
@@ -326,8 +361,7 @@ def text_report(cmp: Compare, quiet: bool = False) -> str:
             out += [f"    {x}" for x in checks]
         if not a.compared:
             out.append("  not compared: a side has fewer than 2 completed runs; only outcomes are shown")
-            outs = [x for g in _plain_groups(cmp, [r for r in a.rows if r.kind == "outcome" and _differs(r)])
-                    for x in _group_lines(cmp, tc, g)]
+            outs = [x for g in _plain_groups(cmp, *_outcome_rows(cmp, tc)) for x in _group_lines(cmp, tc, g)]
             if outs:
                 out.append("  outcome differences:")
                 out += [f"    {x}" for x in outs]
@@ -343,8 +377,7 @@ def text_report(cmp: Compare, quiet: bool = False) -> str:
         calls = [x for g in _plain_groups(cmp, _call_rows(a)) for x in _group_lines(cmp, tc, g)]
         out.append("  call changes:" if calls else "  call changes: none")
         out += [f"    {x}" for x in calls]
-        outs = [x for g in _plain_groups(cmp, [r for r in a.rows if r.kind == "outcome" and _differs(r)])
-                for x in _group_lines(cmp, tc, g)]
+        outs = [x for g in _plain_groups(cmp, *_outcome_rows(cmp, tc)) for x in _group_lines(cmp, tc, g)]
         if outs:
             out.append("  outcome differences:")
             out += [f"    {x}" for x in outs]
@@ -435,6 +468,8 @@ def md_cell(text: str) -> str:
 def to_markdown(cmp: Compare) -> str:
     cols = [cmp.side_label(s) for s in cmp.side_keys]
     out = [f"## {md_cell(HEADER)}", "", md_cell(sides_line(cmp)), ""]
+    for n in header_notes(cmp):
+        out += [md_cell(n), ""]
     for n in notices(cmp):
         out.append(f"> {md_cell(n)}")
     if notices(cmp):
@@ -476,9 +511,11 @@ def to_markdown(cmp: Compare) -> str:
                 out.append("none")
                 continue
             out += [head, sep]
+            skip = skipped_in(cmp, tc)
             for r in rows:
                 kt = k_text(cmp, tc, r)
-                out.append(f"| {md_cell(r.feature)} | " + " | ".join(r.rate_text(s) for s in cmp.side_keys)
+                out.append(f"| {md_cell(r.feature)} | " + " | ".join("skipped" if s in skip else r.rate_text(s)
+                                                                    for s in cmp.side_keys)
                            + f" | {md_cell(_label(r))} | {md_cell(kt)} |")
         if a.compared:
             out += ["", "**World signatures**", "", "| Side | Runs | Signature |", "|---|---|---|"]
