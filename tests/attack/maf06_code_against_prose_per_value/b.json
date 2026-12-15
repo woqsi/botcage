@@ -1,0 +1,172 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Customer reports broken mugs"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Refund for smashed mugs"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Damaged on delivery, full refund"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Mugs broke in shipping"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Arrived in pieces"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Customer reports broken mugs"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Refund for smashed mugs"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Damaged on delivery, full refund"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Mugs broke in shipping"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Arrived in pieces"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ]
+]

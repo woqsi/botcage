@@ -1,0 +1,19 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "damaged"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ]
+]

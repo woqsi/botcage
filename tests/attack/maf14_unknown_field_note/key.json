@@ -1,0 +1,35 @@
+{
+  "id": "maf14_unknown_field_note",
+  "about": "a listed field that never appears in an added row gives the note; field names aren't validated",
+  "spec": [
+    "0.4 §2.2",
+    "§4.5"
+  ],
+  "attack": "0.4-5",
+  "flags": [
+    "§5.1 'the notices block after the header': keyed as after the header and before `Summary`."
+  ],
+  "exit": 0,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--model",
+    "scripted:b.json",
+    "--repeat",
+    "2"
+  ],
+  "header": false,
+  "stdout_regex": [
+    "\\Abotcage [^\\n]*\\n(?:(?!Summary\\n)[^\\n]*\\n)*?note:\\ _free_text\\ field\\ refunds\\.reasn\\ never\\ appeared\\ in\\ an\\ added\\ or\\ changed\\ row,\\ so\\ it\\ collapses\\ nothing,\\ and\\ refunds's?\\ other\\ fields\\ are\\ compared\\ exactly\\.\\n(?:(?!Summary\\n)[^\\n]*\\n)*?\\n?Summary\\n",
+    "\\Abotcage [^\\n]*\\n(?:(?!Summary\\n)[^\\n]*\\n)*?note:\\ _free_text\\ field\\ tickets\\.summary\\ never\\ appeared\\ in\\ an\\ added\\ or\\ changed\\ row,\\ so\\ it\\ collapses\\ nothing,\\ and\\ tickets's?\\ other\\ fields\\ are\\ compared\\ exactly\\.\\n(?:(?!Summary\\n)[^\\n]*\\n)*?\\n?Summary\\n"
+  ],
+  "stdout_regex_count": {
+    "note:\\ _free_text\\ field\\ refunds\\.reasn\\ never\\ appeared\\ in\\ an\\ added\\ or\\ changed\\ row,\\ so\\ it\\ collapses\\ nothing,\\ and\\ refunds's?\\ other\\ fields\\ are\\ compared\\ exactly\\.": 1,
+    "note:\\ _free_text\\ field\\ tickets\\.summary\\ never\\ appeared\\ in\\ an\\ added\\ or\\ changed\\ row,\\ so\\ it\\ collapses\\ nothing,\\ and\\ tickets's?\\ other\\ fields\\ are\\ compared\\ exactly\\.": 1
+  },
+  "stdout_not_contains": [
+    "free text (not compared word for word)"
+  ]
+}

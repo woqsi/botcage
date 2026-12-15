@@ -1,0 +1,27 @@
+name: "maf04b_four_prose_on_a_prime_only"
+tools: "../_shared/tools_ft.json"
+world: "../_shared/world.yaml"
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "refund_r": {
+      "append": "refunds"
+    },
+    "open_ticket": {
+      "append": "tickets"
+    },
+    "set_note": {
+      "update": "orders",
+      "by": "order_id",
+      "set": [
+        "note"
+      ]
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"called": ["refund_r"]}

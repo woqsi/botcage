@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Callable
 
 from botcage.checks import _field_diffs, rows_pair
@@ -17,6 +18,39 @@ KIND_GROUP = {  # JSON sort order: world, called and call_count, malformed, chec
 WORLD_KINDS = {k for k, g in KIND_GROUP.items() if g == 0}
 COLLAPSE_OVER = 3  # a path with more than 3 distinct `to` values on any side collapses
 ABSENT = "(absent)"
+FREE_TEXT = "<free text>"  # 0.4 SPEC §2.3: written unquoted, so it can't be mistaken for a real (quoted) string
+_FT = "\x00botcage-free-text\x00"
+_FT_JSON = json.dumps(_FT, ensure_ascii=False)
+
+
+def is_prose(v: Any) -> bool:
+    """0.4 SPEC §2.1: a non-empty string with at least one whitespace character."""
+    return isinstance(v, str) and v != "" and any(c.isspace() for c in v)
+
+
+def _masked(v: Any, mode: str) -> Any:
+    """The value as compare sees it: auto fields lose prose values; explicit fields lose every non-empty string."""
+    if mode == "auto":
+        return _FT if is_prose(v) else v
+    return _FT if isinstance(v, str) and v != "" else v
+
+
+def top_field(path: str) -> str:
+    """The top-level field of a changed-field path such as `reason`, `meta.note` or `items[0].sku`."""
+    return re.split(r"[.\[]", path, maxsplit=1)[0]
+
+
+def added_rows(start: dict[str, list[dict]], end: dict[str, list[dict]],
+               key_of: Callable[[str], str]) -> list[tuple[str, dict]]:
+    """(table, row without its key) for each row added between start and end."""
+    out: list[tuple[str, dict]] = []
+    for t in list(start) + [x for x in end if x not in start]:
+        kf = key_of(t)
+        s_keys = {cjson(r.get(kf)) for r in start.get(t, [])}
+        for r in end.get(t, []):
+            if cjson(r.get(kf)) not in s_keys:
+                out.append((t, {k: v for k, v in r.items() if k != kf}))
+    return out
 
 
 def canon(v: Any) -> Any:
@@ -49,17 +83,20 @@ def chunk_text(names: list[str]) -> str:
 class FieldChange:
     """A raw keyed field change, kept until collapsing is decided across all runs."""
 
-    __slots__ = ("path_id", "frm", "to")
+    __slots__ = ("path_id", "frm", "to", "table", "path")
 
-    def __init__(self, path_id: str, frm: str, to: str):
+    def __init__(self, path_id: str, frm: str, to: str, table: str = "", path: str = ""):
         self.path_id, self.frm, self.to = path_id, frm, to
+        self.table, self.path = table, path
 
     def feature(self) -> tuple[str, str]:
         return ("world_field", f"{self.path_id}: {self.frm} → {self.to}")
 
 
-def world_features(start: dict[str, list[dict]], end: dict[str, list[dict]],
-                   key_of: Callable[[str], str]) -> tuple[set[tuple[str, str]], list[FieldChange]]:
+def world_features(start: dict[str, list[dict]], end: dict[str, list[dict]], key_of: Callable[[str], str],
+                   free: dict[str, dict[str, str]] | None = None) -> tuple[set[tuple[str, str]], list[FieldChange]]:
+    """`free` is {table: {field: "auto" | "explicit"}}: those fields of added rows are masked (0.4 SPEC §2.3)."""
+    free = free or {}
     feats: set[tuple[str, str]] = set()
     changes: list[FieldChange] = []
     for t in list(start) + [x for x in end if x not in start]:
@@ -72,9 +109,11 @@ def world_features(start: dict[str, list[dict]], end: dict[str, list[dict]],
         removed = [k for k in s_by if k not in e_by]
         if added:
             feats.add(("world_rows", f"world.{t}: +{_rows(len(added))}"))
+            masks = free.get(t, {})
             for r in added:
-                content = {k: v for k, v in r.items() if k != kf}
-                feats.add(("world_row_added", f"world.{t}: + {cjson(content)}"))
+                content = {k: (_masked(v, masks[k]) if k in masks else v) for k, v in r.items() if k != kf}
+                shown = cjson(content).replace(_FT_JSON, FREE_TEXT) if masks else cjson(content)
+                feats.add(("world_row_added", f"world.{t}: + {shown}"))
         if removed:
             feats.add(("world_rows", f"world.{t}: -{_rows(len(removed))}"))
             for k in removed:
@@ -87,7 +126,7 @@ def world_features(start: dict[str, list[dict]], end: dict[str, list[dict]],
             for d in diffs:
                 frm = ABSENT if d.get("_missing_from") else cjson(d["from"])
                 to = ABSENT if d.get("_missing_to") else cjson(d["to"])
-                changes.append(FieldChange(f"world.{t}[{k}].{d['path']}", frm, to))
+                changes.append(FieldChange(f"world.{t}[{k}].{d['path']}", frm, to, t, d["path"]))
         if t in start and len(s_rows) == len(e_rows) and rows_pair(s_rows, e_rows, jeq):
             feats.add(("world_unchanged", f"world.{t}: unchanged"))
     return feats, changes

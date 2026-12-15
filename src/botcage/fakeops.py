@@ -10,6 +10,7 @@ import json
 import os
 import pathlib
 import sys
+import threading
 import traceback
 from dataclasses import dataclass, field
 from types import ModuleType
@@ -61,8 +62,16 @@ class BindError(Exception):
     """The arguments don't fit the Python fake's signature: a malformed call."""
 
 
+_IMPORT_LOCK = threading.RLock()  # 0.4 SPEC §3: sys.path is process-wide, so imports go one at a time
+
+
 def import_fresh(path: pathlib.Path) -> ModuleType:
     """Import a fakes module under a new, unique name, with its folder on sys.path during the import."""
+    with _IMPORT_LOCK:
+        return _import_fresh(path)
+
+
+def _import_fresh(path: pathlib.Path) -> ModuleType:
     name = f"_botcage_fakes_{next(_module_counter)}_{path.stem}"
     spec = importlib.util.spec_from_file_location(name, str(path))
     if spec is None or spec.loader is None:

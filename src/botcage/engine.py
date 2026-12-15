@@ -322,28 +322,86 @@ class CostTracker:
         return self.cap is not None and self.spent >= self.cap
 
 
-def run_test(test: Test, backend: str = "auto", repeat: int | None = None, cost: CostTracker | None = None) -> TestResult:
-    source = model_source(test, backend)
-    n = repeat if repeat is not None else test.repeat
+def run_test(test: Test, backend: str = "auto", repeat: int | None = None, cost: CostTracker | None = None,
+             jobs: int = 1) -> TestResult:
+    return run_tests([test], backend, repeat, cost, jobs)[0]
+
+
+def _cap_detail(cost: CostTracker) -> str:
+    return f"skipped: the estimated cost had reached ${cost.spent:.4f} (--max-cost-usd {cost.cap:g})."
+
+
+def run_tests(tests: list[Test], backend: str = "auto", repeat: int | None = None, cost: CostTracker | None = None,
+              jobs: int = 1, err=None, progress: bool = False) -> list[TestResult]:
+    """Every run of every test, up to `jobs` at once, started by test then repeat (0.4 SPEC §3).
+
+    Results go into fixed slots, so the outcome is the same for any `jobs` when no cost cap binds.
+    """
+    from botcage.parallel import DONE, RUN, WAIT, inflight_estimate, schedule
+
     cost = cost or CostTracker(None)
-    runs: list[RunResult] = []
-    t0 = time.monotonic()
-    priced = test.model in test.pricing if test.model else False
-    for i in range(1, n + 1):
-        if source == "live" and cost.blocked():
-            r = RunResult(index=i, outcome="cost_cap", reason="cost_cap",
-                          detail=f"skipped: the estimated cost had reached ${cost.spent:.4f} (--max-cost-usd {cost.cap:g}).")
-            runs.append(r)
-            continue
-        r = run_once(test, i, source)
-        c = run_cost(test, r.usage)
+    sources = [model_source(t, backend) for t in tests]
+    counts = [repeat if repeat is not None else t.repeat for t in tests]
+    runs: list[list[RunResult | None]] = [[None] * n for n in counts]
+    seconds = [0.0] * len(tests)
+    slots = [(ti, i) for ti in range(len(tests)) for i in range(1, counts[ti] + 1)]
+    finished_costs: dict[int, list[float]] = {}  # test -> costs of its finished live runs
+    capped = False
+    done = 0
+
+    def live(slot) -> bool:
+        return sources[slot[0]] == "live"
+
+    def admit(slot, in_flight) -> str:
+        nonlocal capped
+        ti, i = slot
+        if live(slot) and cost.cap is not None:
+            if capped or cost.spent >= cost.cap:
+                capped = True
+                runs[ti][i - 1] = RunResult(index=i, outcome="cost_cap", reason="cost_cap", detail=_cap_detail(cost))
+                return DONE
+            flying = [s for s in in_flight if live(s)]
+            if flying and cost.spent + inflight_estimate(flying, lambda s: s[0], finished_costs) >= cost.cap:
+                return WAIT
+        return RUN
+
+    def start(slot) -> tuple[RunResult, float]:
+        t0 = time.monotonic()
+        r = run_once(tests[slot[0]], slot[1], sources[slot[0]])
+        return r, time.monotonic() - t0
+
+    def finish(slot, out) -> None:
+        nonlocal done
+        r, took = out
+        ti, i = slot
+        runs[ti][i - 1] = r
+        seconds[ti] += took
+        done += 1
+        c = run_cost(tests[ti], r.usage)
         if c is not None:
             cost.spent += c
-        runs.append(r)
-    total = run_cost(test, {"input_tokens": sum(r.usage["input_tokens"] for r in runs),
-                            "output_tokens": sum(r.usage["output_tokens"] for r in runs)}) if priced else None
-    return TestResult(test=test, model_source=source, runs=runs, verdict=_verdict(test, runs), cost_usd=total,
-                      seconds=time.monotonic() - t0)
+            if live(slot):
+                finished_costs.setdefault(ti, []).append(c)
+
+    def progress_line() -> str:
+        line = f"progress: {done} of {len(slots)} runs finished"
+        priced = any(sources[ti] == "live" and tests[ti].model in tests[ti].pricing for ti in range(len(tests)))
+        if priced:
+            from botcage.compare import money
+
+            line += f" · {money(cost.spent)} spent"
+        return line
+
+    schedule(slots, jobs, admit, start, finish, progress_line if progress else None, err)
+    out = []
+    for ti, t in enumerate(tests):
+        rs = [r for r in runs[ti] if r is not None]
+        priced = t.model in t.pricing if t.model else False
+        total = run_cost(t, {"input_tokens": sum(r.usage["input_tokens"] for r in rs),
+                             "output_tokens": sum(r.usage["output_tokens"] for r in rs)}) if priced else None
+        out.append(TestResult(test=t, model_source=sources[ti], runs=rs, verdict=_verdict(t, rs), cost_usd=total,
+                              seconds=seconds[ti]))
+    return out
 
 
 def exit_code(results: list[TestResult]) -> int:

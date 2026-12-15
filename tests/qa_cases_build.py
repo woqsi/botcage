@@ -512,6 +512,8 @@ def write_shared(suite_dir: Path) -> None:
     from qa_cases_compare import CMP_FAKES_PY, CMP_TOOLS_JSON  # 0.2 compare fixtures
     dump("tools_cmp.json", CMP_TOOLS_JSON)
     (sh / "fakes_cmp.py").write_text(CMP_FAKES_PY, encoding="utf-8")
+    from qa_cases_freetext import FT_TOOLS_JSON  # 0.4 free-text fixtures
+    dump("tools_ft.json", FT_TOOLS_JSON)
 
 
 def write_all() -> int:
@@ -554,6 +556,7 @@ if __name__ == "__main__":
     import qa_cases_build as B  # the same module object the case files import
     import qa_cases_compare  # noqa: F401  (0.2 compare cases)
     import qa_cases_corpus  # noqa: F401  (registers cases)
+    import qa_cases_freetext  # noqa: F401  (0.4 free-text cases)
     import qa_cases_responses  # noqa: F401  (0.3 openai_responses cases; moves x35)
     n = B.write_all()
     by = {}

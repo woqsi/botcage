@@ -19,6 +19,8 @@ def pytest_addoption(parser) -> None:
     g.addoption("--botcage-repeat", type=int, default=None, metavar="N", help="run each botcage test N times")
     g.addoption("--botcage-model-backend", choices=("auto", "scripted", "live"), default="auto",
                 help="auto (default), scripted or live")
+    g.addoption("--botcage-jobs", type=str, default="1", metavar="N",
+                help="run up to N of a test's repeats at once (default 1); for several tests at once, use pytest-xdist")
 
 
 def _roots(config) -> list[pathlib.Path]:
@@ -27,6 +29,26 @@ def _roots(config) -> list[pathlib.Path]:
 
 def _under(path: pathlib.Path, root: pathlib.Path) -> bool:
     return path == root or root in path.parents
+
+
+def _jobs(config) -> int:
+    raw = str(config.getoption("botcage_jobs"))
+    try:
+        v = int(raw)
+    except ValueError:
+        v = 0
+        try:
+            float(raw)
+            shown = raw
+        except ValueError:
+            shown = f'"{raw}"'
+    else:
+        shown = raw
+    if v < 1:
+        import pytest
+
+        raise pytest.UsageError(f"--botcage-jobs must be a whole number, 1 or more; got {shown}.")
+    return v
 
 
 def pytest_configure(config) -> None:
@@ -38,6 +60,7 @@ def pytest_configure(config) -> None:
         import pytest
 
         raise pytest.UsageError("--botcage-repeat must be 1 or more.")
+    _jobs(config)
     for root in roots:
         if not root.exists():
             import pytest
@@ -99,7 +122,7 @@ def _file_class():
 
         def setup(self) -> None:
             backend = self.config.getoption("botcage_model_backend")
-            self.result = run_test(self.test, backend, self.config.getoption("botcage_repeat"))
+            self.result = run_test(self.test, backend, self.config.getoption("botcage_repeat"), jobs=_jobs(self.config))
             self.user_properties.append(("botcage.model_source", self.result.model_source))
             if self.result.verdict == ERROR:
                 raise BotcageError(self._text())

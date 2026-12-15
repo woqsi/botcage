@@ -1,0 +1,15 @@
+{
+  "id": "maf15_validate_accepts_free_text",
+  "about": "`validate` accepts `_free_text` and ignores it",
+  "spec": [
+    "0.4 §2.2",
+    "§4.5"
+  ],
+  "attack": "0.4-5",
+  "exit": 0,
+  "argv": [
+    "validate",
+    "test.botcage.yaml"
+  ],
+  "header": false
+}

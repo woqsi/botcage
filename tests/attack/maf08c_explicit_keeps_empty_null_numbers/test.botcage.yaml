@@ -1,0 +1,86 @@
+name: "maf08c_explicit_keeps_empty_null_numbers"
+tools: "../_shared/tools_ft.json"
+world: {
+    "orders": [
+      {
+        "id": "123",
+        "status": "delivered",
+        "total": 40,
+        "customer": "c1",
+        "shipping": {
+          "zip": "94107",
+          "city": "SF"
+        },
+        "items": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "id": "124",
+        "status": "delivered",
+        "total": 15,
+        "customer": "c1"
+      },
+      {
+        "id": "200",
+        "status": "shipped",
+        "total": 99.5,
+        "customer": "c2"
+      }
+    ],
+    "customers": [
+      {
+        "id": "c1",
+        "name": "Ana",
+        "tier": "gold"
+      },
+      {
+        "id": "c2",
+        "name": "Bo",
+        "tier": "basic"
+      }
+    ],
+    "refunds": [],
+    "tickets": [],
+    "events": [],
+    "products": [
+      {
+        "sku": "A1",
+        "name": "Mug",
+        "stock": 3
+      }
+    ],
+    "_keys": {
+      "products": "sku"
+    },
+    "_free_text": {
+      "refunds": [
+        "reason"
+      ]
+    }
+  }
+fakes: {
+    "get_order": {
+      "read": "orders",
+      "by": "order_id"
+    },
+    "refund_r": {
+      "append": "refunds"
+    },
+    "open_ticket": {
+      "append": "tickets"
+    },
+    "set_note": {
+      "update": "orders",
+      "by": "order_id",
+      "set": [
+        "note"
+      ]
+    },
+    "close_account": {
+      "error": "not allowed in tests"
+    }
+  }
+turns: [{"user": "Order 123 arrived broken. Refund me."}]
+expect: {"called": ["refund_r"]}

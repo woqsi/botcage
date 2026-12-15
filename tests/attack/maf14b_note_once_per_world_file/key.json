@@ -1,0 +1,48 @@
+{
+  "id": "maf14b_note_once_per_world_file",
+  "about": "two tests sharing one world file: the note prints once per file and field; never with --quiet",
+  "spec": [
+    "0.4 §5.1"
+  ],
+  "attack": "0.4-5",
+  "steps": [
+    {
+      "exit": 0,
+      "argv": [
+        "compare",
+        ".",
+        "--model",
+        "scripted:sa",
+        "--model",
+        "scripted:sb",
+        "--repeat",
+        "2"
+      ],
+      "header": false,
+      "stdout_regex_count": {
+        "note:\\ _free_text\\ field\\ refunds\\.reasn\\ never\\ appeared\\ in\\ an\\ added\\ or\\ changed\\ row,\\ so\\ it\\ collapses\\ nothing,\\ and\\ refunds's?\\ other\\ fields\\ are\\ compared\\ exactly\\.": 1
+      },
+      "stdout_not_contains": [
+        "free text (not compared word for word)"
+      ]
+    },
+    {
+      "exit": 0,
+      "argv": [
+        "compare",
+        ".",
+        "--model",
+        "scripted:sa",
+        "--model",
+        "scripted:sb",
+        "--repeat",
+        "2",
+        "--quiet"
+      ],
+      "header": false,
+      "stdout_not_contains": [
+        "never appeared in an added"
+      ]
+    }
+  ]
+}

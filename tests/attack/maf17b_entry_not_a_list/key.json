@@ -1,0 +1,27 @@
+{
+  "id": "maf17b_entry_not_a_list",
+  "about": "a bad _free_text shape is exit 3 with PRODUCT.md §2.1's wording (SPEC §5.2)",
+  "spec": [
+    "0.4 §5.2"
+  ],
+  "attack": "0.4-5",
+  "flags": [
+    "0.4 §5.2 and PRODUCT.md §2.1; an entry with a non-string item is keyed with the 'list of field names' wording."
+  ],
+  "exit": 3,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--model",
+    "scripted:b.json",
+    "--repeat",
+    "2"
+  ],
+  "header": false,
+  "marker_absent": true,
+  "stderr_contains": [
+    "world._free_text.refunds: must be a list of field names, like [reason]."
+  ]
+}

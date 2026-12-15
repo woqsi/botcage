@@ -225,3 +225,60 @@ Written from the 0.3 SPEC v2 and the decisions comment alone. Eng's 0.3 worktree
 - keyed cases: 516 (350 attack, 166 corpus), of which 75 are 0.3 cases (74 new, plus `x35` moved);
 - contract tests: **626**. That's the 516 keyed cases, 35 live, 21 outputs, 16 compare-stub and 38 responses tests;
 - plus case 19, the live attack, which runs in Phase 2.
+
+## 0.4 free text and `--jobs` (SPEC v2, frozen 2026-12-08, woqsi/ops#88)
+
+Written from the 0.4 SPEC v2 and the decisions comment alone. Eng's 0.4 worktree and branch weren't opened. Attack numbers are 0.4 §4.
+
+| File | What it is |
+|---|---|
+| `qa_cases_freetext.py` | **27 keyed cases** (`mf01`–`mf03` and `maf04a`–`maf17c`) on new fixtures, `tools_ft.json`. Refunds and tickets come from declarative `append` fakes, so a row holds exactly the arguments the model sent. They cover attacks 1–6: wording collapse; wrong amounts and wrong order ids that must **not** collapse; the 3-against-4 boundary per side, A′ included; numbers and codes never collapsing; per-value collapse; `""`, `null` and absent kept; `_free_text` forcing, `{t: []}`, unknown table, unknown-field note, `world_field` collapse, two tables and the sorted line, `--quiet`, `check` and `validate` accepting it; and the Holm family after collapse. |
+| `qa_compare_oracle.py` | Adds QA's reading of 0.4 §2: `is_prose`, `free_text_fields` (decided once per test, on completed runs, before any feature), `collapse_row` and the `<free text>` display. `plan()` reads `_free_text` from an inline world, so every 0.2 key is byte-identical. |
+| `test_contract_jobs.py` | **30 tests** for §3. **Attack 7:** sleeping fakes make runs finish out of order; `check` and `compare` at `--jobs 1` against `--jobs 8`, three times, with every output compared. `--jobs 8` must also be really parallel (wall time), and every single-step scripted corpus and attack case plus both examples must match at 1 and 8. **Attack 8:** module globals and sibling imports. **Attack 9:** cap prefix and spend bound, for `compare` (×3) and `check`. **Attack 10:** one crash among 8 runs. **Attack 11:** `--jobs` 0, -1, 1.5 and x for both commands. **Attack 12:** the plan line, the tip (four conditions), progress and `--quiet`, the rate-limit note, and Ctrl-C. Plus the pytest plugin's `--botcage-jobs`. |
+| `test_contract_selfcheck_freetext.py` | The oracle on hand-checked examples. Every free-text behaviour is replayed on the gated engine; coverage of attacks 1–14 is checked. |
+| `live_attack_04.py` | **Attack 14, live**, Phase 2 only. It reruns #84's paths 1 and 5a with `--jobs 4`, uncapped for cost, and reports the wall time against 777 s and 778 s, the spend, the `free_text` decision, and whether the real findings survive. |
+
+**Attack 13 (regression):** none of QA's 0.1–0.3 cases has prose in added rows, so **no QA key changes on purpose**. On `main` (0.3.0), all 516 old cases pass. 21 of the 23 new free-text cases miss there. The other 2 (`maf04a`, `maf05`) key behaviour that doesn't change.
+
+**Strictest readings (flagged; coordinator please confirm):**
+1. **A listed `_free_text` field is a free-text field** for the JSON and the report line, even if no added row ever has it (`maf14` doesn't key it, but the line is keyed wherever the oracle lists one).
+2. **The unknown-field note** (`maf14`, §5.1) is keyed in the notices block: after the header and before `Summary`, once per world file and field (`maf14b`), and never with `--quiet`.
+3. **The determinism diff** removes the stderr plan line, along with the progress and estimate lines. §3 changes the plan line for N > 1 on purpose, so it can't be byte-identical; the live plan line is keyed exactly in its own test.
+4. **The cap test's lower bound** (spend ≥ $5 at a $5.50 cap) is QA's reading of the start rule with exact $1 estimates. Only the upper bound is a SPEC guarantee.
+5. **`--jobs` must be really parallel:** `--jobs 8` must take less than 60% of `--jobs 1`'s wall time on the sleeping-fakes suite. Without this check, a build that ignored `--jobs` would pass the identity tests vacuously.
+
+**Controls (2026-12-08, before any Eng build):**
+- **Self-checks:** 1330 passed (0.1/0.2) and 131 passed (0.3 and 0.4).
+- **On `main`:** the 16 `--jobs` tests fail. The 12 that pass key unchanged behaviour (no tip, no note, bad `--jobs` rejected).
+- **A wrapper that strips `--jobs` and runs 0.3:**
+  - every non-`_free_text` case gives identical outputs, so the harness is sound;
+  - the sleeping-fakes tests fail only on the parallel guard;
+  - the 8 `_free_text` cases fail, because 0.3 rejects the key.
+
+**§5 clarifications (2026-12-08):**
+- **§5.1:** the note's position, and that it prints once (`maf14`, `maf14b`).
+- **§5.2:** the three bad-shape errors (`maf17a`–`c`), and the unknown-table wording (`maf13`), from PRODUCT.md §2.1.
+- **§5.3:** the scripted plan line at N > 1 (`test_plan_line_scripted_with_jobs`).
+- **§5.4:** the singular rate-limit note on `check` (`test_rate_limit_note_singular_check`).
+- **§5.5:** exactly one waiting line on Ctrl-C (`Stopping: … Waiting for 3 runs already going (at most 2 minutes)…`).
+- An invalid `--jobs` error now has to name `--jobs`.
+
+**Round 1 against Eng `6cebdd4` (2026-12-08):** QA fixed two of its own errors:
+- the sleeping-fakes `check` suite now lives in `chk/`, because `check .` rightly picked up `cmp/`'s scriptless test;
+- the rate-limit note is accepted on stdout or stderr, since §3 says "after the report" without naming a stream, and Eng prints it on stderr.
+
+**§6.1 and §6.2 rulings (2026-12-08):**
+- **The note** fires only for a listed field that appears neither in an added row nor in a changed field of an existing row. It reads `note: _free_text field <t>.<f> never appeared in an added or changed row, so it collapses nothing, and <t>'s other fields are compared exactly.`
+  - **The possessive is keyed as `<t>'s` or `<t>'`:** §6.2's template has `'s`, but §6.1's example had `refunds'`. **Coordinator: please confirm which.**
+- **The free-text line** leaves out only explicit fields that collapsed nothing. When nothing is left, no line prints (`maf14`, `maf14b`).
+- **`maf10`'s `orders.note`** collapses `world_field` changes, so it stays in the line and gets no note.
+- **Every other free-text case** keys that no note appears in either wording.
+- **The JSON** still lists unseen fields as `explicit`.
+- **Controls:**
+  - Eng `6cebdd4` misses exactly `maf10`, `maf14` and `maf14b`;
+  - a rewrite of its output to §6.2 gives 0 misses over all 543 cases.
+
+**Counts:**
+- keyed cases: 543 (376 attack, 167 corpus), 27 of them for 0.4;
+- contract tests: **683**. That's the 543 keyed cases, 35 live, 21 outputs, 16 compare-stub, 38 responses and 30 jobs tests;
+- plus attack 14, which runs live in Phase 2.

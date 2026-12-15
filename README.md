@@ -55,7 +55,7 @@ def issue_refund(world, order_id, amount):
 
 ```console
 $ uvx botcage check double_refund.botcage.yaml
-botcage 0.3.0 · mode: prompt, app code not run
+botcage 0.4.0 · mode: prompt, app code not run
 
 FAIL  double refund
       model: scripted (not called)
@@ -134,7 +134,7 @@ def test_refund():
 
 `assert_called_once_with` would catch this one. But your mock's `get_order` still says `delivered` after the refund, so turn 2 runs against a world that can't exist.
 
-Both files are in [`examples/double_refund/`](https://github.com/woqsi/botcage/tree/v0.3.0/examples/double_refund/). botcage's own CI runs both: the mock test passes, and botcage fails with the line above.
+Both files are in [`examples/double_refund/`](https://github.com/woqsi/botcage/tree/v0.4.0/examples/double_refund/). botcage's own CI runs both: the mock test passes, and botcage fails with the line above.
 
 > [!IMPORTANT]
 > **What this does not test**
@@ -198,7 +198,7 @@ A scripted run checks your tests and fakes, not your model. The report says so.
 
 `botcage compare` runs the same tests on your current model and the new one, 10 times each. It also runs your current model a second time, to show how much it varies on its own. Then it shows what each side did differently **to the world**, and labels each difference `likely real` or `can't tell`.
 
-Try it free with two scripted "models" in [`examples/upgrade/`](https://github.com/woqsi/botcage/tree/v0.3.0/examples/upgrade/):
+Try it free with two scripted "models" in [`examples/upgrade/`](https://github.com/woqsi/botcage/tree/v0.4.0/examples/upgrade/):
 - `old.json` refunds the broken order once.
 - `new.json` also gives $10 store credit every time, and refunds twice in 4 of its 10 runs.
 
@@ -206,7 +206,7 @@ Try it free with two scripted "models" in [`examples/upgrade/`](https://github.c
 $ cd examples/upgrade
 $ botcage compare refund.botcage.yaml --model scripted:old.json --model scripted:new.json
 Plan: 1 test × 3 sides (A, B, A again) × 10 runs = 30 test runs, each a full conversation. No model is called.
-botcage 0.3.0 · compare · mode: prompt, app code not run
+botcage 0.4.0 · compare · mode: prompt, app code not run
 A: scripted:old.json · B: scripted:new.json · K=10 · A/A on
 
 Summary
@@ -230,13 +230,14 @@ No model was called. These results check your tests, not your bot.
 
 - **It reports and never fails a build.** Exit 0 means the report is complete. Exit 2 means it's partial: the cost cap was hit, or a side couldn't run. There's no exit 1.
 - **These differences come from your fakes and tests, not your real systems.** "Same rate" doesn't prove nothing changed.
+- **Wording isn't behaviour.** Text a model writes in its own words, such as a refund reason, is compared as `<free text>`, so you see what the bot did, not how it phrased it. Amounts, ids and codes are always compared exactly.
 - **On your real models:**
 
   ```bash
   botcage compare tests/ --model <current model id> --model <new model id> --max-cost-usd 20
   ```
 
-  With the second run of your current model on (the default), that's **3 × 10 × your tests** test runs: 10 tests is 300 runs, each a full conversation. `--max-cost-usd` is required. botcage prints the plan before it starts, then its running estimate after the first few runs.
+  With the second run of your current model on (the default), that's **3 × 10 × your tests** test runs: 10 tests is 300 runs, each a full conversation. `--max-cost-usd` is required. botcage prints the plan before it starts, then its running estimate after the first few runs. Add `--jobs 4` to run up to 4 at a time.
 - **Another provider:** `--model anthropic_messages:<id>`, `--model openai_chat:<id>` or `--model openai_responses:<id>`. botcage converts the tool schemas. `params` go as they are, so put settings that only one model accepts in `model_params` (see "OpenAI Responses and reasoning models").
 - **A prompt change:** `--prompt old.md --prompt new.md`, on a live model; the scripted model ignores the prompt. To change the model *and* the prompt, run two compares: the model first, then the prompt.
 
@@ -258,7 +259,7 @@ No model was called. These results check your tests, not your bot.
 - [Reports](#reports)
 - [pytest](#pytest)
 - [GitHub Action](#github-action)
-- [Not in 0.3.0](#not-in-030)
+- [Not in 0.4.0](#not-in-040)
 
 ### Install
 
@@ -310,12 +311,14 @@ orders:
   - {id: "123", status: delivered, total: 40, customer: c1}
 refunds: []
 _keys: {orders: id}
+_free_text: {refunds: [reason]}     # optional, for compare: see "compare" below
 ```
 
 - Keys are strings or integers, unique in their table. `"123"` and `123` are different keys.
 - Every run starts from a fresh copy. Nothing carries over between tests or repeats.
 - A table you check, or that a one-line fake uses, must be declared here, even as `[]`.
 - Values compare as JSON: `40` equals `40.0`, but `true` isn't `1`, `"123"` isn't `123`, and `null` isn't a missing key.
+- `_keys` and `_free_text` are settings, not tables. `check` ignores `_free_text`; only `compare` uses it.
 
 ### Fakes
 
@@ -358,7 +361,8 @@ def issue_refund(world, order_id, amount):
 
 - `ToolError`, not found and duplicate keys go back to the model as tool errors, and the run goes on.
 - Any other exception, a return value that isn't JSON, or misuse of the world (reading an undeclared table, changing a key) is a bug in the fake. The run ends as an ERROR with a traceback to your line, so a broken fake never looks like model behaviour.
-- The fakes module is imported fresh for every run, so module globals don't leak between repeats.
+- The fakes module is imported fresh for every run, so module globals don't leak between repeats, even with `--jobs`.
+- With `--jobs` above 1, runs share one Python process: fakes must not change process-wide state. That includes environment variables, the working folder, the `random` module, modules your fakes import, and files.
 - Arguments that don't fit the function's signature (an extra one, a missing one) count as a malformed call: the model gets `invalid arguments: ...`, and the fake isn't called.
 
 **Unknown tools.** If the model calls a tool that isn't in your tools file, the run stops and fails. The report says which tool it was.
@@ -451,7 +455,12 @@ pricing:
   <model id>: {input_per_mtok: 3.00, output_per_mtok: 15.00}
 ```
 
-`--max-cost-usd 5` stops starting live runs once the estimated cost reaches $5. It can overshoot by one run.
+`--max-cost-usd X` stops starting new runs once the spend so far, plus an estimate for the runs already going, reaches X. With `--jobs N`, up to N runs can be going at once, so the final spend can pass X by up to N runs' cost (by one run with the default `--jobs 1`). Set the cap with that margin in mind. Before the first run finishes there's no estimate yet, so the first N runs always start.
+
+**Running in parallel.** `--jobs N` (for `check` and `compare`) runs up to N runs at once. The default is 1. The output is the same for any N, in the same order; only timings differ. 4 is a good start.
+- Rate limits are your provider's. Each run retries on its own, and botcage doesn't slow down across runs. If runs hit the limit, botcage says so after the report and suggests a lower `--jobs`. Runs dropped that way leave the compare incomplete (exit 2).
+- With `--jobs` above 1, runs share one Python process, so fakes must not change process-wide state (see "Fakes").
+- Long runs print `progress: … runs finished` on stderr every 30 seconds, so CI services that stop silent jobs keep the step alive. `--quiet` turns it off.
 
 ### OpenAI Responses and reasoning models
 
@@ -499,13 +508,14 @@ model_params:
 ```
 botcage check PATH... [--repeat N] [--model-backend auto|scripted|live]
                     [--junit OUT.xml] [--json OUT.json] [--transcripts DIR]
-                    [--max-cost-usd X] [--quiet]
+                    [--max-cost-usd X] [--jobs N] [--quiet]
 botcage validate PATH...
 botcage init --tools TOOLS.json [--provider openai_chat|openai_responses|anthropic_messages] [--out DIR]
 ```
 
 - `--model-backend auto` (the default) uses a test's script when it has one, and the live model otherwise. `scripted` runs scripts only; `live` always calls the model.
 - `validate` checks every file, and says which tests would call a live model, without running anything.
+- `--jobs N` runs up to N runs at once (default 1). See "Running in parallel" under "Live runs".
 
 | Exit code | Meaning |
 |---|---|
@@ -518,7 +528,7 @@ botcage init --tools TOOLS.json [--provider openai_chat|openai_responses|anthrop
 
 ```
 botcage compare PATH... (--model A --model B | --prompt A.md --prompt B.md)
-                [--repeat K] [--no-aa] [--max-cost-usd X]
+                [--repeat K] [--no-aa] [--max-cost-usd X] [--jobs N]
                 [--json OUT.json] [--markdown OUT.md] [--transcripts DIR] [--quiet]
 ```
 
@@ -535,7 +545,13 @@ Runs every test on side A and side B, K times each (default 10), plus side A a s
 
 **Labels.** Each difference gets an exact two-sided Fisher test between A and B, corrected with Holm within each test. It's `likely real` only if that corrected p is under 0.05 and A doesn't differ from A again. Otherwise it's `can't tell`, with the reason in brackets when there is one, and for a plain `can't tell` botcage estimates how many runs per side would tell, if the rates held. Equal rates read `same rate`, which isn't proof that nothing changed.
 
-**Cost.** A live side needs `--max-cost-usd` and `pricing`. The plan goes to stderr before anything runs, and a running estimate once every live side, A again included, has finished a run. Scripted runs never count against the cap.
+**Free text.** Text a model writes in its own words, such as a refund `reason` or a ticket `summary`, would make every run look different. In compare, a field holding prose (a string with a space in it) is free text for a test when **more than 3 different prose values** of it turn up in the rows that a side added across its runs. Free-text prose shows as `<free text>`, so runs that differ only in wording count as the same.
+- **Never collapsed automatically:** numbers, codes and ids without spaces, `""`, `null` and missing fields. A wrong amount or a wrong order id always shows.
+- **To choose for yourself,** list fields in the world file: `_free_text: {refunds: [reason]}`. A table you list there uses only your list, so `_free_text: {refunds: []}` compares every refunds field exactly.
+- The report names the free-text fields of each test, and says why each one counts.
+- `check` always compares exact values.
+
+**Cost.** A live side needs `--max-cost-usd` and `pricing`. The plan goes to stderr before anything runs, and a running estimate once every live side, A again included, has finished a run. Scripted runs never count against the cap. With --jobs above 1, the plan line also says how far the spend can pass the cap.
 
 | Exit code | Meaning |
 |---|---|
@@ -558,7 +574,7 @@ compare never exits 1: differences don't fail a build. `--json` writes every fea
 pytest --botcage tests/bots
 ```
 
-Each `*.botcage.yaml` becomes a pytest test: FAIL is a failure, ERROR is an error, and an invalid file is a collection error. Options: `--botcage-repeat N` and `--botcage-model-backend`. Without `--botcage`, the plugin does nothing.
+Each `*.botcage.yaml` becomes a pytest test: FAIL is a failure, ERROR is an error, and an invalid file is a collection error. Options: `--botcage-repeat N`, `--botcage-model-backend` and `--botcage-jobs N`. `--botcage-jobs` runs one test's repeats at the same time; to run several tests at once, use pytest-xdist (`pytest -n 4`). Without `--botcage`, the plugin does nothing.
 
 ### GitHub Action
 
@@ -570,9 +586,9 @@ Each `*.botcage.yaml` becomes a pytest test: FAIL is a failure, ERROR is an erro
 
 For live runs, pass the key with `env:` on the step, never in `args`.
 
-### Not in 0.3.0
+### Not in 0.4.0
 
-Running your app's own code (in-app mode), streaming, OpenAI's built-in tools (web search, file search and the like), server-side conversation state, background mode, recording real tool responses, serving the world over HTTP or MCP, LLM judges and simulated users.
+Running your app's own code (in-app mode), streaming, OpenAI's built-in tools (web search, file search and the like), server-side conversation state, background mode, running across several machines, recording real tool responses, serving the world over HTTP or MCP, LLM judges and simulated users.
 
 ## License
 

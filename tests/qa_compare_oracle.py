@@ -73,8 +73,12 @@ def unchanged_rows(tables=TABLES) -> dict[str, str]:
     return {f"world.{t}: unchanged": "world_unchanged" for t in tables}
 
 
-def run_features(b: Behaviour, checks: dict[str, bool], collapse: dict[tuple, int]) -> dict[str, str]:
-    """{display: kind} for one run. Non-completed runs carry only their outcome feature."""
+def run_features(b: Behaviour, checks: dict[str, bool], collapse: dict[tuple, int],
+                 ft: dict | None = None) -> dict[str, str]:
+    """{display: kind} for one run. Non-completed runs carry only their outcome feature.
+
+    ft is 0.4 §2's free-text decision for the test ({table: {field: "auto"|"explicit"}}).
+    """
     out: dict[str, str] = {f"outcome: {b.outcome}": "outcome"}
     if b.outcome != "completed":
         return out
@@ -82,7 +86,7 @@ def run_features(b: Behaviour, checks: dict[str, bool], collapse: dict[tuple, in
     added_n: dict[str, int] = {}
     for t, row in b.added:
         added_n[t] = added_n.get(t, 0) + 1
-        out[f"world.{t}: + {canon(row)}"] = "world_row_added"
+        out[f"world.{t}: + {canon_ft(collapse_row(t, row, ft or {}))}"] = "world_row_added"
         touched.add(t)
     for t, n in added_n.items():
         out[f"world.{t}: +{n} {'row' if n == 1 else 'rows'}"] = "world_rows"
@@ -160,6 +164,109 @@ def collapse_paths(runs_by_side: dict[str, list[Behaviour]]) -> dict[tuple, int]
             assert union == mx, f"collapse d is ambiguous for {k}: max {mx} vs union {union}"
             out[k] = mx
     return out
+
+
+# --------------------------------------------------------------------------- 0.4 §2: free text in rows
+
+FREE = "@@QA-FREE-TEXT@@"  # a sentinel no case uses; displayed as the bare token <free text>
+
+
+def is_prose(v) -> bool:
+    """0.4 §2.1: a non-empty string with at least one whitespace character."""
+    return isinstance(v, str) and v != "" and any(c.isspace() for c in v)
+
+
+def free_text_fields(runs_by_side: dict[str, list[Behaviour]], explicit: dict | None = None) -> dict:
+    """0.4 §2.2: {table: {field: "auto" | "explicit"}}, decided once per test on completed runs.
+
+    A table listed in `_free_text` uses only its listed fields (auto off there). Elsewhere a field is
+    free text when, on any ONE side, the added rows hold more than 3 distinct prose values of it.
+    """
+    explicit = explicit or {}
+    out: dict = {t: {f: "explicit" for f in fs} for t, fs in explicit.items() if fs}
+    per: dict[tuple, dict[str, set]] = {}
+    for side, runs in runs_by_side.items():
+        for b in runs:
+            if b.outcome != "completed":
+                continue
+            for t, row in b.added:
+                if t in explicit:
+                    continue
+                for f, v in row.items():
+                    if is_prose(v):
+                        per.setdefault((t, f), {}).setdefault(side, set()).add(canon(v))
+    for (t, f), sides in per.items():
+        if max(len(v) for v in sides.values()) > 3:
+            out.setdefault(t, {})[f] = "auto"
+    return {t: dict(sorted(fs.items())) for t, fs in sorted(out.items()) if fs}
+
+
+def collapse_row(t: str, row: dict, ft: dict) -> dict:
+    """0.4 §2.3: auto fields replace prose values only; explicit fields replace every non-empty string."""
+    rule = ft.get(t, {})
+    out = {}
+    for f, v in row.items():
+        r = rule.get(f)
+        if (r == "auto" and is_prose(v)) or (r == "explicit" and isinstance(v, str) and v != ""):
+            out[f] = FREE
+        else:
+            out[f] = v
+    return out
+
+
+def canon_ft(v) -> str:
+    return canon(v).replace(json.dumps(FREE), "<free text>")
+
+
+def explicit_collapse_paths(runs_by_side: dict[str, list[Behaviour]], explicit: dict | None) -> dict[tuple, int]:
+    """0.4 §2.3: an explicit field also collapses world_field changes, whatever its distinct count."""
+    per_side: dict[tuple, dict[str, set]] = {}
+    for side, runs in runs_by_side.items():
+        for b in runs:
+            if b.outcome != "completed":
+                continue
+            for t, key, path, _frm, to in b.fields:
+                if path.split(".")[0] in (explicit or {}).get(t, []):
+                    per_side.setdefault((t, canon(key), path), {}).setdefault(side, set()).add(_val(to))
+    out = {}
+    for k, sides in per_side.items():
+        mx = max(len(v) for v in sides.values())
+        union = len(set().union(*sides.values()))
+        assert union == mx, f"forced collapse d is ambiguous for {k}: max {mx} vs union {union}"
+        out[k] = mx
+    return out
+
+
+FT_LINE_END = "To compare a field exactly, list its table in _free_text without that field."
+
+
+def free_text_line(ft: dict, appeared: set | None = None) -> str | None:
+    """0.4 §2.4's report line, fields sorted by table then field.
+
+    0.4 §6.1: explicit fields that never appeared in an added row are left out (the note covers them).
+    `appeared` is the set of (table, field) seen in added rows; None means "don't filter". Returns None
+    when nothing is left, so no line prints.
+    """
+    parts = [f"{t}.{f} ({'auto' if how == 'auto' else '_free_text'})"
+             for t in sorted(ft) for f, how in sorted(ft[t].items())
+             if appeared is None or how == "auto" or (t, f) in appeared]
+    return f"free text (not compared word for word): {', '.join(parts)}. {FT_LINE_END}" if parts else None
+
+
+def ft_note_rx(table: str, field: str) -> str:
+    """0.4 §6.2's note, as a regex: the possessive is `<t>'s` (§6.2's template) or `<t>'` (§6.1's example)."""
+    return (re.escape(f"note: _free_text field {table}.{field} never appeared in an added or changed row, so it "
+                      f"collapses nothing, and {table}") + "'s?" + re.escape(" other fields are compared exactly."))
+
+
+def added_fields(runs_by_side: dict[str, list[Behaviour]]) -> set:
+    return {(t, f) for runs in runs_by_side.values() for b in runs if b.outcome == "completed"
+            for t, row in b.added for f in row}
+
+
+def changed_fields(runs_by_side: dict[str, list[Behaviour]]) -> set:
+    return {(t, path.split(".")[0]) for runs in runs_by_side.values() for b in runs if b.outcome == "completed"
+            for t, _k, path, _f, _to in b.fields}
 
 
 # --------------------------------------------------------------------------- statistics (§5)

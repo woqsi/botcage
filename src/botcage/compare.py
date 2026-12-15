@@ -21,9 +21,13 @@ from botcage.compare_features import (
     COLLAPSE_OVER,
     WORLD_KINDS,
     FieldChange,
+    added_rows,
     call_features,
     check_features,
+    cjson,
+    is_prose,
     sort_key,
+    top_field,
     world_features,
 )
 from botcage.config import (
@@ -40,7 +44,7 @@ from botcage.config import (
 )
 from botcage.engine import RunResult, model_source, run_cost, run_once
 from botcage.errors import LoadError
-from botcage.values import strict_loads
+from botcage.values import jeq, strict_loads
 
 SIDE_KEYS = ("A", "B", "A_prime")
 OUTCOMES = ("completed", "unknown_tool", "turn_limit", "errored", "cost_cap", "skipped")
@@ -323,51 +327,103 @@ def _non_retryable_4xx(r: RunResult) -> bool:
     return bool(m) and 400 <= int(m.group(1)) < 500 and int(m.group(1)) != 429
 
 
-def execute(cmp: Compare, err=None) -> None:
-    """Run everything, interleaved A1, B1, A'1, A2, ... per test. Writes progress notes to `err`."""
+def execute(cmp: Compare, err=None, jobs: int = 1, progress: bool = False) -> None:
+    """Run everything, up to `jobs` at once, started per test in the interleaved order A1, B1, A'1, A2, ...
+
+    Decisions (skipped sides, the cost cap, the running estimate) are made in start order in this thread, so
+    with no binding cap the result is the same for any `jobs` (0.4 SPEC §3).
+    """
+    from botcage.parallel import DONE, RUN, WAIT, inflight_estimate, schedule
+
     err = err or sys.stderr
     k = cmp.k
-    first_seen: set[str] = set()  # sides whose first run happened
+    first: dict[str, str] = {}  # side -> "started" | "finished": its first run decides a skip (0.2 SPEC §2)
     live_done: dict[str, int] = {"A": 0, "B": 0, "A_prime": 0}
     live_finished = 0
     estimate_printed = False
     planned_live = sum(k for tc in cmp.tests for s in cmp.side_keys if tc.sources[s] == "live")
     live_sides = {s for s in cmp.side_keys if any(tc.sources[s] == "live" for tc in cmp.tests)}
-    for tc in cmp.tests:
-        tc.runs = {s: [] for s in cmp.side_keys}
-        for i in range(1, k + 1):
-            for s in cmp.side_keys:
-                index = k + i if s == "A_prime" else i
-                base = "A" if s == "A_prime" else s
-                t = tc.tests[s]
-                live = tc.sources[s] == "live"
-                if base in cmp.skipped_sides:
-                    tc.runs[s].append(_blank(index, "skipped", f"skipped: side {base} couldn't run"))
-                    continue
-                if live and cmp.cap is not None and cmp.spent >= cmp.cap:
-                    cmp.cap_hit = True
-                    tc.runs[s].append(_blank(index, "cost_cap",
-                                             f"skipped: the estimated cost had reached {money(cmp.spent)} "
-                                             f"(--max-cost-usd {cmp.cap:g})."))
-                    continue
-                r = run_once(t, index, tc.sources[s])
-                c = run_cost(t, r.usage)
-                if live and c is not None:
-                    cmp.spent += c
-                tc.runs[s].append(r)
-                if live:
-                    live_finished += 1
-                    live_done[s] += 1
-                if s != "A_prime" and s not in first_seen:
-                    first_seen.add(s)
-                    if _non_retryable_4xx(r):
-                        cmp.skipped_sides[s] = r.detail.splitlines()[0]
-            # SPEC §11.2: once, after the first round in which every live side (A' included) has a finished run.
-            if not estimate_printed and live_sides and live_finished and all(live_done[x] >= 1 for x in live_sides):
-                estimate_printed = True
-                per_run = cmp.spent / live_finished
-                print(f"spent {money(cmp.spent)} so far; at this rate the plan costs about "
-                      f"{money(per_run * planned_live)}.", file=err)
+    results: dict[tuple[int, str], dict[int, RunResult]] = {}
+    finished_costs: dict[tuple[int, str], list[float]] = {}
+    done = 0
+    slots = [(ti, i, s) for ti in range(len(cmp.tests)) for i in range(1, k + 1) for s in cmp.side_keys]
+    for ti in range(len(cmp.tests)):
+        for s in cmp.side_keys:
+            results[(ti, s)] = {}
+
+    def index_of(slot) -> int:
+        _, i, s = slot
+        return k + i if s == "A_prime" else i
+
+    def is_live(slot) -> bool:
+        return cmp.tests[slot[0]].sources[slot[2]] == "live"
+
+    def store(slot, r: RunResult) -> None:
+        results[(slot[0], slot[2])][index_of(slot)] = r
+
+    def admit(slot, in_flight) -> str:
+        ti, i, s = slot
+        base = "A" if s == "A_prime" else s
+        if first.get(base) == "started":  # wait for the side's first run: it may skip the whole side
+            return WAIT
+        if base in cmp.skipped_sides:
+            store(slot, _blank(index_of(slot), "skipped", f"skipped: side {base} couldn't run"))
+            return DONE
+        if is_live(slot) and cmp.cap is not None:
+            if cmp.cap_hit or cmp.spent >= cmp.cap:
+                cmp.cap_hit = True
+                store(slot, _blank(index_of(slot), "cost_cap", f"skipped: the estimated cost had reached "
+                                   f"{money(cmp.spent)} (--max-cost-usd {cmp.cap:g})."))
+                return DONE
+            flying = [x for x in in_flight if is_live(x)]
+            if flying and cmp.spent + inflight_estimate(flying, lambda x: (x[0], x[2]), finished_costs) >= cmp.cap:
+                return WAIT
+        if s != "A_prime" and s not in first:
+            first[s] = "started"
+        return RUN
+
+    def start(slot) -> RunResult:
+        ti, _, s = slot
+        tc = cmp.tests[ti]
+        return run_once(tc.tests[s], index_of(slot), tc.sources[s])
+
+    def finish(slot, r: RunResult) -> None:
+        nonlocal live_finished, estimate_printed, done
+        ti, _, s = slot
+        tc = cmp.tests[ti]
+        store(slot, r)
+        done += 1
+        c = run_cost(tc.tests[s], r.usage)
+        live = is_live(slot)
+        if live and c is not None:
+            cmp.spent += c
+            finished_costs.setdefault((ti, s), []).append(c)
+        if live:
+            live_finished += 1
+            live_done[s] += 1
+        if first.get(s) == "started" and s != "A_prime":
+            first[s] = "finished"
+            if _non_retryable_4xx(r):
+                cmp.skipped_sides[s] = r.detail.splitlines()[0]
+        # 0.4 SPEC §3: once, at the first moment every live side (A' included) has a finished run.
+        if not estimate_printed and live_sides and live_finished and all(live_done[x] >= 1 for x in live_sides):
+            estimate_printed = True
+            per_run = cmp.spent / live_finished
+            print(f"spent {money(cmp.spent)} so far; at this rate the plan costs about "
+                  f"{money(per_run * planned_live)}.", file=err)
+
+    def progress_line() -> str:
+        line = f"progress: {done} of {len(slots)} runs finished"
+        if any(tc.sources[s] == "live" and tc.tests[s].model in tc.tests[s].pricing
+               for tc in cmp.tests for s in cmp.side_keys):
+            line += f" · {money(cmp.spent)} spent"
+        return line
+
+    try:
+        schedule(slots, jobs, admit, start, finish, progress_line if progress else None, err)
+    finally:
+        for ti, tc in enumerate(cmp.tests):
+            tc.runs = {s: [results[(ti, s)][j] for j in sorted(results[(ti, s)])] for s in cmp.side_keys}
 
 
 def money(x: float | None) -> str:
@@ -385,13 +441,25 @@ def cap_text(cap: float | None) -> str:
     return money(cap)
 
 
-def plan_line(cmp: Compare) -> str:
+def plan_line(cmp: Compare, jobs: int = 1) -> str:
     t = len(cmp.tests)
     names = "A, B, A again" if cmp.aa else "A, B"
     s = len(cmp.side_keys)
-    tail = f"Spend stops at {cap_text(cmp.cap)} (--max-cost-usd)." if cmp.any_live else "No model is called."
+    at_once = f", up to {jobs} at a time" if jobs > 1 else ""
+    if cmp.any_live:
+        tail = f"Spend stops at {cap_text(cmp.cap)} (--max-cost-usd)"
+        tail += f", and can pass it by up to {jobs} runs already going." if jobs > 1 else "."
+    else:
+        tail = "No model is called."
     return (f"Plan: {t} test{'s' if t != 1 else ''} × {s} sides ({names}) × {cmp.k} runs = {cmp.planned} test runs, "
-            f"each a full conversation. {tail}")
+            f"each a full conversation{at_once}. {tail}")
+
+
+def tip_line(cmp: Compare, jobs: int) -> str | None:
+    """0.4 SPEC §3: a live compare of 20 or more runs, at --jobs 1."""
+    if jobs == 1 and cmp.any_live and cmp.planned >= 20:
+        return "Tip: --jobs 4 runs up to 4 at a time."
+    return None
 
 
 # ---- analysis -----------------------------------------------------------------------------------
@@ -428,6 +496,56 @@ class Analysis:
     checks: list[str]
     tested: int
     compared: bool = True
+    free_text: dict = field(default_factory=dict)  # {table: {field: "auto" | "explicit"}} (0.4 SPEC §2.4)
+    unseen_free_text: list = field(default_factory=list)  # explicit fields never seen in an added row
+
+
+def changed_fields(start: dict, end: dict, key_of, tables) -> set[tuple[str, str]]:
+    """(table, top-level field) changed on a row present at the start and the end, for the given tables."""
+    out: set[tuple[str, str]] = set()
+    for table in tables:
+        kf = key_of(table)
+        e_by = {cjson(r.get(kf)): r for r in end.get(table, [])}
+        for row in start.get(table, []):
+            after = e_by.get(cjson(row.get(kf)))
+            if after is None:
+                continue
+            for f in set(row) | set(after):
+                if f != kf and (f not in row or f not in after or not jeq(row[f], after[f])):
+                    out.add((table, f))
+    return out
+
+
+def free_text_fields(tc: TestCompare, keys: list[str]) -> tuple[dict[str, dict[str, str]], list[str]]:
+    """0.4 SPEC §2.2, decided once per test on completed runs, before any feature is formed.
+
+    Returns ({table: {field: "auto" | "explicit"}}, sorted), and the explicit fields that appeared in neither an
+    added row nor a changed field of an existing row ("table.field"; 0.4 SPEC §6.2).
+    """
+    t = tc.tests["A"]
+    explicit = t.free_text
+    prose: dict[tuple[str, str], dict[str, set[str]]] = {}
+    seen: set[tuple[str, str]] = set()
+    for s in keys:
+        for r in tc.runs[s]:
+            if r.outcome != "completed":
+                continue
+            for table, row in added_rows(r.world_start, r.world_end, t.key_field):
+                for f, v in row.items():
+                    seen.add((table, f))
+                    if table not in explicit and is_prose(v):
+                        prose.setdefault((table, f), {}).setdefault(s, set()).add(v)
+            seen |= changed_fields(r.world_start, r.world_end, t.key_field, explicit)
+    out: dict[str, dict[str, str]] = {}
+    for (table, f), by in prose.items():
+        if any(len(vals) > COLLAPSE_OVER for vals in by.values()):
+            out.setdefault(table, {})[f] = "auto"
+    for table, fields in explicit.items():
+        for f in fields:
+            out.setdefault(table, {})[f] = "explicit"
+    ordered = {table: dict(sorted(out[table].items())) for table in sorted(out) if out[table]}
+    unseen = sorted(f"{table}.{f}" for table, fields in explicit.items() for f in fields if (table, f) not in seen)
+    return ordered, unseen
 
 
 def analyse(cmp: Compare, tc: TestCompare) -> Analysis:
@@ -435,12 +553,13 @@ def analyse(cmp: Compare, tc: TestCompare) -> Analysis:
     t = tc.tests["A"]
     per_run: dict[str, list[set[tuple[str, str]]]] = {s: [] for s in keys}
     changes: dict[str, list[list[FieldChange]]] = {s: [] for s in keys}
+    free, unseen = free_text_fields(tc, keys)
     for s in keys:
         for r in tc.runs[s]:
             feats: set[tuple[str, str]] = set()
             ch: list[FieldChange] = []
             if r.outcome == "completed":
-                w, ch = world_features(r.world_start, r.world_end, t.key_field)
+                w, ch = world_features(r.world_start, r.world_end, t.key_field, free)
                 feats |= w | call_features(r.attempts) | check_features(r.checks)
             if r.outcome not in UNFINISHED:
                 feats.add(("outcome", f"outcome: {r.outcome}"))
@@ -453,6 +572,9 @@ def analyse(cmp: Compare, tc: TestCompare) -> Analysis:
             for c in ch:
                 distinct.setdefault(c.path_id, {}).setdefault(s, set()).add(c.to)
     collapsed = {p for p, by in distinct.items() if any(len(v) > COLLAPSE_OVER for v in by.values())}
+    # an explicit _free_text field also collapses its changes on existing rows, whatever the count (0.4 SPEC §2.3)
+    collapsed |= {c.path_id for s in keys for ch in changes[s] for c in ch
+                  if free.get(c.table, {}).get(top_field(c.path)) == "explicit"}
     total_distinct = {p: len(set().union(*distinct[p].values())) for p in collapsed}
     for s in keys:
         for feats, ch in zip(per_run[s], changes[s]):
@@ -515,11 +637,12 @@ def analyse(cmp: Compare, tc: TestCompare) -> Analysis:
         signatures[s] = sorted(tally.items(), key=lambda x: (-x[1], x[0])) if compared else []
     checks = [c.name for r in tc.runs["A"] + tc.runs["B"] for c in r.checks] if compared else []
     checks = list(dict.fromkeys(checks))
-    return Analysis(rows, run_features, signatures, outcomes, completed, finished, checks, len(family), compared)
+    return Analysis(rows, run_features, signatures, outcomes, completed, finished, checks, len(family), compared,
+                    free, unseen)
 
 
-def run_compare(cmp: Compare, err=None) -> None:
-    execute(cmp, err)
+def run_compare(cmp: Compare, err=None, jobs: int = 1, progress: bool = False) -> None:
+    execute(cmp, err, jobs, progress)
     for tc in cmp.tests:
         tc.analysis = analyse(cmp, tc)
 

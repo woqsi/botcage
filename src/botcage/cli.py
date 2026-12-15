@@ -9,7 +9,7 @@ import sys
 
 from botcage import __version__
 from botcage.config import KEY_ENV, Test, load_tests
-from botcage.engine import CostTracker, exit_code, model_source, run_test
+from botcage.engine import CostTracker, exit_code, model_source, run_tests
 from botcage.errors import LoadError
 from botcage.report import print_safe, text_report, use_color, write_json, write_junit, write_transcripts
 
@@ -21,7 +21,7 @@ class _Parser(argparse.ArgumentParser):
         if message.startswith("argument "):
             # a bad option value: one line, no usage block (e.g. "botcage: --repeat must be 1 or more.")
             opt, _, why = message[len("argument "):].partition(": ")
-            if why in ("must be 1 or more", _TWO):
+            if why in ("must be 1 or more", _TWO) or why.startswith(_JOBS):
                 self.exit(EXIT_USAGE, f"botcage: {opt.split('/')[0]} {why}.\n")
             self.exit(EXIT_USAGE, f"botcage: {opt.split('/')[0]}: {why}\n")
         self.print_usage(sys.stderr)
@@ -39,6 +39,21 @@ def _positive_int(s: str) -> int:
 
 
 _TWO = "must be 2 or more for compare; one run per side can't show a rate"
+_JOBS = "must be a whole number, 1 or more; got "
+
+
+def _jobs(s: str) -> int:
+    try:
+        v = int(s)
+    except ValueError:
+        try:
+            float(s)
+        except ValueError:
+            raise argparse.ArgumentTypeError(_JOBS + '"' + s + '"') from None
+        raise argparse.ArgumentTypeError(_JOBS + s) from None
+    if v < 1:
+        raise argparse.ArgumentTypeError(_JOBS + s)
+    return v
 
 
 def _two_or_more(s: str) -> int:
@@ -81,7 +96,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--transcripts", metavar="DIR", help="write one transcript per run")
     r.add_argument("--max-cost-usd", type=_money, metavar="X",
                    help="skip further live runs once the estimated cost reaches X (needs pricing in botcage.yaml; "
-                   "the cap can be overshot by one run)")
+                   "the spend can pass the cap by up to --jobs runs, one by default)")
+    r.add_argument("--jobs", type=_jobs, default=1, metavar="N",
+                   help="run up to N runs at once (default 1). Runs share one Python process")
     r.add_argument("--quiet", action="store_true", help="print only the header and one line per test")
 
     c = sub.add_parser("validate", help="check that test files are valid; runs nothing",
@@ -102,7 +119,10 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--no-aa", action="store_true", help="don't run side A a second time (every difference is then "
                     "can't tell)")
     cp.add_argument("--max-cost-usd", type=_money, metavar="X",
-                    help="required when a side is live: stop starting live runs once the estimated cost reaches X")
+                    help="required when a side is live: stop starting live runs once the estimated cost reaches X "
+                    "(the spend can pass it by up to --jobs runs)")
+    cp.add_argument("--jobs", type=_jobs, default=1, metavar="N",
+                    help="run up to N runs at once (default 1). Runs share one Python process")
     cp.add_argument("--json", metavar="OUT.json", help="write the JSON report")
     cp.add_argument("--markdown", metavar="OUT.md", help="write the report as Markdown")
     cp.add_argument("--transcripts", metavar="DIR", help="write one transcript per run")
@@ -155,8 +175,9 @@ def cmd_check(args) -> int:
         _print_errors(errors)
         return EXIT_USAGE
     cost = CostTracker(args.max_cost_usd)
-    results = [run_test(t, args.model_backend, args.repeat, cost) for t in tests]
+    results = run_tests(tests, args.model_backend, args.repeat, cost, args.jobs, progress=not args.quiet)
     print_safe(text_report(results, quiet=args.quiet, color=use_color(sys.stdout)))
+    _rate_limit_note(args.jobs, [r for t in results for r in t.runs])
     if args.json:
         write_json(results, args.json)
     if args.junit:
@@ -192,6 +213,15 @@ def cmd_validate(args) -> int:
     return 0
 
 
+def _rate_limit_note(jobs: int, runs: list) -> None:
+    """0.4 SPEC §3: after the report, when --jobs is above 1."""
+    from botcage.parallel import rate_limit_note
+
+    note = rate_limit_note([(r.reason, r.detail) for r in runs]) if jobs > 1 else None
+    if note:
+        print(note, file=sys.stderr)
+
+
 def cmd_compare(args) -> int:
     from botcage import compare as cm
     from botcage import compare_report as cr
@@ -216,9 +246,13 @@ def cmd_compare(args) -> int:
     except cm._Many as e:
         _print_errors(e.errors)
         return EXIT_USAGE
-    print(cm.plan_line(cmp), file=sys.stderr)
-    cm.run_compare(cmp)
+    print(cm.plan_line(cmp, args.jobs), file=sys.stderr)
+    tip = cm.tip_line(cmp, args.jobs)
+    if tip:
+        print(tip, file=sys.stderr)
+    cm.run_compare(cmp, jobs=args.jobs, progress=not args.quiet)
     print_safe(cr.text_report(cmp, quiet=args.quiet))
+    _rate_limit_note(args.jobs, [r for tc in cmp.tests for s in cmp.side_keys for r in tc.runs[s]])
     if args.json:
         cr.write_json(cmp, args.json)
     if args.markdown:
@@ -254,6 +288,8 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_USAGE
     except BrokenPipeError:  # pragma: no cover
         return 0
+    except KeyboardInterrupt:  # 0.4 SPEC §3: runs in flight have finished; no report
+        return 130
     return EXIT_USAGE
 
 

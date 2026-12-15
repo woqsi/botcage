@@ -1,0 +1,25 @@
+{
+  "id": "maf13_unknown_table_exit3",
+  "about": "_free_text naming a table that isn't in the world is exit 3",
+  "spec": [
+    "0.4 §2.2",
+    "§4.5"
+  ],
+  "attack": "0.4-5",
+  "exit": 3,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--model",
+    "scripted:b.json",
+    "--repeat",
+    "2"
+  ],
+  "header": false,
+  "marker_absent": true,
+  "stderr_contains": [
+    "world._free_text.refundz: there's no refundz table in the world. Add it (refundz: []) or fix the name."
+  ]
+}

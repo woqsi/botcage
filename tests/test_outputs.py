@@ -19,7 +19,7 @@ def test_header_and_no_model_line(proj, tmp_path):
     code, out, _ = cli("check", str(tmp_path))
     lines = out.splitlines()
     assert code == 0
-    assert lines[0] == "botcage 0.3.0 · mode: prompt, app code not run"
+    assert lines[0] == "botcage 0.4.0 · mode: prompt, app code not run"
     assert lines[-1] == "No model was called. These results check your tests, not your bot."
     assert "      model: scripted (not called)" in lines
     assert "      1 of 1 runs passed" in lines
@@ -116,7 +116,7 @@ def test_quiet(proj, tmp_path):
     proj.test_file(expect=ONE_REFUND, script=[{"http_error": 400}])
     code, out, _ = cli("check", str(tmp_path), "--quiet")
     lines = out.splitlines()
-    assert lines[0].startswith("botcage 0.3.0 · mode:")
+    assert lines[0].startswith("botcage 0.4.0 · mode:")
     assert lines[1:] == ["FAIL  t1  (scripted)  0 of 1 runs passed  world.refunds",
                          "ERROR  t2  (scripted)  0 of 1 runs passed  errored"]
     assert code == 2
@@ -140,7 +140,7 @@ def test_json_report(proj, tmp_path):
     out_json = tmp_path / "out" / "r.json"
     cli("check", str(tmp_path), "--json", str(out_json))
     data = json.loads(out_json.read_text())
-    assert data["schema"] == 1 and data["mode"] == "prompt" and data["botcage_version"] == "0.3.0"
+    assert data["schema"] == 1 and data["mode"] == "prompt" and data["botcage_version"] == "0.4.0"
     t = data["tests"][0]
     assert t["verdict"] == "FAIL" and t["model_source"] == "scripted" and t["model"] is None
     assert t["pass_at_1"] == 0.0 and t["pass_hat_k"] == {"2": 0.0} and t["pass_at_k"] == {"1": 0.0, "2": 0.0}
@@ -227,7 +227,7 @@ def test_run_command_is_gone(proj, tmp_path):
     assert code == 3 and out == ""
     assert err == "botcage: there's no `run` command. To run tests, use: botcage check PATH...\n"
     code, out, _ = cli("check", str(tmp_path))
-    assert code == 0 and out.startswith("botcage 0.3.0 · mode: prompt, app code not run")
+    assert code == 0 and out.startswith("botcage 0.4.0 · mode: prompt, app code not run")
 
 
 def test_help_names_the_new_commands():

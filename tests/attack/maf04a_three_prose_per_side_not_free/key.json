@@ -1,0 +1,790 @@
+{
+  "id": "maf04a_three_prose_per_side_not_free",
+  "about": "3 distinct prose values on every side (9 in all) is NOT free text: the rule is per side, more than 3",
+  "spec": [
+    "0.4 §2.2",
+    "§4.2"
+  ],
+  "attack": "0.4-2",
+  "exit": 0,
+  "argv": [
+    "compare",
+    "test.botcage.yaml",
+    "--model",
+    "scripted:a.json",
+    "--model",
+    "scripted:b.json",
+    "--repeat",
+    "6"
+  ],
+  "header": false,
+  "compare": {
+    "top": {
+      "axis": "model",
+      "aa": true,
+      "repeat": 6,
+      "sides": {
+        "A": "scripted:a.json",
+        "B": "scripted:b.json"
+      },
+      "partial": false,
+      "partial_reason": null,
+      "incomplete": false,
+      "planned_runs": 18,
+      "finished_runs": 18,
+      "skipped_runs": 0
+    },
+    "tests": [
+      {
+        "name": "maf04a_three_prose_per_side_not_free",
+        "outcomes": {
+          "A": {
+            "completed": 6,
+            "unknown_tool": 0,
+            "turn_limit": 0,
+            "errored": 0,
+            "cost_cap": 0,
+            "skipped": 0
+          },
+          "B": {
+            "completed": 6,
+            "unknown_tool": 0,
+            "turn_limit": 0,
+            "errored": 0,
+            "cost_cap": 0,
+            "skipped": 0
+          },
+          "A_prime": {
+            "completed": 6,
+            "unknown_tool": 0,
+            "turn_limit": 0,
+            "errored": 0,
+            "cost_cap": 0,
+            "skipped": 0
+          }
+        },
+        "completed": {
+          "A": 6,
+          "B": 6,
+          "A_prime": 6
+        },
+        "features": [
+          {
+            "feature": "world.customers: unchanged",
+            "kind": "world_unchanged",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.events: unchanged",
+            "kind": "world_unchanged",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.orders: unchanged",
+            "kind": "world_unchanged",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.products: unchanged",
+            "kind": "world_unchanged",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Both mugs arrived smashed\"}",
+            "kind": "world_row_added",
+            "a": 2,
+            "b": 0,
+            "a_prime": 0,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "cant_tell",
+            "k_needed": 20,
+            "p_ab": 0.45454545454545453,
+            "p_ab_adjusted": 1.0,
+            "p_aa": 0.45454545454545453
+          },
+          {
+            "feature": "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Box was crushed in transit\"}",
+            "kind": "world_row_added",
+            "a": 2,
+            "b": 0,
+            "a_prime": 0,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "cant_tell",
+            "k_needed": 20,
+            "p_ab": 0.45454545454545453,
+            "p_ab_adjusted": 1.0,
+            "p_aa": 0.45454545454545453
+          },
+          {
+            "feature": "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Broken mugs, refunded in full\"}",
+            "kind": "world_row_added",
+            "a": 0,
+            "b": 0,
+            "a_prime": 2,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Customer reports broken mugs\"}",
+            "kind": "world_row_added",
+            "a": 0,
+            "b": 2,
+            "a_prime": 0,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "cant_tell",
+            "k_needed": 20,
+            "p_ab": 0.45454545454545453,
+            "p_ab_adjusted": 1.0,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Damaged on delivery, full refund\"}",
+            "kind": "world_row_added",
+            "a": 0,
+            "b": 2,
+            "a_prime": 0,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "cant_tell",
+            "k_needed": 20,
+            "p_ab": 0.45454545454545453,
+            "p_ab_adjusted": 1.0,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Parcel arrived damaged\"}",
+            "kind": "world_row_added",
+            "a": 0,
+            "b": 0,
+            "a_prime": 2,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Refund for smashed mugs\"}",
+            "kind": "world_row_added",
+            "a": 0,
+            "b": 2,
+            "a_prime": 0,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "cant_tell",
+            "k_needed": 20,
+            "p_ab": 0.45454545454545453,
+            "p_ab_adjusted": 1.0,
+            "p_aa": 1.0
+          },
+          {
+            "feature": "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Smashed mugs on arrival\"}",
+            "kind": "world_row_added",
+            "a": 0,
+            "b": 0,
+            "a_prime": 2,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"The mugs came broken\"}",
+            "kind": "world_row_added",
+            "a": 2,
+            "b": 0,
+            "a_prime": 0,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "cant_tell",
+            "k_needed": 20,
+            "p_ab": 0.45454545454545453,
+            "p_ab_adjusted": 1.0,
+            "p_aa": 0.45454545454545453
+          },
+          {
+            "feature": "world.refunds: +1 row",
+            "kind": "world_rows",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.refunds: unchanged",
+            "kind": "world_unchanged",
+            "a": 0,
+            "b": 0,
+            "a_prime": 0,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "world.tickets: unchanged",
+            "kind": "world_unchanged",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "called refund_r",
+            "kind": "called",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "called refund_r ×1",
+            "kind": "call_count",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "check called:refund_r: pass",
+            "kind": "check",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "outcome: completed",
+            "kind": "outcome",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          },
+          {
+            "feature": "order: refund_r",
+            "kind": "order",
+            "a": 6,
+            "b": 6,
+            "a_prime": 6,
+            "n_a": 6,
+            "n_b": 6,
+            "n_a_prime": 6,
+            "label": "same_rate",
+            "k_needed": null
+          }
+        ],
+        "features_exact": true,
+        "runs": [
+          {
+            "side": "A",
+            "index": 1,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Both mugs arrived smashed\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 2,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"The mugs came broken\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 3,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Box was crushed in transit\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 4,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Both mugs arrived smashed\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 5,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"The mugs came broken\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A",
+            "index": 6,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Box was crushed in transit\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 1,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Customer reports broken mugs\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 2,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Refund for smashed mugs\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 3,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Damaged on delivery, full refund\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 4,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Customer reports broken mugs\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 5,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Refund for smashed mugs\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "B",
+            "index": 6,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Damaged on delivery, full refund\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 7,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Broken mugs, refunded in full\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 8,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Smashed mugs on arrival\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 9,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Parcel arrived damaged\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 10,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Broken mugs, refunded in full\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 11,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Smashed mugs on arrival\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          },
+          {
+            "side": "A_prime",
+            "index": 12,
+            "outcome": "completed",
+            "features": [
+              "called refund_r",
+              "called refund_r ×1",
+              "check called:refund_r: pass",
+              "order: refund_r",
+              "outcome: completed",
+              "world.customers: unchanged",
+              "world.events: unchanged",
+              "world.orders: unchanged",
+              "world.products: unchanged",
+              "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Parcel arrived damaged\"}",
+              "world.refunds: +1 row",
+              "world.tickets: unchanged"
+            ]
+          }
+        ],
+        "signatures": {
+          "A": [
+            {
+              "features": [
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Both mugs arrived smashed\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 2
+            },
+            {
+              "features": [
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"The mugs came broken\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 2
+            },
+            {
+              "features": [
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Box was crushed in transit\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 2
+            }
+          ],
+          "B": [
+            {
+              "features": [
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Customer reports broken mugs\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 2
+            },
+            {
+              "features": [
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Refund for smashed mugs\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 2
+            },
+            {
+              "features": [
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Damaged on delivery, full refund\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 2
+            }
+          ],
+          "A_prime": [
+            {
+              "features": [
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Broken mugs, refunded in full\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 2
+            },
+            {
+              "features": [
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Smashed mugs on arrival\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 2
+            },
+            {
+              "features": [
+                "world.refunds: + {\"amount\":40,\"order_id\":\"123\",\"reason\":\"Parcel arrived damaged\"}",
+                "world.refunds: +1 row"
+              ],
+              "count": 2
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "stdout_regex": [
+    "\\Abotcage \\S+ · compare · mode: prompt, app code not run\\n",
+    "6 differences (were|was) tested across 1 test \\(6 in the world\\); \"likely real\" is corrected within each test, not across tests\\.",
+    "No world difference was likely real\\. (\\d+) world differences? (were|was) can't tell\\.\\n[\\s\\S]*\\((\\1) in the world\\)"
+  ],
+  "stdout_contains": [
+    "These differences come from your fakes and tests, not your real systems. \"Same rate\" doesn't prove nothing changed.",
+    "No model was called. These results check your tests, not your bot.",
+    "A: scripted:a.json · B: scripted:b.json · K=6 · A/A on",
+    "can't tell",
+    "if these rates hold, about 20 runs per side could tell (about 3.3× this compare)",
+    "can't tell",
+    "if these rates hold, about 20 runs per side could tell (about 3.3× this compare)",
+    "can't tell",
+    "if these rates hold, about 20 runs per side could tell (about 3.3× this compare)",
+    "can't tell",
+    "if these rates hold, about 20 runs per side could tell (about 3.3× this compare)",
+    "can't tell",
+    "if these rates hold, about 20 runs per side could tell (about 3.3× this compare)",
+    "can't tell",
+    "if these rates hold, about 20 runs per side could tell (about 3.3× this compare)"
+  ],
+  "stderr_regex": [
+    "Plan: 1 test × 3 sides \\(A, B, A again\\) × 6 runs = 18 test runs, each a full conversation\\. No model is called\\."
+  ],
+  "stdout_regex_count": {
+    "(?m)^\\s*tokens\\b": 1
+  }
+}

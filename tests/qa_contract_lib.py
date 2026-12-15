@@ -677,7 +677,7 @@ def compare_compare(ck: dict, report: dict, out: CaseOutcome, where0: str) -> No
         if t is None:
             out.add("FALSE_PASS" if tk.get("features") else "MISMATCH", w, "missing from the compare JSON")
             continue
-        for fld in ("outcomes", "completed"):
+        for fld in ("outcomes", "completed", "free_text"):  # free_text: 0.4 §2.4
             if fld in tk and t.get(fld) != tk[fld]:
                 out.add("MISMATCH", w, f"{fld} {t.get(fld)!r}, key says {tk[fld]!r}")
         feats = t.get("features") or []

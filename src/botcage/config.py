@@ -115,6 +115,8 @@ class Test:
     model_params: dict = field(default_factory=dict)  # botcage.yaml's model_params
     params_file: Any = None  # the file base_params came from (for error locations)
     config_file: Any = None  # the botcage.yaml this test used, if any
+    free_text: dict = field(default_factory=dict)  # world _free_text: {table: [fields]} (0.4 SPEC §2.2)
+    world_id: str = ""  # the world file (or the test file, for an inline world), for once-per-world notes
 
     @property
     def tool_names(self) -> list[str]:
@@ -379,7 +381,7 @@ def load_config(path: pathlib.Path) -> dict:
 # ---- world --------------------------------------------------------------------------------
 
 
-def _load_world(v: _V, value: Any, base: pathlib.Path) -> tuple[dict, dict]:
+def _load_world(v: _V, value: Any, base: pathlib.Path) -> tuple[dict, dict, dict]:
     keys0: tuple = ("world",)
     if isinstance(value, str):
         wpath = base / value
@@ -397,9 +399,22 @@ def _load_world(v: _V, value: Any, base: pathlib.Path) -> tuple[dict, dict]:
                 raise v.err(f"{v.path(keys0 + ('_keys', t))}: there's no {t} table in the world. Add {t}: [] to the "
                             "world, or fix the name.", keys0 + ("_keys", t))
             keymap[t] = kf
+    free_text: dict[str, list[str]] = {}
+    if "_free_text" in value:  # 0.4 SPEC §2.2: tables are checked; fields can't be (tables often start empty)
+        ft = value["_free_text"]
+        fk = keys0 + ("_free_text",)
+        if not isinstance(ft, dict):
+            raise v.err(f"{v.path(fk)}: must map a table to a list of field names, like {{refunds: [reason]}}.", fk)
+        for t, fields in ft.items():
+            if t not in value or t in ("_keys", "_free_text"):
+                raise v.err(f"{v.path(fk + (t,))}: there's no {t} table in the world. Add it ({t}: []) or fix the "
+                            "name.", fk + (t,))
+            if not isinstance(fields, list) or not all(isinstance(x, str) for x in fields):
+                raise v.err(f"{v.path(fk + (t,))}: must be a list of field names, like [reason].", fk + (t,))
+            free_text[t] = list(fields)
     tables: dict[str, list[dict]] = {}
     for t, rows in value.items():
-        if t == "_keys":
+        if t in ("_keys", "_free_text"):
             continue
         tk = keys0 + (t,)
         if not isinstance(rows, list):
@@ -419,7 +434,7 @@ def _load_world(v: _V, value: Any, base: pathlib.Path) -> tuple[dict, dict]:
                     raise v.err(f"world table {t!r}: two rows have key {json.dumps(key)}", tk + (i, kf))
             seen.append(key)
         tables[t] = rows
-    return tables, keymap
+    return tables, keymap, free_text
 
 
 # ---- fakes --------------------------------------------------------------------------------
@@ -875,7 +890,9 @@ def load_test(path: pathlib.Path) -> Test:
         else:
             system = sp
 
-    tables, keymap = _load_world(v, data.get("world", {}), base)
+    tables, keymap, free_text = _load_world(v, data.get("world", {}), base)
+    world_v = data.get("world", {})
+    world_id = str((base / world_v).resolve()) if isinstance(world_v, str) else str(path.resolve())
 
     clock = merged.get("clock", DEFAULT_CLOCK)
     if "clock" in data:
@@ -920,7 +937,8 @@ def load_test(path: pathlib.Path) -> Test:
 
     return Test(
         file=path, name=name, provider=provider, model=model, system=system, toolset=toolset, tables=tables,
-        keys=keymap, clock=clock, fakes=fakes, turns=turns, expect=expect, repeat=repeat, require=require,
+        keys=keymap, free_text=free_text, world_id=world_id, clock=clock, fakes=fakes, turns=turns, expect=expect,
+        repeat=repeat, require=require,
         limits=limits, scripts=scripts, params=params, pricing=cfg.get("pricing", {}),
         description=description, tags=tags, base_params=base_params, model_params=model_params,
         params_file=params_file, config_file=cfg_path,

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- `compare` treats model-written prose as free text. A field whose added rows hold more than 3 different prose values (strings with a space) on any one side is compared as `<free text>`, so wording no longer shows up as differences. Numbers, codes, ids, `""`, `null` and missing fields are always compared exactly.
+- `_free_text` in the world file lists free-text fields yourself; `{table: []}` turns the automatic rule off for a table. It also collapses changes to listed fields on existing rows. `check` ignores it.
+- The report names each test's free-text fields, and the JSON lists them as `free_text: {table: {field: "auto" | "explicit"}}`.
+- `--jobs N` for `check` and `compare` (and `--botcage-jobs N` for pytest) runs up to N runs at once, in threads. The output is the same for any N when no cost cap binds. Runs still start in order, so a cap cuts later runs first and keeps compare's sides balanced; the spend can pass the cap by up to N runs.
+- New lines: the plan line says `up to N at a time`, a tip suggests `--jobs 4` for big live compares, a progress line every 30 seconds on stderr, and a note when runs hit the provider's rate limit. Ctrl-C waits for the runs already going, then exits 130.
+- At the default `--jobs 1`, output is unchanged apart from the version number, collapsed free-text features and the new lines above.
+
 ## 0.3.0
 
 - New provider, `openai_responses`: OpenAI's Responses API, for `check`, `validate`, `init` and `compare` (`--model openai_responses:<id>`). Reasoning models can run with reasoning on.

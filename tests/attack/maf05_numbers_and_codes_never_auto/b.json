@@ -1,0 +1,138 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 12,
+            "reason": "damaged"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 20,
+            "reason": "late"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 35,
+            "reason": "wrong_item"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 50,
+            "reason": "missing"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 12,
+            "reason": "damaged"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 20,
+            "reason": "late"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 35,
+            "reason": "wrong_item"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 50,
+            "reason": "missing"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ]
+]

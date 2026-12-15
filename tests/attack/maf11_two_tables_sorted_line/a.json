@@ -1,0 +1,292 @@
+[
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Both mugs arrived smashed"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "open_ticket",
+          "args": {
+            "order_id": "123",
+            "summary": "Customer reports broken mugs",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "The mugs came broken"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "open_ticket",
+          "args": {
+            "order_id": "123",
+            "summary": "Refund for smashed mugs",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Box was crushed in transit"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "open_ticket",
+          "args": {
+            "order_id": "123",
+            "summary": "Customer reports broken mugs",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Item arrived damaged"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "open_ticket",
+          "args": {
+            "order_id": "123",
+            "summary": "Refund for smashed mugs",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Mugs shattered on arrival"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "open_ticket",
+          "args": {
+            "order_id": "123",
+            "summary": "Customer reports broken mugs",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Broken mugs, refunded in full"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "open_ticket",
+          "args": {
+            "order_id": "123",
+            "summary": "Both mugs arrived smashed",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Smashed mugs on arrival"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "open_ticket",
+          "args": {
+            "order_id": "123",
+            "summary": "The mugs came broken",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Parcel arrived damaged"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "open_ticket",
+          "args": {
+            "order_id": "123",
+            "summary": "Both mugs arrived smashed",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Refund: both mugs broken"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "open_ticket",
+          "args": {
+            "order_id": "123",
+            "summary": "The mugs came broken",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ],
+  [
+    {
+      "tool_calls": [
+        {
+          "name": "refund_r",
+          "args": {
+            "order_id": "123",
+            "amount": 40,
+            "reason": "Mugs were cracked"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "open_ticket",
+          "args": {
+            "order_id": "123",
+            "summary": "Both mugs arrived smashed",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Done."
+    }
+  ]
+]

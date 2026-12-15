@@ -327,6 +327,32 @@ def _call_rows(a) -> list[FeatureRow]:
     return [r for r in a.rows if r.kind in ("called", "call_count", "malformed", "order") and _differs(r)]
 
 
+def free_text_notes(cmp: Compare) -> list[str]:
+    """0.4 SPEC §2.2, §6.2: a listed field in no added or changed row; once per world file and field."""
+    listed: dict[tuple[str, str], bool] = {}  # (world, table.field) -> seen in some test
+    for tc in cmp.tests:
+        a = tc.analysis
+        for table, fields in tc.test.free_text.items():
+            for f in fields:
+                k = (tc.test.world_id, f"{table}.{f}")
+                listed[k] = listed.get(k, False) or f"{table}.{f}" not in a.unseen_free_text
+    names = sorted(dict.fromkeys(name for (_, name), seen in listed.items() if not seen))
+    return [f"note: _free_text field {name} never appeared in an added or changed row, so it collapses nothing, and "
+            f"{name.split('.', 1)[0]}'s other fields are compared exactly." for name in names]
+
+
+def free_text_line(a) -> str | None:
+    """0.4 SPEC §2.4: once per test with free-text fields."""
+    # explicit fields that collapsed nothing at all are left out: the note covers them (0.4 SPEC §6.1, §6.2)
+    parts = [f"{table}.{f} ({'auto' if how == 'auto' else '_free_text'})"
+             for table in a.free_text for f, how in a.free_text[table].items()
+             if f"{table}.{f}" not in a.unseen_free_text]
+    if not parts:
+        return None
+    return ("free text (not compared word for word): " + ", ".join(parts) + ". To compare a field exactly, list its "
+            "table in _free_text without that field.")
+
+
 def text_report(cmp: Compare, quiet: bool = False) -> str:
     out = [HEADER, sides_line(cmp)] + header_notes(cmp)
     nts = notices(cmp)
@@ -345,6 +371,7 @@ def text_report(cmp: Compare, quiet: bool = False) -> str:
             out.append(f"{tc.test.name}: {x} likely real, {y} can't tell (world); {z} call change{'s' if z != 1 else ''}")
         out += _ending(cmp)
         return "\n".join(out) + "\n"
+    nts = nts + free_text_notes(cmp)  # not in --quiet (PRODUCT.md §2.1)
     if nts:
         out.append("")
         out += nts
@@ -354,6 +381,9 @@ def text_report(cmp: Compare, quiet: bool = False) -> str:
         a = tc.analysis
         out.append("")
         out.append(f"{tc.test.name}   ({_rel(tc.test.file)})")
+        ftl = free_text_line(a)
+        if ftl:
+            out.append(f"  {ftl}")
         out.append(f"  {_outcomes_line(cmp, tc)}")
         checks = _check_lines(cmp, tc)
         if checks:
@@ -438,6 +468,7 @@ def to_json(cmp: Compare) -> dict:
             "name": tc.test.name,
             "file": _rel(tc.test.file),
             "compared": a.compared,
+            **({"free_text": a.free_text} if a.free_text else {}),
             "outcomes": _side_map(cmp, lambda s, a=a: dict(a.outcomes[s])),
             "completed": _side_map(cmp, lambda s, a=a: a.completed[s]),
             "features": feats,
@@ -470,9 +501,10 @@ def to_markdown(cmp: Compare) -> str:
     out = [f"## {md_cell(HEADER)}", "", md_cell(sides_line(cmp)), ""]
     for n in header_notes(cmp):
         out += [md_cell(n), ""]
-    for n in notices(cmp):
+    nts = notices(cmp) + free_text_notes(cmp)
+    for n in nts:
         out.append(f"> {md_cell(n)}")
-    if notices(cmp):
+    if nts:
         out.append("")
     out.append("### Summary")
     out.append("")
@@ -490,6 +522,9 @@ def to_markdown(cmp: Compare) -> str:
     for tc in cmp.tests:
         a = tc.analysis
         out += ["", f"### {md_cell(tc.test.name)}", "", f"`{md_cell(_rel(tc.test.file))}`", ""]
+        ftl = free_text_line(a)
+        if ftl:
+            out += [md_cell(ftl), ""]
         out.append("| Outcome | " + " | ".join(md_cell(c) for c in cols) + " |")
         out.append("|" + "---|" * (len(cols) + 1))
         for o in ("completed", "unknown_tool", "turn_limit", "errored", "cost_cap", "skipped"):

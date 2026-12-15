@@ -12,9 +12,15 @@ from qa_compare_oracle import (
     ABSENT,
     LABEL_TEXT,
     Behaviour,
+    added_fields,
+    changed_fields,
     collapse_paths,
     compute_test,
     eval_checks,
+    explicit_collapse_paths,
+    free_text_fields,
+    free_text_line,
+    ft_note_rx,
     holm_set_size,
     k_needed_text,
     row_key,
@@ -151,8 +157,10 @@ def plan(doc, A, B, Ap, k):
     aa = Ap is not None
     expect = doc["expect"]
     sides = {"A": A, "B": B, **({"A_prime": Ap} if aa else {})}
-    coll = collapse_paths(sides)
-    feats = {s: [run_features(b, eval_checks(expect, b), coll) for b in runs] for s, runs in sides.items()}
+    explicit = doc["world"].get("_free_text") if isinstance(doc.get("world"), dict) else None
+    ft = free_text_fields(sides, explicit)  # 0.4 §2.2, before any feature is formed
+    coll = {**collapse_paths(sides), **explicit_collapse_paths(sides, explicit)}
+    feats = {s: [run_features(b, eval_checks(expect, b), coll, ft) for b in runs] for s, runs in sides.items()}
     outcomes = {s: {o: sum(1 for b in runs if b.outcome == o) for o in OUTCOMES} for s, runs in sides.items()}
     completed = {s: outcomes[s]["completed"] for s in sides}
     complete = all(completed[s] >= 2 for s in sides)
@@ -174,6 +182,8 @@ def plan(doc, A, B, Ap, k):
           "features": [row_key(r) for r in rows], "features_exact": True, "runs": runs}
     if not complete:
         tk["compared"] = False
+    if ft:
+        tk["free_text"] = ft
     if all(b.outcome == "completed" for lst in sides.values() for b in lst):
         sig = {}
         for s, lst in feats.items():
@@ -203,6 +213,19 @@ def cmp_case(suite, cid, about, spec, A, B, Ap, k, expect=None, attack=None, fla
     stdout_rx = [HEADER_RX]
     stdout_contains = [ENDING, NO_MODEL, *extra_stdout]
     stdout_not_contains, stdout_rx_count = [], {}
+    if tk.get("free_text") and "--quiet" not in extra_argv:
+        sides = {"A": A, "B": B, **({"A_prime": Ap} if Ap is not None else {})}
+        seen, changed = added_fields(sides), changed_fields(sides)
+        # §6.2: a listed field that appears in neither an added row nor a changed field collapsed nothing
+        unseen = {(t, f) for t, fs in tk["free_text"].items() for f, how in fs.items()
+                  if how == "explicit" and (t, f) not in seen | changed}
+        line = free_text_line(tk["free_text"], seen | changed)  # 0.4 §2.4, §6.2: once per test
+        if line:
+            stdout_contains.append(line)
+        for t, f in sorted(unseen):
+            stdout_rx.append(ft_note_rx(t, f))
+        if not unseen:
+            stdout_not_contains.append("never appeared in an added")  # either wording
     if aa:
         stdout_contains.append(f"A: scripted:a.json · B: scripted:b.json · K={k} · A/A on")
     if check_texts:
